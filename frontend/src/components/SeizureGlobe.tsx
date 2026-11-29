@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Globe, { type GlobeInstance } from 'globe.gl';
 import * as THREE from 'three';
 import { mesh } from 'topojson-client';
@@ -24,6 +24,8 @@ interface Pin {
   seizure: Seizure;
   lat: number;
   lng: number;
+  /** Set on a collapsed city: every seizure reported there. */
+  group?: Seizure[];
 }
 
 type LngLat = [number, number];
@@ -103,23 +105,39 @@ function hairlines(globe: GlobeInstance, lines: LngLat[][], opacity: number, alt
   return new THREE.LineSegments(geometry, material);
 }
 
-/** Spread pins that share a city so each one stays clickable. */
-function toPins(seizures: Seizure[]): Pin[] {
-  const seen = new Map<string, number>();
-  return seizures
-    .filter((s) => Number.isFinite(s.location.lat) && Number.isFinite(s.location.lon))
-    .map((s) => {
-      const key = `${s.location.lat.toFixed(3)},${s.location.lon.toFixed(3)}`;
-      const n = seen.get(key) ?? 0;
-      seen.set(key, n + 1);
-      if (n === 0) return { seizure: s, lat: s.location.lat, lng: s.location.lon };
-      const angle = n * 2.39996; // golden angle spiral
-      const r = 0.09 * Math.sqrt(n);
-      return { seizure: s, lat: s.location.lat + r * Math.sin(angle), lng: s.location.lon + r * Math.cos(angle) };
-    });
+const cityKey = (s: Seizure) => `${s.location.lat.toFixed(3)},${s.location.lon.toFixed(3)}`;
+
+/** One pin per city, always on the city itself. A city with several seizures
+    is one stacked pin until it's expanded; then each seizure gets its own pin
+    on the same spot and declutter fans them out in a ring on screen. */
+function toPins(seizures: Seizure[], expanded: string | null): Pin[] {
+  const cities = new Map<string, Seizure[]>();
+  for (const s of seizures) {
+    if (!Number.isFinite(s.location.lat) || !Number.isFinite(s.location.lon)) continue;
+    const key = cityKey(s);
+    const list = cities.get(key);
+    if (list) list.push(s);
+    else cities.set(key, [s]);
+  }
+  const pins: Pin[] = [];
+  for (const [key, list] of cities) {
+    const { lat, lon: lng } = list[0].location;
+    if (list.length === 1 || key === expanded) {
+      for (const s of list) pins.push({ seizure: s, lat, lng });
+    } else {
+      const heaviest = list.reduce((a, b) => ((b.quantityKg || 0) > (a.quantityKg || 0) ? b : a));
+      pins.push({ seizure: heaviest, lat, lng, group: list });
+    }
+  }
+  return pins;
 }
 
 const FAN_GAP = 16; // px between markers fanned out from one spot
+/** Below this width (phones) markers are smaller and pack tighter, and the
+    camera starts closer, so they don't spread over the whole screen. */
+const COMPACT_WIDTH = 600;
+const COMPACT_FAN_GAP = 9;
+const COMPACT_INDIA_ALTITUDE = 1.15;
 
 /** Two passes, run whenever the camera moves:
     1. Markers that land within a few pixels of each other on screen (same
@@ -128,6 +146,7 @@ const FAN_GAP = 16; // px between markers fanned out from one spot
     2. Labels are packed so none overlap: the selected seizure first, then
        the heaviest. */
 function declutter(globe: GlobeInstance, callouts: Callout[]) {
+  const gap = globe.width() < COMPACT_WIDTH ? COMPACT_FAN_GAP : FAN_GAP;
   const visible = callouts
     .filter((c) => c.el.style.display !== 'none')
     .sort((a, b) => Number(b.selected) - Number(a.selected) || b.kg - a.kg);
@@ -138,13 +157,13 @@ function declutter(globe: GlobeInstance, callouts: Callout[]) {
   for (const c of visible) {
     const p = globe.getScreenCoords(c.pin.lat, c.pin.lng, 0.002);
     anchor.set(c, p);
-    const near = clusters.find((k) => Math.hypot(k.x - p.x, k.y - p.y) < FAN_GAP - 4);
+    const near = clusters.find((k) => Math.hypot(k.x - p.x, k.y - p.y) < gap - 4);
     if (near) near.members.push(c);
     else clusters.push({ ...p, members: [c] });
   }
   for (const k of clusters) {
     const n = k.members.length;
-    const r = n > 1 ? Math.max(FAN_GAP * 0.75, (FAN_GAP * n) / (2 * Math.PI)) : 0;
+    const r = n > 1 ? Math.max(gap * 0.75, (gap * n) / (2 * Math.PI)) : 0;
     k.members.forEach((c, i) => {
       const a = (i / n) * 2 * Math.PI - Math.PI / 2;
       pos.set(c, { x: k.x + r * Math.cos(a), y: k.y + r * Math.sin(a) });
@@ -160,8 +179,8 @@ function declutter(globe: GlobeInstance, callouts: Callout[]) {
         const dx = pts[j].x - pts[i].x;
         const dy = pts[j].y - pts[i].y;
         const d = Math.hypot(dx, dy);
-        if (d >= FAN_GAP - 2) continue;
-        const push = (FAN_GAP - d) / 2;
+        if (d >= gap - 2) continue;
+        const push = (gap - d) / 2;
         const ux = d > 0.01 ? dx / d : 1;
         const uy = d > 0.01 ? dy / d : 0;
         pts[i].x -= ux * push; pts[i].y -= uy * push;
@@ -181,10 +200,13 @@ function declutter(globe: GlobeInstance, callouts: Callout[]) {
   // Boxes are obstacles too, so a label never hides another marker.
   const taken = [...pos.values()].map(({ x, y }) => ({ x0: x - 6, y0: y - 6, x1: x + 6, y1: y + 6 }));
   const shown = new Set<Callout>();
+  const right = globe.width();
   for (const c of visible) {
     if (!c.selected && c.kg <= 10) continue;
     const { x, y } = pos.get(c)!;
     const box = { x0: x + 20, y0: y - 26, x1: x + 26 + c.width, y1: y - 10 };
+    // A label that would run off the right edge stays hidden (narrow screens).
+    if (!c.selected && (box.x1 > right || box.y0 < 0)) continue;
     if (!c.selected && taken.some((t) => box.x0 < t.x1 && box.x1 > t.x0 && box.y0 < t.y1 && box.y1 > t.y0)) continue;
     taken.push(box);
     shown.add(c);
@@ -246,6 +268,13 @@ export function SeizureGlobe({ seizures, selected, onSelect, mode = 'main' }: Pr
   onSelectRef.current = onSelect;
   const calloutsRef = useRef<Callout[]>([]);
   const declutterRef = useRef<() => void>(() => {});
+  /** The city whose seizures are fanned out, if any. */
+  const [expanded, setExpanded] = useState<string | null>(null);
+
+  // Selecting a seizure (from a marker, the ticker or a panel) opens its city.
+  useEffect(() => {
+    if (selected) setExpanded(cityKey(selected));
+  }, [selected]);
 
   // Create the globe once.
   useEffect(() => {
@@ -260,7 +289,7 @@ export function SeizureGlobe({ seizures, selected, onSelect, mode = 'main' }: Pr
       .atmosphereColor('#ffffff')
       .atmosphereAltitude(0.06)
       .globeMaterial(new THREE.MeshBasicMaterial({ color: 0x000000 }))
-      .pointOfView(INDIA_VIEW, 0);
+      .pointOfView(el.clientWidth < COMPACT_WIDTH ? { ...INDIA_VIEW, altitude: COMPACT_INDIA_ALTITUDE } : INDIA_VIEW, 0);
     globeRef.current = globe;
 
     const controls = globe.controls();
@@ -325,6 +354,7 @@ export function SeizureGlobe({ seizures, selected, onSelect, mode = 'main' }: Pr
     };
     declutterRef.current = scheduleDeclutter;
     controls.addEventListener('change', scheduleDeclutter);
+    globe.onGlobeClick(() => setExpanded(null));
 
     globe
       .ringLat('lat')
@@ -370,32 +400,45 @@ export function SeizureGlobe({ seizures, selected, onSelect, mode = 'main' }: Pr
     if (!globe) return;
     const callouts: Callout[] = [];
 
-    globe.htmlElementsData(toPins(seizures)).htmlElement((d) => {
+    globe.htmlElementsData(toPins(seizures, expanded)).htmlElement((d) => {
       const pin = d as Pin;
       const s = pin.seizure;
-      const kg = s.quantityKg || 0;
-      const isSelected = s.id === selected?.id;
-      const text = `${s.location.city.toUpperCase()} ${formatKg(kg)}`;
+      const group = pin.group;
+      const kg = group ? group.reduce((t, g) => t + (g.quantityKg || 0), 0) : s.quantityKg || 0;
+      const isSelected = !group && s.id === selected?.id;
+      const city = s.location.city.toUpperCase();
+      const count = group ? ` ×${group.length}` : '';
+      const text = `${city}${count} ${formatKg(kg)}`;
 
       const el = document.createElement('div');
       el.className = styles.marker;
-      el.style.setProperty('--c', isSelected ? '#FFFFFF' : severityColor(kg, mode));
-      if (kg > 10) el.dataset.filled = '';
+      // A city's colour is its worst bust; its label shows the city's total.
+      el.style.setProperty('--c', isSelected ? '#FFFFFF' : severityColor(s.quantityKg || 0, mode));
+      if ((s.quantityKg || 0) > 10) el.dataset.filled = '';
       if (isSelected) el.dataset.selected = '';
+      if (group) el.dataset.group = '';
       el.tabIndex = 0;
       el.setAttribute('role', 'button');
-      el.setAttribute('aria-label', `${s.location.city}, ${s.drugType}, ${formatKg(kg)}`);
+      el.setAttribute(
+        'aria-label',
+        group
+          ? `${s.location.city}, ${group.length} seizures, ${formatKg(kg)}. Show each one`
+          : `${s.location.city}, ${s.drugType}, ${formatKg(kg)}`,
+      );
       el.innerHTML =
         `<span class="${styles.box}"></span>` +
         `<svg class="${styles.leader}" width="22" height="22" aria-hidden="true"><path d="M0 22 L12 6 L22 6"/></svg>` +
         `<span class="${styles.label}"></span>`;
       const label = el.querySelector(`.${styles.label}`)!;
-      label.textContent = `${s.location.city.toUpperCase()} `;
+      label.textContent = `${city}${count} `;
       const qty = document.createElement('b');
       qty.textContent = formatKg(kg);
       label.appendChild(qty);
 
-      const choose = () => onSelectRef.current(s);
+      const choose = () => {
+        if (group) setExpanded(cityKey(s));
+        else onSelectRef.current(s);
+      };
       el.addEventListener('click', choose);
       el.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); }
@@ -408,7 +451,7 @@ export function SeizureGlobe({ seizures, selected, onSelect, mode = 'main' }: Pr
 
     calloutsRef.current = callouts;
     declutterRef.current();
-  }, [seizures, selected, mode]);
+  }, [seizures, selected, mode, expanded]);
 
   // Fly to the selected seizure: a great-circle hop with the camera tipped
   // forward and off to one side, drawing the curtain trail as it goes.
