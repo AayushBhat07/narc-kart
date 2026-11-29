@@ -64,6 +64,13 @@
   background: var(--c);
 }
 
+/* A city with several seizures: a second hairline square reads as a stack.
+   Tapping it fans them out. */
+.marker[data-group] .box {
+  outline: 1px solid var(--c);
+  outline-offset: 1px;
+}
+
 .marker[data-selected] .box {
   left: -7px;
   top: -7px;

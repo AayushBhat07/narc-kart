@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Globe, { type GlobeInstance } from 'globe.gl';
 import * as THREE from 'three';
 import { mesh } from 'topojson-client';
@@ -24,6 +24,8 @@ interface Pin {
   seizure: Seizure;
   lat: number;
   lng: number;
+  /** Set on a collapsed city: every seizure reported there. */
+  group?: Seizure[];
 }
 
 type LngLat = [number, number];
@@ -103,20 +105,31 @@ function hairlines(globe: GlobeInstance, lines: LngLat[][], opacity: number, alt
   return new THREE.LineSegments(geometry, material);
 }
 
-/** Spread pins that share a city so each one stays clickable. */
-function toPins(seizures: Seizure[]): Pin[] {
-  const seen = new Map<string, number>();
-  return seizures
-    .filter((s) => Number.isFinite(s.location.lat) && Number.isFinite(s.location.lon))
-    .map((s) => {
-      const key = `${s.location.lat.toFixed(3)},${s.location.lon.toFixed(3)}`;
-      const n = seen.get(key) ?? 0;
-      seen.set(key, n + 1);
-      if (n === 0) return { seizure: s, lat: s.location.lat, lng: s.location.lon };
-      const angle = n * 2.39996; // golden angle spiral
-      const r = 0.09 * Math.sqrt(n);
-      return { seizure: s, lat: s.location.lat + r * Math.sin(angle), lng: s.location.lon + r * Math.cos(angle) };
-    });
+const cityKey = (s: Seizure) => `${s.location.lat.toFixed(3)},${s.location.lon.toFixed(3)}`;
+
+/** One pin per city, always on the city itself. A city with several seizures
+    is one stacked pin until it's expanded; then each seizure gets its own pin
+    on the same spot and declutter fans them out in a ring on screen. */
+function toPins(seizures: Seizure[], expanded: string | null): Pin[] {
+  const cities = new Map<string, Seizure[]>();
+  for (const s of seizures) {
+    if (!Number.isFinite(s.location.lat) || !Number.isFinite(s.location.lon)) continue;
+    const key = cityKey(s);
+    const list = cities.get(key);
+    if (list) list.push(s);
+    else cities.set(key, [s]);
+  }
+  const pins: Pin[] = [];
+  for (const [key, list] of cities) {
+    const { lat, lon: lng } = list[0].location;
+    if (list.length === 1 || key === expanded) {
+      for (const s of list) pins.push({ seizure: s, lat, lng });
+    } else {
+      const heaviest = list.reduce((a, b) => ((b.quantityKg || 0) > (a.quantityKg || 0) ? b : a));
+      pins.push({ seizure: heaviest, lat, lng, group: list });
+    }
+  }
+  return pins;
 }
 
 const FAN_GAP = 16; // px between markers fanned out from one spot
@@ -255,6 +268,13 @@ export function SeizureGlobe({ seizures, selected, onSelect, mode = 'main' }: Pr
   onSelectRef.current = onSelect;
   const calloutsRef = useRef<Callout[]>([]);
   const declutterRef = useRef<() => void>(() => {});
+  /** The city whose seizures are fanned out, if any. */
+  const [expanded, setExpanded] = useState<string | null>(null);
+
+  // Selecting a seizure (from a marker, the ticker or a panel) opens its city.
+  useEffect(() => {
+    if (selected) setExpanded(cityKey(selected));
+  }, [selected]);
 
   // Create the globe once.
   useEffect(() => {
@@ -334,6 +354,7 @@ export function SeizureGlobe({ seizures, selected, onSelect, mode = 'main' }: Pr
     };
     declutterRef.current = scheduleDeclutter;
     controls.addEventListener('change', scheduleDeclutter);
+    globe.onGlobeClick(() => setExpanded(null));
 
     globe
       .ringLat('lat')
@@ -379,32 +400,45 @@ export function SeizureGlobe({ seizures, selected, onSelect, mode = 'main' }: Pr
     if (!globe) return;
     const callouts: Callout[] = [];
 
-    globe.htmlElementsData(toPins(seizures)).htmlElement((d) => {
+    globe.htmlElementsData(toPins(seizures, expanded)).htmlElement((d) => {
       const pin = d as Pin;
       const s = pin.seizure;
-      const kg = s.quantityKg || 0;
-      const isSelected = s.id === selected?.id;
-      const text = `${s.location.city.toUpperCase()} ${formatKg(kg)}`;
+      const group = pin.group;
+      const kg = group ? group.reduce((t, g) => t + (g.quantityKg || 0), 0) : s.quantityKg || 0;
+      const isSelected = !group && s.id === selected?.id;
+      const city = s.location.city.toUpperCase();
+      const count = group ? ` ×${group.length}` : '';
+      const text = `${city}${count} ${formatKg(kg)}`;
 
       const el = document.createElement('div');
       el.className = styles.marker;
-      el.style.setProperty('--c', isSelected ? '#FFFFFF' : severityColor(kg, mode));
-      if (kg > 10) el.dataset.filled = '';
+      // A city's colour is its worst bust; its label shows the city's total.
+      el.style.setProperty('--c', isSelected ? '#FFFFFF' : severityColor(s.quantityKg || 0, mode));
+      if ((s.quantityKg || 0) > 10) el.dataset.filled = '';
       if (isSelected) el.dataset.selected = '';
+      if (group) el.dataset.group = '';
       el.tabIndex = 0;
       el.setAttribute('role', 'button');
-      el.setAttribute('aria-label', `${s.location.city}, ${s.drugType}, ${formatKg(kg)}`);
+      el.setAttribute(
+        'aria-label',
+        group
+          ? `${s.location.city}, ${group.length} seizures, ${formatKg(kg)}. Show each one`
+          : `${s.location.city}, ${s.drugType}, ${formatKg(kg)}`,
+      );
       el.innerHTML =
         `<span class="${styles.box}"></span>` +
         `<svg class="${styles.leader}" width="22" height="22" aria-hidden="true"><path d="M0 22 L12 6 L22 6"/></svg>` +
         `<span class="${styles.label}"></span>`;
       const label = el.querySelector(`.${styles.label}`)!;
-      label.textContent = `${s.location.city.toUpperCase()} `;
+      label.textContent = `${city}${count} `;
       const qty = document.createElement('b');
       qty.textContent = formatKg(kg);
       label.appendChild(qty);
 
-      const choose = () => onSelectRef.current(s);
+      const choose = () => {
+        if (group) setExpanded(cityKey(s));
+        else onSelectRef.current(s);
+      };
       el.addEventListener('click', choose);
       el.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); }
@@ -417,7 +451,7 @@ export function SeizureGlobe({ seizures, selected, onSelect, mode = 'main' }: Pr
 
     calloutsRef.current = callouts;
     declutterRef.current();
-  }, [seizures, selected, mode]);
+  }, [seizures, selected, mode, expanded]);
 
   // Fly to the selected seizure: a great-circle hop with the camera tipped
   // forward and off to one side, drawing the curtain trail as it goes.
