@@ -15,7 +15,9 @@ import { OfflineBadge } from './components/OfflineBadge';
 import { Clock } from './components/Clock';
 import { RavePanel } from './components/RavePanel';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { useApi } from './hooks/useApi';
+import { TimelineBar } from './components/TimelineBar';
+import { useApi, applyFilterState } from './hooks/useApi';
+import { useTimeline } from './hooks/useTimeline';
 import { useRaveData } from './hooks/useRaveData';
 import { Seizure } from './types';
 import './styles/global.css';
@@ -93,8 +95,38 @@ export function App() {
       }));
   }, [raveData]);
 
+  // Timeline playback runs over the filtered data, but it sets the dates
+  // itself, so the time-period filter is set aside while it's open.
+  const timelineSeizures = useMemo(
+    () => applyFilterState(allSeizures, { ...filters, timePeriod: 'all' }),
+    [allSeizures, filters]
+  );
+  const timeline = useTimeline(timelineSeizures);
+  const { open: timelineOpen, close: closeTimeline, pause: pauseTimeline } = timeline;
+
   const isRave = activeTab === 'rave';
-  const globeSeizures = isRave ? raveSeizures : seizures;
+  const showTimeline = timelineOpen && !isRave;
+  const globeSeizures = isRave ? raveSeizures : showTimeline ? timeline.visible : seizures;
+
+  // The festival map has its own data: leaving the main map ends playback.
+  useEffect(() => {
+    if (isRave) closeTimeline();
+  }, [isRave, closeTimeline]);
+
+  // Opening a case file (marker, ticker, panel) pauses playback on that month.
+  const selectSeizure = useCallback((s: Seizure) => {
+    pauseTimeline();
+    setSelectedSeizure(s);
+  }, [pauseTimeline]);
+
+  const toggleTimeline = useCallback(() => {
+    if (timelineOpen) {
+      closeTimeline();
+    } else {
+      setActiveTab('radar');
+      timeline.start();
+    }
+  }, [timelineOpen, closeTimeline, timeline]);
 
   // Drop the selection when it's no longer on the globe (filters / tab switch).
   useEffect(() => {
@@ -142,9 +174,9 @@ export function App() {
 
   // Leaderboard row → back to the globe, which flies to the selection and opens its case file.
   const selectFromPanel = useCallback((s: Seizure) => {
-    setSelectedSeizure(s);
+    selectSeizure(s);
     setActiveTab('radar');
-  }, []);
+  }, [selectSeizure]);
 
   const panelProps = useMemo(
     () => ({ seizures, stats, onClose: closePanel }),
@@ -171,8 +203,10 @@ export function App() {
     }
   }, [activeTab, panelProps, seizures, closePanel, selectFromPanel]);
 
-  const totalSeizures = seizures.length;
-  const totalKg = seizures.reduce((s, sz) => s + (sz.quantityKg || 0), 0);
+  // During playback the header counts what's on the globe so far.
+  const counted = showTimeline ? timeline.visible : seizures;
+  const totalSeizures = counted.length;
+  const totalKg = counted.reduce((s, sz) => s + (sz.quantityKg || 0), 0);
   const topState = stats?.byState
     ? Object.entries(stats.byState).sort((a, b) => b[1] - a[1])[0]?.[0]
     : '—';
@@ -182,6 +216,7 @@ export function App() {
       className={styles.shell}
       data-mode={isRave ? 'rave' : undefined}
       data-panel-open={activeTab !== 'radar' ? '' : undefined}
+      data-timeline={showTimeline ? '' : undefined}
     >
 
       {/* ── Loading ─────────────────────────────────── */}
@@ -209,8 +244,10 @@ export function App() {
             <SeizureGlobe
               seizures={globeSeizures}
               selected={selectedSeizure}
-              onSelect={setSelectedSeizure}
+              onSelect={selectSeizure}
               mode={isRave ? 'rave' : 'main'}
+              pulseIds={showTimeline ? timeline.fresh : undefined}
+              timeline={showTimeline}
             />
           </Suspense>
         </ErrorBoundary>
@@ -287,8 +324,18 @@ export function App() {
           </button>
         ))}
 
-        {/* Filter button at bottom of rail */}
+        {/* Timeline and filter buttons at the bottom of the rail */}
         <div style={{ flex: 1 }} />
+        <button
+          className={`${styles.railBtn} ${showTimeline ? styles.active : ''}`}
+          onClick={toggleTimeline}
+          aria-pressed={showTimeline}
+          aria-label="Timeline playback"
+          style={{ fontSize: 14 }}
+        >
+          ◷
+          <span className={styles.railTooltip}>TIMELINE</span>
+        </button>
         <button
           className={`${styles.railBtn} ${showFilters ? styles.active : ''}`}
           onClick={() => setShowFilters(f => !f)}
@@ -321,11 +368,18 @@ export function App() {
         <div className={styles.tickerTrack} aria-hidden="true">
           <div className={styles.tickerScroll}>
             {tickerItems.map((s, i) => (
-              <TickerItem key={`${i}-${s.id}`} seizure={s} onSelect={setSelectedSeizure} />
+              <TickerItem key={`${i}-${s.id}`} seizure={s} onSelect={selectSeizure} />
             ))}
           </div>
         </div>
       </div>
+
+      {/* ── Timeline playback ────────────────────────── */}
+      {showTimeline && (
+        <ErrorBoundary label="TIMELINE" overlay>
+          <TimelineBar timeline={timeline} />
+        </ErrorBoundary>
+      )}
 
       {/* ── Filter Panel ─────────────────────────────── */}
       <AnimatePresence>
@@ -338,6 +392,7 @@ export function App() {
               onReset={resetFilters}
               onClose={() => setShowFilters(false)}
               seizures={allSeizures}
+              timeLocked={showTimeline}
             />
           </ErrorBoundary>
         )}

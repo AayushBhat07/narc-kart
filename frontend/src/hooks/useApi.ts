@@ -60,7 +60,7 @@ function writeCache(seizures: Seizure[], stats: ApiStats | null, lastUpdate: str
   } catch {}
 }
 
-function applyFilterState(seizures: Seizure[], f: FilterState): Seizure[] {
+export function applyFilterState(seizures: Seizure[], f: FilterState): Seizure[] {
   let minDate: string | null = null;
   if (f.timePeriod !== 'all') {
     const days = f.timePeriod === '1y' ? 365 : parseInt(f.timePeriod, 10);

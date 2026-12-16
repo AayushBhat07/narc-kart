@@ -18,6 +18,10 @@ interface Props {
   selected: Seizure | null;
   onSelect: (s: Seizure) => void;
   mode?: 'main' | 'rave';
+  /** Seizures that just appeared in timeline playback: their markers pulse. */
+  pulseIds?: ReadonlySet<string>;
+  /** Timeline playback is open: stop the idle spin and face India. */
+  timeline?: boolean;
 }
 
 interface Pin {
@@ -247,7 +251,7 @@ function angularDistanceDeg(a: { lat: number; lng: number }, b: { lat: number; l
 
 /* ── Component ────────────────────────────────────────────────── */
 
-export function SeizureGlobe({ seizures, selected, onSelect, mode = 'main' }: Props) {
+export function SeizureGlobe({ seizures, selected, onSelect, mode = 'main', pulseIds, timeline = false }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const globeRef = useRef<GlobeInstance | null>(null);
   const flightRef = useRef<number | null>(null);
@@ -398,6 +402,18 @@ export function SeizureGlobe({ seizures, selected, onSelect, mode = 'main' }: Pr
     };
   }, []);
 
+  // Playback is watched from above India, not from a spinning globe.
+  useEffect(() => {
+    const globe = globeRef.current;
+    const el = containerRef.current;
+    if (!timeline || !globe || !el) return;
+    globe.controls().autoRotate = false;
+    if (selected) return; // the fly-to owns the camera
+    const view = el.clientWidth < COMPACT_WIDTH ? { ...INDIA_VIEW, altitude: COMPACT_INDIA_ALTITUDE } : INDIA_VIEW;
+    globe.pointOfView(view, prefersReducedMotion() ? 0 : 900);
+    // Only when playback opens, not on every selection change.
+  }, [timeline]);
+
   // HUD callouts: a small square per seizure; seizures over 10 kg (and the
   // selected one) get a leader line and label wherever there's room.
   // Only the square takes clicks, so a label never blocks a marker under it.
@@ -423,6 +439,9 @@ export function SeizureGlobe({ seizures, selected, onSelect, mode = 'main' }: Pr
       if ((s.quantityKg || 0) > 10) el.dataset.filled = '';
       if (isSelected) el.dataset.selected = '';
       if (group) el.dataset.group = '';
+      if (pulseIds?.size && (group ? group.some((g) => pulseIds.has(g.id)) : pulseIds.has(s.id))) {
+        el.dataset.fresh = '';
+      }
       el.tabIndex = 0;
       el.setAttribute('role', 'button');
       el.setAttribute(
@@ -462,7 +481,7 @@ export function SeizureGlobe({ seizures, selected, onSelect, mode = 'main' }: Pr
     declutterRef.current();
     const settle = window.setTimeout(() => declutterRef.current(), 120);
     return () => window.clearTimeout(settle);
-  }, [seizures, selected, mode, expanded]);
+  }, [seizures, selected, mode, expanded, pulseIds]);
 
   // Fly to the selected seizure: a great-circle hop with the camera tipped
   // forward and off to one side, drawing the curtain trail as it goes.
