@@ -140,9 +140,8 @@ const COMPACT_FAN_GAP = 9;
 const COMPACT_INDIA_ALTITUDE = 1.15;
 
 /** Two passes, run whenever the camera moves:
-    1. Markers that land within a few pixels of each other on screen (same
-       city, or neighbouring cities when zoomed out) fan out in a small ring
-       and get nudged apart, so every one of them stays clickable.
+    1. The seizures of an opened city fan out in a ring around it; every
+       other marker stays exactly on its city.
     2. Labels are packed so none overlap: the selected seizure first, then
        the heaviest. */
 function declutter(globe: GlobeInstance, callouts: Callout[]) {
@@ -151,44 +150,29 @@ function declutter(globe: GlobeInstance, callouts: Callout[]) {
     .filter((c) => c.el.style.display !== 'none')
     .sort((a, b) => Number(b.selected) - Number(a.selected) || b.kg - a.kg);
 
-  const clusters: { x: number; y: number; members: Callout[] }[] = [];
+  // Only seizures from the same city (an opened stack) fan out, in a ring
+  // around it. Different cities are never pushed apart: every other marker
+  // stays exactly on its city, so none drifts across a border or into the
+  // sea. Neighbouring cities can overlap when zoomed out; zooming in (or
+  // tapping) separates them.
+  const clusters = new Map<string, { x: number; y: number; members: Callout[] }>();
   const anchor = new Map<Callout, { x: number; y: number }>();
   const pos = new Map<Callout, { x: number; y: number }>();
   for (const c of visible) {
     const p = globe.getScreenCoords(c.pin.lat, c.pin.lng, 0.002);
     anchor.set(c, p);
-    const near = clusters.find((k) => Math.hypot(k.x - p.x, k.y - p.y) < gap - 4);
-    if (near) near.members.push(c);
-    else clusters.push({ ...p, members: [c] });
+    const key = `${c.pin.lat},${c.pin.lng}`;
+    const k = clusters.get(key);
+    if (k) k.members.push(c);
+    else clusters.set(key, { ...p, members: [c] });
   }
-  for (const k of clusters) {
+  for (const k of clusters.values()) {
     const n = k.members.length;
     const r = n > 1 ? Math.max(gap * 0.75, (gap * n) / (2 * Math.PI)) : 0;
     k.members.forEach((c, i) => {
       const a = (i / n) * 2 * Math.PI - Math.PI / 2;
       pos.set(c, { x: k.x + r * Math.cos(a), y: k.y + r * Math.sin(a) });
     });
-  }
-  // A ring can still land on a neighbouring city's marker: nudge any pair
-  // that's too close apart until each square has its own spot.
-  const pts = [...pos.values()];
-  for (let iter = 0; iter < 8; iter++) {
-    let moved = false;
-    for (let i = 0; i < pts.length; i++) {
-      for (let j = i + 1; j < pts.length; j++) {
-        const dx = pts[j].x - pts[i].x;
-        const dy = pts[j].y - pts[i].y;
-        const d = Math.hypot(dx, dy);
-        if (d >= gap - 2) continue;
-        const push = (gap - d) / 2;
-        const ux = d > 0.01 ? dx / d : 1;
-        const uy = d > 0.01 ? dy / d : 0;
-        pts[i].x -= ux * push; pts[i].y -= uy * push;
-        pts[j].x += ux * push; pts[j].y += uy * push;
-        moved = true;
-      }
-    }
-    if (!moved) break;
   }
   for (const [c, p] of pos) {
     const a = anchor.get(c)!;
