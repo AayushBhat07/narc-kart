@@ -138,6 +138,7 @@ const FAN_GAP = 16; // px between markers fanned out from one spot
 const COMPACT_WIDTH = 600;
 const COMPACT_FAN_GAP = 9;
 const COMPACT_INDIA_ALTITUDE = 1.15;
+const COMPACT_MAX_LABELS = 4;
 
 /** Two passes, run whenever the camera moves:
     1. The seizures of an opened city fan out in a ring around it; every
@@ -145,7 +146,8 @@ const COMPACT_INDIA_ALTITUDE = 1.15;
     2. Labels are packed so none overlap: the selected seizure first, then
        the heaviest. */
 function declutter(globe: GlobeInstance, callouts: Callout[]) {
-  const gap = globe.width() < COMPACT_WIDTH ? COMPACT_FAN_GAP : FAN_GAP;
+  const compact = globe.width() < COMPACT_WIDTH;
+  const gap = compact ? COMPACT_FAN_GAP : FAN_GAP;
   const visible = callouts
     .filter((c) => c.el.style.display !== 'none')
     .sort((a, b) => Number(b.selected) - Number(a.selected) || b.kg - a.kg);
@@ -182,11 +184,14 @@ function declutter(globe: GlobeInstance, callouts: Callout[]) {
   }
 
   // Boxes are obstacles too, so a label never hides another marker.
-  const taken = [...pos.values()].map(({ x, y }) => ({ x0: x - 6, y0: y - 6, x1: x + 6, y1: y + 6 }));
+  const pad = compact ? 3 : 6;
+  const taken = [...pos.values()].map(({ x, y }) => ({ x0: x - pad, y0: y - pad, x1: x + pad, y1: y + pad }));
   const shown = new Set<Callout>();
   const right = globe.width();
+  // Phones label only the few biggest busts; the rest stay small dots.
+  let budget = compact ? COMPACT_MAX_LABELS : Infinity;
   for (const c of visible) {
-    if (!c.selected && c.kg <= 10) continue;
+    if (!c.selected && (c.kg <= 10 || budget <= 0)) continue;
     const { x, y } = pos.get(c)!;
     const box = { x0: x + 20, y0: y - 26, x1: x + 26 + c.width, y1: y - 10 };
     // A label that would run off the right edge stays hidden (narrow screens).
@@ -194,6 +199,7 @@ function declutter(globe: GlobeInstance, callouts: Callout[]) {
     if (!c.selected && taken.some((t) => box.x0 < t.x1 && box.x1 > t.x0 && box.y0 < t.y1 && box.y1 > t.y0)) continue;
     taken.push(box);
     shown.add(c);
+    if (!c.selected) budget--;
   }
   for (const c of callouts) {
     if (shown.has(c)) c.el.dataset.callout = '';
