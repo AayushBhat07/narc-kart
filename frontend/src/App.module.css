@@ -730,3 +730,25 @@
     max-height: none;
   }
 }
+
+/* ── Timeline playback bar open: keep the case file clear of it ── */
+@media (max-width: 1100px) {
+  .shell[data-timeline]:not([data-panel-open]) .caseFile {
+    max-height: calc(100% - 104px - 124px);
+  }
+}
+
+@media (max-width: 760px) {
+  .shell[data-timeline]:not([data-panel-open]) .caseFile {
+    bottom: 156px;
+    max-height: calc(100% - 52px - 156px - var(--sp-4));
+  }
+}
+
+/* Phone landscape: the case file keeps its full height beside the bar. */
+@media (max-height: 520px) and (min-width: 600px) {
+  .shell[data-timeline]:not([data-panel-open]) .caseFile {
+    bottom: calc(40px + var(--sp-2));
+    max-height: none;
+  }
+}
