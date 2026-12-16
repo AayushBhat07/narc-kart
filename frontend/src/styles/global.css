@@ -10,4 +10,28 @@
   --radius-sm:    var(--r-sm);
   --radius-md:    var(--r-md);
   --radius-lg:    var(--r-lg);
+
+  /* Older components use these names (the type scale is DESIGN.md's); they
+     were never defined, so those components had no padding and fell back to
+     inherited sizes. Alias them to the real tokens. */
+  --space-1: var(--sp-1);
+  --space-2: var(--sp-2);
+  --space-3: var(--sp-3);
+  --space-4: var(--sp-4);
+  --space-5: var(--sp-5);
+  --space-8: var(--sp-8);
+  --text-xs: 9px;
+  --text-sm: 11px;
+  --text-md: 15px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --border-subtle: var(--border-dim);
+  --border-color:  var(--border-dim);
+  --border-medium: var(--border-mid);
+  --border-strong: var(--border-bright);
+  --severity-critical: var(--sev-critical);
+  --severity-high:     var(--sev-high);
+  --severity-low:      var(--sev-low);
+  --accent-red: var(--accent);
+  --success:    var(--online);
 }
