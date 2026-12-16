@@ -276,6 +276,20 @@ export function SeizureGlobe({ seizures, selected, onSelect, mode = 'main' }: Pr
     if (selected) setExpanded(cityKey(selected));
   }, [selected]);
 
+  /** Open a city's stack: zoom in on it so its fanned-out busts sit around
+      the city itself instead of spilling over the neighbouring states. */
+  const expandCity = (pin: Pin) => {
+    setExpanded(cityKey(pin.seizure));
+    const globe = globeRef.current;
+    if (!globe) return;
+    const compact = globe.width() < COMPACT_WIDTH;
+    const altitude = Math.min(globe.pointOfView().altitude, compact ? 0.35 : 0.6);
+    globe.controls().autoRotate = false;
+    globe.pointOfView({ lat: pin.lat, lng: pin.lng, altitude }, prefersReducedMotion() ? 0 : 700);
+  };
+  const expandCityRef = useRef(expandCity);
+  expandCityRef.current = expandCity;
+
   // Create the globe once.
   useEffect(() => {
     const el = containerRef.current;
@@ -293,7 +307,8 @@ export function SeizureGlobe({ seizures, selected, onSelect, mode = 'main' }: Pr
     globeRef.current = globe;
 
     const controls = globe.controls();
-    controls.autoRotate = !prefersReducedMotion();
+    // On phones the camera sits close to India, so an idle spin would carry it off screen.
+    controls.autoRotate = !prefersReducedMotion() && el.clientWidth >= COMPACT_WIDTH;
     controls.autoRotateSpeed = 0.3;
     controls.enableDamping = true;
     controls.minDistance = MIN_DISTANCE;
@@ -354,7 +369,8 @@ export function SeizureGlobe({ seizures, selected, onSelect, mode = 'main' }: Pr
     };
     declutterRef.current = scheduleDeclutter;
     controls.addEventListener('change', scheduleDeclutter);
-    globe.onGlobeClick(() => setExpanded(null));
+    const collapse = () => setExpanded(null);
+    globe.onGlobeClick(collapse);
 
     globe
       .ringLat('lat')
@@ -436,7 +452,7 @@ export function SeizureGlobe({ seizures, selected, onSelect, mode = 'main' }: Pr
       label.appendChild(qty);
 
       const choose = () => {
-        if (group) setExpanded(cityKey(s));
+        if (group) expandCityRef.current(pin);
         else onSelectRef.current(s);
       };
       el.addEventListener('click', choose);
@@ -450,7 +466,12 @@ export function SeizureGlobe({ seizures, selected, onSelect, mode = 'main' }: Pr
     });
 
     calloutsRef.current = callouts;
+    // globe.gl mounts and positions the new elements on its next frames;
+    // pack them once that has happened, since a still camera (phones don't
+    // idle-spin) sends no further change events.
     declutterRef.current();
+    const settle = window.setTimeout(() => declutterRef.current(), 120);
+    return () => window.clearTimeout(settle);
   }, [seizures, selected, mode, expanded]);
 
   // Fly to the selected seizure: a great-circle hop with the camera tipped

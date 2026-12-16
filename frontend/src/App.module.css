@@ -717,3 +717,16 @@
 @media (hover: none) {
   .railTooltip { display: none; }
 }
+
+/* Phone landscape: the case file sits beside the rail and uses the height. */
+@media (max-height: 520px) and (min-width: 600px) {
+  .caseFile,
+  .shell[data-panel-open] .caseFile {
+    top: calc(52px + var(--sp-2));
+    bottom: calc(40px + var(--sp-2));
+    left: auto;
+    right: var(--sp-4);
+    width: 340px;
+    max-height: none;
+  }
+}
