@@ -31,6 +31,9 @@
   background: transparent;
   pointer-events: auto;
   cursor: pointer;
+  /* A finger pinch that starts on a marker must reach the globe, not zoom
+     the page (the canvas already has touch-action: none). */
+  touch-action: none;
 }
 
 /* Bigger hit area than the 9px square. */
@@ -40,8 +43,22 @@
   inset: -3px;
 }
 
+/* Fingers need a bigger target than the square: about 25px. */
+@media (pointer: coarse) {
+  .box::before {
+    inset: -9px;
+  }
+}
+
 .marker[data-filled] .box {
   background: var(--c);
+}
+
+/* A city with several seizures: a second hairline square reads as a stack.
+   Tapping it fans them out. */
+.marker[data-group] .box {
+  outline: 1px solid var(--c);
+  outline-offset: 1px;
 }
 
 .marker[data-selected] .box {
@@ -106,6 +123,7 @@
 .marker[data-callout]:not([data-selected]) .label {
   pointer-events: auto;
   cursor: pointer;
+  touch-action: none;
 }
 
 .marker:hover,
@@ -131,3 +149,26 @@
 .marker {
   transition: opacity 200ms;
 }
+
+/* Phones: small solid dots (COMPACT_WIDTH in SeizureGlobe.tsx). The hit
+   area stays finger-sized through ::before. */
+@media (max-width: 599px) {
+  .marker:not([data-selected]) .box {
+    left: -2px;
+    top: -2px;
+    width: 5px;
+    height: 5px;
+    border: none;
+    background: var(--c);
+    outline: none;
+  }
+
+  .marker:not([data-selected]) .box::before {
+    inset: -10px;
+  }
+
+  .label {
+    font-size: 9px;
+  }
+}
+
