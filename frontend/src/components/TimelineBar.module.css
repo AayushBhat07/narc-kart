@@ -1,0 +1,260 @@
+/* ── Timeline playback bar ────────────────────────────────
+   Sits on the globe, above the ticker, clear of the nav rail. Flat, mono,
+   hairline borders; red stays off it (the markers carry severity). */
+
+.bar {
+  position: absolute;
+  left: calc(56px + var(--sp-4));
+  bottom: calc(40px + var(--sp-3));
+  width: min(640px, calc(100% - 56px - var(--sp-4) * 2));
+  z-index: 84;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--bg-glass);
+  border: 1px solid var(--border-mid);
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  touch-action: pan-x pan-y;
+}
+
+/* Caption notched into the top border. */
+.bar::before {
+  content: 'TIMELINE';
+  position: absolute;
+  top: -7px;
+  left: var(--sp-2);
+  padding: 0 var(--sp-1);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  line-height: 12px;
+  color: var(--text-secondary);
+  background: var(--bg-void);
+}
+
+.play,
+.close,
+.speed {
+  font-family: var(--font-mono);
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-mid);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+.play:hover,
+.close:hover,
+.speed:hover {
+  color: var(--text-primary);
+  border-color: var(--border-bright);
+}
+
+.play:focus-visible,
+.close:focus-visible,
+.speed:focus-visible,
+.slider:focus-visible {
+  outline: 1px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.play {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  border-color: var(--border-bright);
+}
+
+.readout {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 96px;
+}
+
+.month {
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+}
+
+.count {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.dim {
+  color: var(--text-secondary);
+}
+
+.added {
+  color: var(--text-secondary);
+}
+
+/* ── Slider over a per-month bar chart ── */
+
+.track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+}
+
+.histogram {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 2px;
+  height: 18px;
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  pointer-events: none;
+}
+
+.col {
+  flex: 1;
+  height: 1px;
+  background: var(--border-mid);
+}
+
+.col[data-state='past'] {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.col[data-state='now'] {
+  background: var(--text-primary);
+}
+
+.slider {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14px;
+  width: 100%;
+  height: 14px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--border-bright);
+}
+
+.slider::-moz-range-track {
+  height: 1px;
+  background: var(--border-bright);
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 11px;
+  height: 11px;
+  margin-top: -5px;
+  background: var(--bg-void);
+  border: 1px solid var(--text-primary);
+  border-radius: 0;
+}
+
+.slider::-moz-range-thumb {
+  width: 9px;
+  height: 9px;
+  background: var(--bg-void);
+  border: 1px solid var(--text-primary);
+  border-radius: 0;
+}
+
+.ends {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.speeds {
+  flex-shrink: 0;
+  display: flex;
+}
+
+.speed {
+  width: 30px;
+  height: 24px;
+  font-size: 11px;
+  margin-left: -1px;
+}
+
+.speed[aria-pressed='true'] {
+  color: var(--text-inverse);
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+}
+
+.close {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+  border-color: transparent;
+}
+
+.empty {
+  flex: 1;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+}
+
+/* A side panel is reading the data: the bar steps aside (playback keeps
+   running on the globe) and comes back with the globe. */
+:global([data-panel-open]) .bar {
+  display: none;
+}
+
+/* Phones: two rows, controls on top, the scrubber full width below. */
+@media (max-width: 760px) {
+  .bar {
+    left: calc(56px + var(--sp-2));
+    right: var(--sp-2);
+    bottom: calc(40px + var(--sp-2));
+    width: auto;
+    flex-wrap: wrap;
+    row-gap: var(--sp-1);
+    padding: var(--sp-2);
+  }
+  .readout { flex: 1; min-width: 0; }
+  .track { order: 5; flex-basis: 100%; }
+  .play { width: 40px; height: 36px; }
+  .speed { width: 34px; height: 32px; }
+  .close { width: 32px; height: 32px; }
+}
+
+/* Phone landscape: the case file sits on the right at full height; stay left of it. */
+@media (max-height: 520px) and (min-width: 600px) {
+  .bar {
+    bottom: calc(40px + var(--sp-2));
+    width: min(640px, calc(100% - 56px - 340px - var(--sp-4) * 3));
+    gap: var(--sp-2);
+  }
+  .readout { min-width: 0; }
+  .ends { display: none; }
+  .track { min-width: 96px; }
+  .speed { width: 26px; }
+}

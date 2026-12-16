@@ -109,6 +109,17 @@
   border-color: var(--accent);
 }
 
+.select:disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.lockNote {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+}
+
 .select option {
   background: var(--bg-secondary);
   color: var(--text-primary);

@@ -12,6 +12,8 @@ interface Props {
   onReset: () => void;
   /** Full dataset, for live stats on the drug intel card. */
   seizures?: readonly Seizure[];
+  /** Timeline playback is on: it sets the dates shown, so the period is locked. */
+  timeLocked?: boolean;
 }
 
 const TIME_PERIODS = [
@@ -40,7 +42,7 @@ const STATES = [
   'Bihar', 'Odisha', 'Assam', 'Jharkhand',
 ];
 
-export function FilterPanel({ isOpen, onClose, filters, onApply, onReset, seizures }: Props) {
+export function FilterPanel({ isOpen, onClose, filters, onApply, onReset, seizures, timeLocked = false }: Props) {
   const [localFilters, setLocalFilters] = useState<FilterState>(filters);
   const [intelDrug, setIntelDrug] = useState<DrugType | null>(null);
   const closeIntel = useCallback(() => setIntelDrug(null), []);
@@ -121,11 +123,14 @@ export function FilterPanel({ isOpen, onClose, filters, onApply, onReset, seizur
 
             <div className={styles.content}>
               <div className={styles.field}>
-                <label className={styles.label}>TIME PERIOD</label>
+                <label className={styles.label} htmlFor="filter-time-period">TIME PERIOD</label>
                 <select
+                  id="filter-time-period"
                   value={localFilters.timePeriod}
                   onChange={handleTimeChange}
                   className={styles.select}
+                  disabled={timeLocked}
+                  aria-describedby={timeLocked ? 'filter-time-locked' : undefined}
                 >
                   {TIME_PERIODS.map((p) => (
                     <option key={p.value} value={p.value}>
@@ -133,6 +138,11 @@ export function FilterPanel({ isOpen, onClose, filters, onApply, onReset, seizur
                     </option>
                   ))}
                 </select>
+                {timeLocked && (
+                  <span id="filter-time-locked" className={styles.lockNote}>
+                    SET BY TIMELINE PLAYBACK · CLOSE IT TO CHANGE
+                  </span>
+                )}
               </div>
 
               <div className={styles.field}>
