@@ -50,16 +50,6 @@
   }
 }
 
-/* Phones: smaller squares, packed tighter (COMPACT_WIDTH in SeizureGlobe.tsx). */
-@media (max-width: 599px) {
-  .marker:not([data-selected]) .box {
-    left: -4px;
-    top: -4px;
-    width: 7px;
-    height: 7px;
-  }
-}
-
 .marker[data-filled] .box {
   background: var(--c);
 }
@@ -159,3 +149,26 @@
 .marker {
   transition: opacity 200ms;
 }
+
+/* Phones: small solid dots (COMPACT_WIDTH in SeizureGlobe.tsx). The hit
+   area stays finger-sized through ::before. */
+@media (max-width: 599px) {
+  .marker:not([data-selected]) .box {
+    left: -2px;
+    top: -2px;
+    width: 5px;
+    height: 5px;
+    border: none;
+    background: var(--c);
+    outline: none;
+  }
+
+  .marker:not([data-selected]) .box::before {
+    inset: -10px;
+  }
+
+  .label {
+    font-size: 9px;
+  }
+}
+
