@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Seizure } from '../types';
 import { FlatMap, type MapLayers, type MapScope, type StateSummary } from './map/FlatMap';
+import { ProducerCard } from './ProducerCard';
+import type { Producer } from './map/geo';
 import styles from './SeizureMap.module.css';
 
 /* The site's map: a flat 3D table of India and the world (see map/FlatMap.ts).
@@ -38,6 +40,7 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
   const [focus, setFocus] = useState<StateSummary | null>(null);
   const [layers, setLayers] = useState<MapLayers>({ ports: true, labs: true, routes: true });
   const [status, setStatus] = useState<'loading' | 'ready' | string>('loading');
+  const [producer, setProducer] = useState<Producer | null>(null);
 
   useEffect(() => {
     const el = hostRef.current;
@@ -50,6 +53,7 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
         onScope: setScope,
         onLoad: () => setStatus('ready'),
         onError: (m) => setStatus(m),
+        onProducer: setProducer,
       },
       { callout: styles.callout, list: styles.cityList, source: styles.source, tip: styles.tip, overlay: styles.overlay },
     );
@@ -107,7 +111,11 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
         </div>
       )}
 
-      {!selected && !timeline && (
+      {producer && isMain && !selected && (
+        <ProducerCard producer={producer} seizures={seizures} onClose={() => mapRef.current?.closeProducer()} />
+      )}
+
+      {!selected && !timeline && !producer && (
         <div className={styles.legend} aria-hidden="true">
           <i><span className={styles.wall} />STATE HEIGHT = DRUGS SEIZED THERE</i>
           <i><span className={styles.dot} />CITY · DOT COLOUR = BIGGEST BUST</i>
