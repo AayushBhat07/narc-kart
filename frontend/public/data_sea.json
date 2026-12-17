@@ -1,0 +1,96 @@
+{
+ "note": "Hand-curated busts at sea from news reports. Positions are approximate.",
+ "seizures": [
+  {
+   "id": "sea-2023-samudragupt",
+   "city": "High seas off Kochi",
+   "state": "Arabian Sea",
+   "lat": 9.6,
+   "lon": 74.4,
+   "drugType": "meth",
+   "quantityKg": 2500,
+   "date": "2023-05-13",
+   "agency": "NCB + Indian Navy",
+   "sourceUrl": "https://theprint.in/india/nearly-2500-kg-of-methamphetamine-worth-around-rs-12000-crore-seized-by-ncb-navy-in-indian-waters/1572812/",
+   "description": "Operation Samudragupt: about 2,500 kg of methamphetamine seized from a mothership in Indian waters off the Kerala coast."
+  },
+  {
+   "id": "sea-2024-porbandar-3300",
+   "city": "Off Porbandar",
+   "state": "Arabian Sea",
+   "lat": 21.2,
+   "lon": 68.4,
+   "drugType": "meth",
+   "quantityKg": 3300,
+   "date": "2024-02-27",
+   "agency": "Indian Navy + NCB + Gujarat ATS",
+   "sourceUrl": "https://www.marineinsight.com/shipping-news/indian-navy-and-ncb-seize-largest-narcotics-bust-of-3300kgs-off-gujarat-coast/",
+   "description": "About 3,300 kg of narcotics (methamphetamine, charas and heroin) seized from a vessel mid-sea off the Gujarat coast; 5 foreign nationals held."
+  },
+  {
+   "id": "sea-2024-pak-boat-86",
+   "city": "Off Porbandar (IMBL)",
+   "state": "Arabian Sea",
+   "lat": 22.4,
+   "lon": 67.6,
+   "drugType": "heroin",
+   "quantityKg": 86,
+   "date": "2024-04-28",
+   "agency": "Indian Coast Guard + Gujarat ATS + NCB",
+   "sourceUrl": "https://www.newsonair.gov.in/indian-coast-guard-seizes-drugs-worth-rs-600-cr-from-pakistani-boat-off-porbandar-coast-14-persons-arrested",
+   "description": "86 kg of narcotics seized from a Pakistani boat near the maritime boundary off Gujarat; 14 crew held."
+  },
+  {
+   "id": "sea-2024-andaman-6016",
+   "city": "Andaman Sea, near Barren Island",
+   "state": "Andaman Sea",
+   "lat": 12.3,
+   "lon": 93.6,
+   "drugType": "meth",
+   "quantityKg": 6016,
+   "date": "2024-11-25",
+   "agency": "Indian Coast Guard",
+   "sourceUrl": "https://www.aninews.in/news/national/general-news/indian-coast-guard-seizes-record-6016-kg-of-methamphetamine-in-high-stakes-andaman-sea-operation20241126222514/",
+   "description": "Record 6,016 kg of methamphetamine seized from a fishing trawler in the Andaman Sea, the Coast Guard's largest ever haul."
+  },
+  {
+   "id": "sea-2024-gujarat-700",
+   "city": "Off Gujarat coast",
+   "state": "Arabian Sea",
+   "lat": 22.0,
+   "lon": 68.8,
+   "drugType": "meth",
+   "quantityKg": 700,
+   "date": "2024-11-15",
+   "agency": "NCB + Indian Navy + Gujarat ATS",
+   "sourceUrl": "https://swarajyamag.com/news-brief/biggest-drug-haul-ever-by-indian-coast-guard-5-tonnes-of-narcotics-seized-in-andaman-sea-following-700-kg-meth-bust-off-gujarat",
+   "description": "About 700 kg of methamphetamine seized from a boat off the Gujarat coast."
+  },
+  {
+   "id": "sea-2025-gujarat-300",
+   "city": "Off Gujarat (IMBL)",
+   "state": "Arabian Sea",
+   "lat": 23.0,
+   "lon": 67.8,
+   "drugType": "meth",
+   "quantityKg": 300,
+   "date": "2025-04-13",
+   "agency": "Indian Coast Guard + Gujarat ATS",
+   "sourceUrl": "https://www.newsonair.gov.in/indian-coast-guard-gujarat-ats-seize-300-kg-methamphetamine-worth-%e2%82%b91800-cr",
+   "description": "About 300 kg of methamphetamine dumped and recovered near the maritime boundary off Gujarat."
+  },
+  {
+   "id": "sea-2026-gujarat-526",
+   "city": "Off Gujarat coast",
+   "state": "Arabian Sea",
+   "lat": 22.6,
+   "lon": 68.2,
+   "drugType": "heroin",
+   "quantityKg": 526,
+   "date": "2026-09-30",
+   "agency": "Indian Coast Guard + Gujarat ATS",
+   "sourceUrl": "https://news.google.com/rss/articles/CBMimwJBVV95cUxQWWs1MzBOWjJyNzdhZ0FHQUJWYXlINFRibndiX2pkanBfYnZuNU54ME1ET0VYMkU3UGd3elkzMkF0alB5d1N5bVR2MXlGbl85dnJuaDktYzhSbGZEWmdkMzJNZG1HTGlZYW5CcGlWRWN1UUJ2SUQ1NVNSa0ZpR1Y5bjFZTnJER1Bmdjk0S3pSa2dyV2M1Z1VveTBwNlhNQW5RZG5DVXQ5UF9TV3VOUE9obWlTbnhlc1dzR0ppTkxIQWM0MGoxakNuMGxwRU4wdGxRcTRDeHdncmtNS3dCYWZHX0dQeFBaSC1NRHBFLVVMVl8tMDM5NDVTcEdpeXpNWVN4SkNIRDJ4VkNyUlhUbXRvaExiY2trTXBYTjBJ?oc=5",
+   "description": "526 kg of heroin and methamphetamine seized at sea by the Coast Guard and Gujarat ATS."
+  }
+ ]
+}
