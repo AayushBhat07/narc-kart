@@ -55,7 +55,7 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
         onError: (m) => setStatus(m),
         onProducer: setProducer,
       },
-      { callout: styles.callout, list: styles.cityList, source: styles.source, tip: styles.tip, overlay: styles.overlay },
+      { callout: styles.callout, list: styles.cityList, source: styles.source, tip: styles.tip, overlay: styles.overlay, tag: styles.modelTag },
     );
     mapRef.current = map;
     return () => {
