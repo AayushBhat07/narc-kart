@@ -402,19 +402,22 @@ export class FlatMap {
     this.scene.add(root);
     this.traceRoot = root;
     const progress = { value: 0 };
+    const fade = { value: 1 };
     const tube = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, Math.min(900, Math.round(length * 12) + 120), span * 0.0045, 8, false),
+      new THREE.TubeGeometry(curve, Math.min(900, Math.round(length * 12) + 120), span * 0.0028, 8, false),
       new THREE.ShaderMaterial({
-        uniforms: { time: this.time, progress, dashes: { value: length / (span * 0.06) } },
+        uniforms: { time: this.time, progress, fade, dashes: { value: length / (span * 0.06) } },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
         // Drawn up to the vehicle; packets of light stream along it towards the bust, brightest near the head.
-        fragmentShader: `uniform float time; uniform float progress; uniform float dashes; varying vec2 vUv;
+        fragmentShader: `uniform float time; uniform float progress; uniform float fade; uniform float dashes; varying vec2 vUv;
           void main(){
             if (vUv.x > progress) discard;
+            // A comet tail: bright at the vehicle, sparking dashes, fading to a faint trace behind.
+            float behind = progress - vUv.x;
+            float tail = exp(-behind * 9.0);
             float dash = smoothstep(0.55, 0.75, fract(vUv.x * dashes - time * 1.4));
-            float head = exp(-(progress - vUv.x) * 18.0);
-            float a = 0.22 + dash * 0.55 + head * 0.8;
-            gl_FragColor = vec4(vec3(1.0), clamp(a, 0.0, 1.0));
+            float a = 0.07 + tail * (0.35 + dash * 0.6) + exp(-behind * 60.0) * 0.6;
+            gl_FragColor = vec4(vec3(1.0), clamp(a, 0.0, 1.0) * fade);
           }`,
         transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
       }),
@@ -454,9 +457,9 @@ export class FlatMap {
       const p = curve.getPointAt(u);
       curve.getTangentAt(Math.min(0.999, Math.max(0.001, u)), tan);
       carrier.position.copy(p);
-      // Drones and jets fly above the line; boats and lorries sit on it.
+      // The trail streams out behind the vehicle; drones and jets bob as they fly.
       const air = vehicle === 'drone' || vehicle === 'jet';
-      carrier.position.y += air ? size * 0.35 + Math.sin(now / 260) * size * 0.04 : 0;
+      carrier.position.y += air ? Math.sin(now / 260) * size * 0.04 : 0;
       carrier.rotation.set(0, Math.atan2(-tan.z, tan.x), 0);
       if (vehicle === 'jet') carrier.rotateX(Math.sin(u * Math.PI * 6) * 0.25); // gentle banking
     };
@@ -467,7 +470,9 @@ export class FlatMap {
       onStep(1);
       carrier.visible = true;
       const t0 = performance.now();
-      const dur = Math.min(5200, 2400 + length * 18);
+      const dur = Math.min(7000, 3200 + length * 22);
+      const fromPos = this.camera.position.clone(), fromTgt = this.controls.target.clone();
+      const flat = new THREE.Vector3(), up = new THREE.Vector3(), chasePos = new THREE.Vector3(), chaseTgt = new THREE.Vector3();
       const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
       const step = (now: number) => {
         if (token !== this.traceToken) return;
@@ -475,15 +480,31 @@ export class FlatMap {
         const e = ease(t);
         progress.value = e;
         place(Math.min(0.999, e), now);
-        const v = view(curve.getPointAt(Math.min(0.9, e)), wide + (span - wide) * Math.min(1, e * 3));
-        this.controls.target.copy(v.target);
-        this.camera.position.copy(v.pos);
+        // Chase cam: low behind the vehicle, looking ahead along the route.
+        // It swings in from the wide opening shot over the first fifth.
+        const u = Math.min(0.995, e);
+        const p = carrier.position;
+        curve.getTangentAt(Math.max(0.001, u), tan);
+        flat.set(tan.x, 0, tan.z).normalize();
+        chaseTgt.copy(p).addScaledVector(flat, size * 5);
+        const k = t < 0.2 ? ease(t / 0.2) : 1;
+        const out = t > 0.85 ? ease((t - 0.85) / 0.15) : 0; // ease off before the arrival shot
+        const back = size * 8 * (1 + out * 1.5);
+        chasePos.copy(p).addScaledVector(flat, -back).add(up.set(0, size * 4.2 * (1 + out * 2), 0));
+        this.camera.position.lerpVectors(fromPos, chasePos, k);
+        this.controls.target.lerpVectors(fromTgt, chaseTgt, k);
         if (t < 1) { this.flight = requestAnimationFrame(step); return; }
         this.tracing = false;
         onStep(2);
         this.burst(pts[pts.length - 1], Math.max(0.5, span * 0.05), 3, performance.now());
         this.beam(pts[pts.length - 1], span, performance.now());
         this.shrinkCarrier(performance.now());
+        // Once the load lands the trail fades, leaving the close-up on the bust clean.
+        const f0 = performance.now() + 600;
+        this.fx.push((now) => {
+          fade.value = Math.max(0, 1 - Math.max(0, now - f0) / 1400);
+          return fade.value > 0 && token === this.traceToken;
+        });
         this.fly(end.target, end.pos, 1500);
       };
       this.flight = requestAnimationFrame(step);
