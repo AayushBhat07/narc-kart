@@ -112,6 +112,7 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
           <i><span className={styles.wall} />STATE HEIGHT = DRUGS SEIZED THERE</i>
           <i><span className={styles.dot} />CITY · DOT COLOUR = BIGGEST BUST</i>
           {isMain && <i><Glyph d={GLYPH_SEA} />CLICK A STATE TO OPEN ITS BOATS · SHIPS · JETS · LABS</i>}
+          {!isMain && <i><Glyph d={GLYPH_SEA} />CLICK A STATE TO OPEN ITS STAGES · CLUBS · VILLAS · BEACHES</i>}
           {isMain && <i><span className={styles.hatch} />RED = WHERE COCA AND OPIUM ARE GROWN</i>}
           <i>DRAG TO MOVE · SCROLL TO ZOOM · RIGHT-DRAG TO TILT</i>
         </div>
