@@ -48,6 +48,8 @@ export interface MapCallbacks {
   onScope: (scope: MapScope) => void;
   onLoad: () => void;
   onError: (message: string) => void;
+  /** A producer country was opened (its crop landmark popped up), or closed. */
+  onProducer?: (producer: Producer | null) => void;
 }
 
 /** CSS module class names for the HTML the map draws over the canvas. */
@@ -319,6 +321,7 @@ export class FlatMap {
     this.selHub = hub;
     this.markSelected();
     if (!s || !hub) return;
+    this.setOpenProducer(null);
     if (this.scope === 'world') this.setScope('india', false);
     if (hub.state !== this.focus) this.focusState(hub.state, false);
     const cluster = hub.clusters.find((c) => c.recs.includes(s));
@@ -350,7 +353,7 @@ export class FlatMap {
     this.scope = scope;
     this.cb.onScope(scope);
     if (flyHome) {
-      this.openProducer = null;
+      this.setOpenProducer(null);
       this.focusState(null, false);
       this.goHome();
     }
@@ -358,7 +361,7 @@ export class FlatMap {
 
   /** Back to the starting view, with nothing focused. */
   reset() {
-    this.openProducer = null;
+    this.setOpenProducer(null);
     this.focusState(null, false);
     this.goHome();
   }
@@ -374,14 +377,31 @@ export class FlatMap {
     else if (!this.selected) this.reset();
   }
 
+  private setOpenProducer(p: ProducerView | null) {
+    if (p === this.openProducer) return;
+    this.openProducer = p;
+    const src = p && PRODUCERS.find((q) => q.country === p.country);
+    this.cb.onProducer?.(src ?? null);
+  }
+
+  /** Put the open producer's landmark away (its card was closed). */
+  closeProducer() {
+    this.setOpenProducer(null);
+  }
+
   /** Fly to where a crop is grown (from the supply panel). */
   showProducer(country: string) {
     const p = this.producers.find((q) => q.country === country);
     if (!p) return;
-    this.openProducer = p;
+    this.setOpenProducer(p);
     if (this.scope !== 'world') this.setScope('world', false);
-    const v = this.viewFor(p.centroid[0], p.centroid[1], 34, p.h); // close enough to see its crop landmark
-    this.fly(v.target, v.pos);
+    const v = this.viewFor(p.centroid[0], p.centroid[1], this.compact() ? 24 : 34, p.h); // close enough to see its crop landmark
+    // Its source file covers the right of the map (the lower half on phones): keep the country in the open part.
+    const d = v.pos.distanceTo(v.target);
+    // Phones: move the look-at point toward the camera along the ground, so the country rises into the top half.
+    const toCam = v.pos.clone().sub(v.target).setY(0).normalize();
+    const shift = this.compact() ? toCam.multiplyScalar(d * 0.3) : new THREE.Vector3(d * 0.2, 0, 0);
+    this.fly(v.target.add(shift), v.pos.add(shift));
   }
 
   dispose() {
@@ -979,7 +999,7 @@ export class FlatMap {
     else if ('hub' in p) this.cb.onSelect(p.hub.recs[0]);
     else if ('producer' in p) this.showProducer(p.producer.country);
     else if (p.state) {
-      this.openProducer = null;
+      this.setOpenProducer(null);
       if (this.scope === 'world') this.setScope('india', false);
       const next = p.state === this.focus ? null : p.state;
       this.focusState(next);
