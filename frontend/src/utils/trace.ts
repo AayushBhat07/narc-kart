@@ -15,7 +15,11 @@ export interface Trace {
   corridor: string;
   /** Lon/lat from the source, along the route, to the bust. */
   path: LonLat[];
+  /** What rides the route: boats at sea, a jet for the Andes, a drone over the Punjab border, a lorry from Myanmar. */
+  vehicle: TraceVehicle;
 }
+
+export type TraceVehicle = 'boat' | 'jet' | 'drone' | 'truck';
 
 const NORTH_EAST = new Set(['Manipur', 'Mizoram', 'Assam', 'Nagaland', 'Meghalaya', 'Tripura', 'Arunachal Pradesh']);
 
@@ -62,5 +66,6 @@ export function traceFor(s: Seizure): Trace | null {
   path.push(...pts);
   while (path.length > 1 && dist(path[path.length - 1], end) < 1.2) path.pop();
   path.push(end);
-  return { ...p, path };
+  const vehicle: TraceVehicle = p.source === ANDES ? 'jet' : p.route.sea ? 'boat' : p.source === CRESCENT ? 'drone' : 'truck';
+  return { ...p, path, vehicle };
 }

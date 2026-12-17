@@ -11,6 +11,8 @@ import {
   KX, px, pz, toWorld, SOURCES, ROUTES, PRODUCERS, formatHa, ringArea, lineGeometry, shapesOf, polygonsOf, km,
   type Producer, type Route, type LonLat,
 } from './geo';
+import type { TraceVehicle } from '../../utils/trace';
+import { smugglerDrone, smugglerTruck } from './models/drone.js';
 import { trawler, aircraft, lab as methLab } from './models/real.js';
 import { cargoShip, pillFactory, heroinRefinery, cannabisFarm } from './models/real2.js';
 import { festivalStage, nightclub, villaParty, beachParty, cruiseShip, darknetParcel, cocaPlantation, poppyValley } from './models/real3.js';
@@ -77,9 +79,9 @@ const lineMat = (color: THREE.ColorRepresentation, opacity: number) =>
 
 /* ── Models ─────────────────────────────────────────────────────────── */
 
-type ModelKey = 'boat' | 'ship' | 'jet' | 'meth' | 'pills' | 'heroin' | 'weed' | VenueKind | 'coca' | 'poppy';
+type ModelKey = 'boat' | 'ship' | 'jet' | 'drone' | 'truck' | 'meth' | 'pills' | 'heroin' | 'weed' | VenueKind | 'coca' | 'poppy';
 const BUILD: Record<ModelKey, () => THREE.Group> = {
-  boat: trawler, ship: cargoShip, jet: aircraft, meth: methLab, pills: pillFactory, heroin: heroinRefinery, weed: cannabisFarm,
+  boat: trawler, ship: cargoShip, jet: aircraft, drone: smugglerDrone, truck: smugglerTruck, meth: methLab, pills: pillFactory, heroin: heroinRefinery, weed: cannabisFarm,
   stage: festivalStage, club: nightclub, villa: villaParty, beach: beachParty, cruise: cruiseShip, ring: darknetParcel,
   coca: cocaPlantation, poppy: poppyValley,
 };
@@ -375,11 +377,13 @@ export class FlatMap {
   }
 
   /**
-   * Source-to-bust trace: a white line from where the drug is grown, along its
-   * likely route, to the selected bust, with the camera riding it. onStep says
-   * which of PRODUCED (0), MOVED (1), SEIZED (2) is on screen.
+   * Source-to-bust trace: a glowing route from where the drug is grown to the
+   * selected bust, drawn as a vehicle carries the load along it (a drone over
+   * the Punjab border, a boat at sea, a jet from the Andes, a lorry from
+   * Myanmar) with the camera riding behind. Rings burst at the source and the
+   * bust. onStep says which of PRODUCED (0), MOVED (1), SEIZED (2) is on screen.
    */
-  trace(s: Seizure, path: LonLat[], onStep: (step: number) => void) {
+  trace(s: Seizure, path: LonLat[], vehicle: TraceVehicle, onStep: (step: number) => void) {
     this.setSelected(s, false);
     this.clearTrace();
     const hub = this.hubOf(s);
@@ -390,52 +394,96 @@ export class FlatMap {
       return toWorld(lon, lat, 0.25 + (endY - 0.25) * t * t + Math.sin(t * Math.PI) * 0.5);
     });
     const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
-    const N = 400;
-    const line = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(curve.getSpacedPoints(N)),
-      new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthTest: false }),
+    const length = curve.getLength();
+    // Follow distance grows with the route: the Andes leg is a third of the world.
+    const span = Math.min(48, Math.max(11, length / 3.2));
+
+    const root = new THREE.Group();
+    this.scene.add(root);
+    this.traceRoot = root;
+    const progress = { value: 0 };
+    const tube = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, Math.min(900, Math.round(length * 12) + 120), span * 0.0045, 8, false),
+      new THREE.ShaderMaterial({
+        uniforms: { time: this.time, progress, dashes: { value: length / (span * 0.06) } },
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+        // Drawn up to the vehicle; packets of light stream along it towards the bust, brightest near the head.
+        fragmentShader: `uniform float time; uniform float progress; uniform float dashes; varying vec2 vUv;
+          void main(){
+            if (vUv.x > progress) discard;
+            float dash = smoothstep(0.55, 0.75, fract(vUv.x * dashes - time * 1.4));
+            float head = exp(-(progress - vUv.x) * 18.0);
+            float a = 0.22 + dash * 0.55 + head * 0.8;
+            gl_FragColor = vec4(vec3(1.0), clamp(a, 0.0, 1.0));
+          }`,
+        transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+      }),
     );
-    line.renderOrder = 5;
-    this.scene.add(line);
-    this.traceLine = line;
+    tube.renderOrder = 5;
+    root.add(tube);
+    this.traceProgress = progress;
 
     const end = this.selectionView(s);
-    const length = curve.getLength();
-    const reduced = reducedMotion();
-    if (reduced || !end) {
+    if (reducedMotion() || !end) {
+      progress.value = 1;
       onStep(2);
       if (end) this.fly(end.target, end.pos);
       return;
     }
-    // Follow distance grows with the route: the Andes leg is a third of the world.
-    const span = Math.min(48, Math.max(11, length / 3.2));
+
     const view = (p: THREE.Vector3, d: number) => ({ target: p.clone(), pos: new THREE.Vector3(p.x + d * 0.1, p.y + d * 0.8, p.z + d * 0.6) });
     // Open wide on the growing region, then close in to ride the route.
     const wide = Math.max(24, span * 1.3);
     const start = view(pts[0], wide);
-    line.geometry.setDrawRange(0, 0);
     onStep(0);
     const token = ++this.traceToken;
     this.tracing = true;
     this.fly(start.target, start.pos, 1300);
+    this.burst(pts[0], span * 0.09, 3, performance.now() + 900);
+
+    // The load, carried by its vehicle, black and white like the other models.
+    const carrier = template(vehicle).clone();
+    const size = span * 0.085;
+    carrier.scale.multiplyScalar(size);
+    carrier.visible = false;
+    carrier.renderOrder = 6;
+    root.add(carrier);
+    this.traceCarrier = carrier;
+    const tan = new THREE.Vector3();
+    const place = (u: number, now: number) => {
+      const p = curve.getPointAt(u);
+      curve.getTangentAt(Math.min(0.999, Math.max(0.001, u)), tan);
+      carrier.position.copy(p);
+      // Drones and jets fly above the line; boats and lorries sit on it.
+      const air = vehicle === 'drone' || vehicle === 'jet';
+      carrier.position.y += air ? size * 0.35 + Math.sin(now / 260) * size * 0.04 : 0;
+      carrier.rotation.set(0, Math.atan2(-tan.z, tan.x), 0);
+      if (vehicle === 'jet') carrier.rotateX(Math.sin(u * Math.PI * 6) * 0.25); // gentle banking
+    };
+
     // Hold on the source, then ride the route, then land on the bust.
     const ride = window.setTimeout(() => {
       if (token !== this.traceToken) return;
       onStep(1);
+      carrier.visible = true;
       const t0 = performance.now();
-      const dur = Math.min(4200, 1800 + length * 18);
+      const dur = Math.min(5200, 2400 + length * 18);
       const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
       const step = (now: number) => {
         if (token !== this.traceToken) return;
         const t = Math.min(1, (now - t0) / dur);
         const e = ease(t);
-        line.geometry.setDrawRange(0, Math.max(2, Math.round(e * (N + 1))));
+        progress.value = e;
+        place(Math.min(0.999, e), now);
         const v = view(curve.getPointAt(Math.min(0.9, e)), wide + (span - wide) * Math.min(1, e * 3));
         this.controls.target.copy(v.target);
         this.camera.position.copy(v.pos);
         if (t < 1) { this.flight = requestAnimationFrame(step); return; }
         this.tracing = false;
         onStep(2);
+        this.burst(pts[pts.length - 1], Math.max(0.5, span * 0.05), 3, performance.now());
+        this.beam(pts[pts.length - 1], span, performance.now());
+        this.shrinkCarrier(performance.now());
         this.fly(end.target, end.pos, 1500);
       };
       this.flight = requestAnimationFrame(step);
@@ -443,21 +491,95 @@ export class FlatMap {
     this.traceTimers.push(ride);
   }
 
-  private traceLine: THREE.Line | null = null;
+  private traceRoot: THREE.Group | null = null;
+  private traceCarrier: THREE.Object3D | null = null;
+  private traceProgress: { value: number } | null = null;
   private traceToken = 0;
   private tracing = false;
   private traceTimers: number[] = [];
+  /** Short animations (bursts, beams); each returns false when finished. */
+  private fx: ((now: number) => boolean)[] = [];
+
+  /** Rings that spread out from a point on the ground and fade. */
+  private burst(at: THREE.Vector3, radius: number, rings: number, t0: number) {
+    const root = this.traceRoot;
+    if (!root) return;
+    for (let i = 0; i < rings; i++) {
+      const m = new THREE.Mesh(
+        new THREE.RingGeometry(0.9, 1, 64).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }),
+      );
+      m.renderOrder = 6;
+      m.position.copy(at);
+      root.add(m);
+      const start = t0 + i * 280;
+      this.fx.push((now) => {
+        const k = (now - start) / 1400;
+        if (k < 0) return true;
+        if (k >= 1 || !m.parent) { m.removeFromParent(); m.geometry.dispose(); (m.material as THREE.Material).dispose(); return false; }
+        const r = radius * (0.15 + Math.sqrt(k) * 1.6);
+        m.scale.set(r, 1, r);
+        (m.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - k);
+        return true;
+      });
+    }
+  }
+
+  /** A shaft of light rising from the bust as the load lands. */
+  private beam(at: THREE.Vector3, span: number, t0: number) {
+    const root = this.traceRoot;
+    if (!root) return;
+    const m = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.4, 1, 1, 16, 1, true).translate(0, 0.5, 0),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }),
+    );
+    m.position.copy(at);
+    root.add(m);
+    this.fx.push((now) => {
+      const k = (now - t0) / 1800;
+      if (k >= 1 || !m.parent) { m.removeFromParent(); m.geometry.dispose(); (m.material as THREE.Material).dispose(); return false; }
+      const r = span * 0.006, h = span * 0.22;
+      m.scale.set(r, h * (0.1 + 0.9 * Math.min(1, k * 3)), r);
+      (m.material as THREE.MeshBasicMaterial).opacity = 0.38 * (k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8);
+      return true;
+    });
+  }
+
+  /** The vehicle drops its load into the bust and disappears. */
+  private shrinkCarrier(t0: number) {
+    const c = this.traceCarrier;
+    if (!c) return;
+    const s0 = c.scale.x;
+    this.fx.push((now) => {
+      const k = (now - t0) / 600;
+      if (k >= 1 || !c.parent) { c.removeFromParent(); return false; }
+      c.scale.setScalar(s0 * (1 - k));
+      return true;
+    });
+  }
+
+  private runFx(now: number) {
+    if (this.fx.length) this.fx = this.fx.filter((f) => f(now));
+  }
 
   private clearTrace() {
     this.tracing = false;
     this.traceToken++;
     for (const t of this.traceTimers) window.clearTimeout(t);
     this.traceTimers = [];
-    if (this.traceLine) {
-      this.scene.remove(this.traceLine);
-      this.traceLine.geometry.dispose();
-      (this.traceLine.material as THREE.Material).dispose();
-      this.traceLine = null;
+    this.fx = [];
+    this.traceCarrier = null;
+    this.traceProgress = null;
+    if (this.traceRoot) {
+      this.scene.remove(this.traceRoot);
+      this.traceRoot.traverse((o) => {
+        // The carrier shares the model template's geometry: leave it.
+        if ((o as THREE.Mesh).isMesh && o.parent === this.traceRoot && !o.userData.shared) {
+          (o as THREE.Mesh).geometry.dispose();
+          ((o as THREE.Mesh).material as THREE.Material).dispose();
+        }
+      });
+      this.traceRoot = null;
     }
   }
 
@@ -1037,7 +1159,8 @@ export class FlatMap {
       this.traceToken++;
       for (const t of this.traceTimers) window.clearTimeout(t);
       this.traceTimers = [];
-      this.traceLine?.geometry.setDrawRange(0, Infinity);
+      if (this.traceProgress) this.traceProgress.value = 1;
+      this.traceCarrier?.removeFromParent();
       this.cb.onTraceStop?.();
     }
   };
@@ -1231,6 +1354,7 @@ export class FlatMap {
     fog.far = dist * 2.0;
     this.controls.update();
     this.clampPan();
+    this.runFx(now);
     this.place();
     this.renderer.render(this.scene, this.camera);
   };

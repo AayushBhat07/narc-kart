@@ -78,7 +78,7 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
   useEffect(() => { mapRef.current?.setLayers(layers); }, [layers]);
   const playTrace = (s: Seizure, info: Trace) => {
     setTrace({ info, step: 0 });
-    mapRef.current?.trace(s, info.path, (step) => setTrace((t) => t && { ...t, step }));
+    mapRef.current?.trace(s, info.path, info.vehicle, (step) => setTrace((t) => t && { ...t, step }));
   };
 
   // Wait for the map files, so a selection made while loading still flies.
