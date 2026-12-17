@@ -1,0 +1,41 @@
+/* SupplyPanel — ports of entry, labs and where drugs are grown */
+.panel { display: flex; flex-direction: column; height: 100%; font-family: var(--font-mono); }
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--border-dim); flex-shrink: 0;
+}
+.titleBlock { display: flex; flex-direction: column; gap: 2px; }
+.title { font-size: 10px; font-weight: 700; letter-spacing: 0.22em; color: var(--text-primary); margin: 0; }
+.sub { font-size: 9px; letter-spacing: 0.16em; color: var(--text-secondary); }
+.close {
+  display: flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+  background: transparent; border: 1px solid var(--border-dim); border-radius: var(--r-sm);
+  color: var(--text-muted); cursor: pointer; font-size: 12px; font-family: var(--font-mono);
+}
+.close:hover { color: var(--text-primary); border-color: var(--border-mid); }
+
+.body { flex: 1; overflow-y: auto; padding-bottom: var(--sp-4); }
+.body h3 {
+  display: flex; justify-content: space-between; margin: 0;
+  padding: var(--sp-4) var(--sp-4) 2px; font-size: 10px; font-weight: 400; letter-spacing: 0.15em;
+  color: var(--text-primary);
+}
+.body h3 span + span { color: var(--text-secondary); }
+.note { margin: 0; padding: 0 var(--sp-4) var(--sp-2); font-size: 9px; color: var(--text-muted); letter-spacing: 0.05em; }
+
+.row {
+  width: 100%; display: flex; align-items: center; gap: var(--sp-3);
+  min-height: 40px; padding: 6px var(--sp-4);
+  font: inherit; font-size: 11px; text-align: left; color: var(--text-primary);
+  background: none; border: 0; border-top: 1px solid var(--border-ghost); cursor: pointer;
+}
+.row:hover { background: rgba(255, 255, 255, 0.05); }
+.row:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+.what { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.what small { display: block; font-size: 9px; color: var(--text-secondary); }
+.row b { font-weight: 400; white-space: nowrap; }
+.crit { color: var(--sev-critical); }
+.high { color: var(--sev-high); }
+.low { color: var(--sev-low); }
+
+.foot { margin: var(--sp-4) var(--sp-4) 0; font-size: 9px; line-height: 1.5; color: var(--text-muted); }

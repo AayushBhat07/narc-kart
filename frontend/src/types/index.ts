@@ -23,6 +23,8 @@ export interface Seizure {
   images: string[];
   caseNo?: string;
   description?: string;
+  /** A hand-curated bust at sea (public/data_sea.json); its position is approximate. */
+  atSea?: boolean;
 }
 
 export interface FilterState {

@@ -10,9 +10,9 @@
   },
   "dependencies": {
     "@mui/x-charts": "^9.5.0",
+    "d3-geo": "^3.1.2",
     "dompurify": "^3.4.5",
     "framer-motion": "^11.0.0",
-    "globe.gl": "^2.46.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "three": "^0.186.1",
@@ -20,6 +20,7 @@
     "world-atlas": "^2.0.2"
   },
   "devDependencies": {
+    "@types/d3-geo": "^3.1.1",
     "@types/dompurify": "^3.0.5",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
