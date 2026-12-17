@@ -265,6 +265,11 @@ def main():
         print(f"+ {r['date']} {r['city']:<15} {r['drugType']:<9} {r['quantityKg']:>9} kg  {r['description'][:70]}")
     print(f"{len(added)} new, {before} existing")
 
+    # The site marks records from the latest sweep as NEW.
+    today = datetime.now(timezone.utc).date().isoformat()
+    for r in added:
+        r["addedAt"] = today
+
     merged = sorted(existing + added, key=lambda s: s["date"], reverse=True)
     assert len(merged) >= before, "refusing to shrink the dataset"
 

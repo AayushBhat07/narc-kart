@@ -1,5 +1,5 @@
 /* Hallmark · genre: tactical ops-center · macrostructure: war-room · design-system: DESIGN.md */
-import { useState, useCallback, useMemo, useEffect, lazy, Suspense } from 'react';
+import { useState, useCallback, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FilterPanel } from './components/FilterPanel';
 
@@ -20,8 +20,11 @@ import { TimelineBar } from './components/TimelineBar';
 import { useApi, applyFilterState } from './hooks/useApi';
 import { useTimeline } from './hooks/useTimeline';
 import { useRaveData } from './hooks/useRaveData';
+import { useAttractMode } from './hooks/useAttractMode';
 import { Seizure } from './types';
 import { loadSeaBusts } from './utils/supply';
+import { sweepOf, shortDay } from './utils/freshness';
+import { parseView, viewHash, type View } from './utils/deepLink';
 import './styles/global.css';
 import styles from './App.module.css';
 
@@ -29,6 +32,7 @@ import styles from './App.module.css';
 const SeizureMap = lazy(() => import('./components/SeizureMap'));
 
 type Tab = 'radar' | 'intel' | 'network' | 'terminal' | 'trending' | 'busts' | 'supply' | 'agency' | 'compare' | 'rave';
+const TABS: readonly string[] = ['radar', 'intel', 'network', 'terminal', 'trending', 'busts', 'supply', 'agency', 'compare', 'rave'];
 
 function getSeverityClass(kg: number) {
   if (kg > 100) return styles['sev--critical'];
@@ -46,10 +50,11 @@ function formatKg(kg: number) {
   return kg >= 1000 ? `${(kg / 1000).toFixed(1)}T` : `${Math.round(kg * 10) / 10}KG`;
 }
 
-function TickerItem({ seizure, onSelect }: { seizure: Seizure; onSelect: (s: Seizure) => void }) {
+function TickerItem({ seizure, onSelect, fresh }: { seizure: Seizure; onSelect: (s: Seizure) => void; fresh: boolean }) {
   const kg = seizure.quantityKg || 0;
   return (
     <button type="button" className={styles.tickerItem} onClick={() => onSelect(seizure)} tabIndex={-1}>
+      {fresh && <span className={styles.newTag}>NEW</span>}
       <span className={`${styles.sev} ${getSeverityClass(kg)}`}>{severityLabel(kg)}</span>
       <span className={styles.loc}>{seizure.location.city.toUpperCase()}</span>
       <span className={styles.drug}>{seizure.drugType.toUpperCase()}</span>
@@ -65,12 +70,17 @@ export function App() {
   const [selectedSeizure, setSelectedSeizure] = useState<Seizure | null>(null);
 
   const { seizures, allSeizures, stats, filters, applyFilters, resetFilters, isOffline, lastUpdate, error, loading } = useApi();
-  const { data: raveData } = useRaveData();
+  const { data: raveData, loading: raveLoading } = useRaveData();
+  const sweep = useMemo(() => sweepOf(allSeizures), [allSeizures]);
 
   // Hand-curated busts at sea: shown on the main map and in the supply panel.
   const [seaBusts, setSeaBusts] = useState<Seizure[]>([]);
+  const [seaReady, setSeaReady] = useState(false);
   useEffect(() => {
-    loadSeaBusts().then(setSeaBusts).catch((err) => console.warn('[map] sea busts failed to load', err));
+    loadSeaBusts()
+      .then(setSeaBusts)
+      .catch((err) => console.warn('[map] sea busts failed to load', err))
+      .finally(() => setSeaReady(true));
   }, []);
   const mainMapSeizures = useMemo(
     () => [...seizures, ...applyFilterState(seaBusts, filters)],
@@ -186,6 +196,65 @@ export function App() {
 
   const closePanel = useCallback(() => setActiveTab('radar'), []);
 
+  // ── Shareable links: the URL hash mirrors what is open (utils/deepLink.ts) ──
+  const [focusName, setFocusName] = useState<string | null>(null);
+  const [focusRequest, setFocusRequest] = useState<{ name: string | null; at: number } | null>(null);
+  const routed = useRef(false);
+
+  const applyView = useCallback((v: View) => {
+    if (v.kind === 'case') {
+      const main = [...allSeizures, ...seaBusts].find((s) => s.id === v.id);
+      const rave = main ? undefined : raveSeizures.find((s) => s.id === v.id);
+      const hit = main ?? rave;
+      if (!hit) return;
+      setActiveTab(rave ? 'rave' : 'radar');
+      // A shared case may be outside the current filters: clear them so it shows.
+      if (main && !mainMapSeizures.some((s) => s.id === hit.id)) resetFilters();
+      selectSeizure(hit);
+    } else if (v.kind === 'tab' && TABS.includes(v.tab)) {
+      setSelectedSeizure(null);
+      setActiveTab(v.tab as Tab);
+    } else if (v.kind === 'state') {
+      setSelectedSeizure(null);
+      setActiveTab('radar');
+      setFocusRequest({ name: v.name, at: Date.now() });
+    } else {
+      setSelectedSeizure(null);
+      setActiveTab('radar');
+      setFocusRequest({ name: null, at: Date.now() });
+    }
+  }, [allSeizures, seaBusts, raveSeizures, mainMapSeizures, resetFilters, selectSeizure]);
+
+  // Open the linked view once every dataset a link can point into has loaded.
+  useEffect(() => {
+    if (routed.current || !allSeizures.length || !seaReady || raveLoading) return;
+    routed.current = true;
+    const v = parseView(window.location.hash, window.location.pathname);
+    if (window.location.pathname !== '/') window.history.replaceState(null, '', `/${viewHash(v)}`);
+    if (v.kind !== 'home') applyView(v);
+  }, [allSeizures, seaReady, raveLoading, applyView]);
+
+  // Back/forward or a pasted link in the same tab.
+  useEffect(() => {
+    const onHash = () => applyView(parseView(window.location.hash));
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [applyView]);
+
+  // Keep the hash in step with what is open, without adding history entries.
+  useEffect(() => {
+    if (!routed.current) return;
+    const v: View = selectedSeizure
+      ? { kind: 'case', id: selectedSeizure.id }
+      : activeTab !== 'radar'
+        ? { kind: 'tab', tab: activeTab }
+        : focusName ? { kind: 'state', name: focusName } : { kind: 'home' };
+    const hash = viewHash(v);
+    if (hash !== window.location.hash) {
+      window.history.replaceState(null, '', hash || window.location.pathname + window.location.search);
+    }
+  }, [selectedSeizure, activeTab, focusName]);
+
   // Leaderboard row → back to the map, which flies to the selection and opens its case file.
   const selectFromPanel = useCallback((s: Seizure) => {
     selectSeizure(s);
@@ -196,6 +265,17 @@ export function App() {
     setProducer({ country, at: Date.now() });
     setActiveTab('radar');
   }, []);
+
+  // Attract mode: after a quiet spell the map tours the biggest recent busts.
+  const attract = useAttractMode({
+    canStart: activeTab === 'radar' && !selectedSeizure && !showTimeline && !showFilters && allSeizures.length > 0,
+    seizures: mainMapSeizures,
+    show: selectSeizure,
+    finish: useCallback(() => {
+      setSelectedSeizure(null);
+      setFocusRequest({ name: null, at: Date.now() });
+    }, []),
+  });
 
   const panelProps = useMemo(
     () => ({ seizures, stats, onClose: closePanel }),
@@ -267,8 +347,11 @@ export function App() {
               onSelect={selectSeizure}
               mode={isRave ? 'rave' : 'main'}
               pulseIds={showTimeline ? timeline.fresh : undefined}
+              freshIds={showTimeline || isRave ? undefined : sweep.fresh}
               timeline={showTimeline}
               showProducer={producer}
+              focusState={focusRequest}
+              onFocusChange={setFocusName}
             />
           </Suspense>
         </ErrorBoundary>
@@ -309,6 +392,21 @@ export function App() {
             <span className={styles.hudStatValue}>{topState}</span>
             <span className={styles.hudStatLabel}>TOP STATE</span>
           </div>
+          {sweep.last && (
+            <div
+              className={`${styles.hudStat} ${styles.hudSweep}`}
+              title={`Updated weekly from news reports. Last sweep ${shortDay(sweep.last)}; next ${sweep.next.toLocaleString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', hour: 'numeric', timeZone: 'Asia/Kolkata' })} IST.`}
+            >
+              {sweep.fresh.size > 0 && <span className={styles.hudStatValue}>+{sweep.fresh.size}</span>}
+              <span className={styles.hudStatLabel}>
+                {sweep.fresh.size > 0 ? 'NEW' : ''}
+                <span className={sweep.fresh.size > 0 ? styles.hudSweepDay : undefined}>
+                  {sweep.fresh.size > 0 ? ' · ' : ''}SWEEP {shortDay(sweep.last)}
+                </span>
+                <span className={styles.hudSweepNext}> · NEXT {shortDay(sweep.next)}</span>
+              </span>
+            </div>
+          )}
         </div>
 
         <div className={styles.hudRight}>
@@ -390,11 +488,18 @@ export function App() {
         <div className={styles.tickerTrack} aria-hidden="true">
           <div className={styles.tickerScroll}>
             {tickerItems.map((s, i) => (
-              <TickerItem key={`${i}-${s.id}`} seizure={s} onSelect={selectSeizure} />
+              <TickerItem key={`${i}-${s.id}`} seizure={s} onSelect={selectSeizure} fresh={sweep.fresh.has(s.id)} />
             ))}
           </div>
         </div>
       </div>
+
+      {attract.running && (
+        <div className={styles.tourBadge} role="status">
+          <span className={styles.tourDot} aria-hidden="true" />
+          AUTO TOUR {attract.stop + 1}/{attract.total} · MOVE OR TAP TO TAKE OVER
+        </div>
+      )}
 
       {/* ── Timeline playback ────────────────────────── */}
       {showTimeline && (
@@ -434,7 +539,7 @@ export function App() {
             transition={{ duration: 0.22 }}
           >
             <ErrorBoundary label="CASE FILE" resetKeys={[selectedSeizure.id]}>
-              <SeizurePopup seizure={selectedSeizure} onClose={closeCaseFile} seizures={allSeizures} />
+              <SeizurePopup seizure={selectedSeizure} onClose={closeCaseFile} seizures={allSeizures} fresh={sweep.fresh.has(selectedSeizure.id)} />
             </ErrorBoundary>
           </motion.aside>
         )}
