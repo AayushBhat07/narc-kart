@@ -11,7 +11,7 @@
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite)
-![three.js](https://img.shields.io/badge/three.js-globe.gl-000000?style=flat-square&logo=three.js)
+![three.js](https://img.shields.io/badge/three.js-flat_3D_map-000000?style=flat-square&logo=three.js)
 ![Vercel](https://img.shields.io/badge/Vercel-static-000000?style=flat-square&logo=vercel)
 
 </div>
@@ -117,7 +117,7 @@ points Vercel at it.
 | Layer | Choice |
 |---|---|
 | UI | React 19, TypeScript, CSS Modules, Framer Motion |
-| Globe | globe.gl + three.js, world-atlas and India district TopoJSON |
+| Map | three.js flat 3D map (states raised by drugs seized), world-atlas and India district TopoJSON, d3-geo |
 | Charts | MUI X Charts |
 | Build | Vite 6 |
 | Data | Python 3 (stdlib) in a weekly GitHub Action |
@@ -131,10 +131,11 @@ narc-kart/
 │   ├── public/
 │   │   ├── data.json                 all seizure records + precomputed stats
 │   │   ├── data_raves.json           festival / rave dataset
-│   │   └── india-districts.topojson  borders for the globe
+│   │   ├── data_sea.json             hand-curated busts at sea
+│   │   └── india-districts.topojson  state and district borders for the map
 │   └── src/
 │       ├── App.tsx                   HUD, icon rail, ticker, panel routing
-│       ├── components/               SeizureGlobe, panels, case file, filters
+│       ├── components/               SeizureMap (map/ holds the 3D engine and models), panels, case file, filters
 │       ├── data/drugIntel.ts         drug dossiers with cited sources
 │       └── hooks/useApi.ts           loads data.json, client-side filtering
 ├── scripts/

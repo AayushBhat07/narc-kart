@@ -1,0 +1,132 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Seizure } from '../types';
+import { FlatMap, type MapLayers, type MapScope, type StateSummary } from './map/FlatMap';
+import { ProducerCard } from './ProducerCard';
+import type { Producer } from './map/geo';
+import styles from './SeizureMap.module.css';
+
+/* The site's map: a flat 3D table of India and the world (see map/FlatMap.ts).
+   This wrapper owns the HUD around it: scope and layer toggles, the focused
+   state's chip and the legend. Selection stays with the App, which opens the
+   case file; the map flies to whatever is selected. */
+
+interface Props {
+  seizures: Seizure[];
+  selected: Seizure | null;
+  onSelect: (s: Seizure) => void;
+  mode?: 'main' | 'rave';
+  /** Seizures that just appeared in timeline playback: their markers pulse. */
+  pulseIds?: ReadonlySet<string>;
+  /** Timeline playback is open: watch from above India. */
+  timeline?: boolean;
+  /** Asks the map to fly to a producer country (from the supply panel). */
+  showProducer?: { country: string; at: number } | null;
+}
+
+const formatKg = (kg: number) => (kg >= 1000 ? `${(kg / 1000).toFixed(1)}T` : `${Math.round(kg * 10) / 10}KG`);
+
+const GLYPH_SEA = 'M1 7h14l-3 4H3z M5 3h4v4H5z M6.5 0h1v3h-1z';
+const GLYPH_LAB = 'M6 0h4v1H9.5v3l4 8h-11l4-8V1H6z';
+const Glyph = ({ d }: { d: string }) => (
+  <svg className={styles.glyph} viewBox="0 0 16 12" aria-hidden="true"><path d={d} /></svg>
+);
+
+export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseIds, timeline = false, showProducer }: Props) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<FlatMap | null>(null);
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
+  const [scope, setScope] = useState<MapScope>('india');
+  const [focus, setFocus] = useState<StateSummary | null>(null);
+  const [layers, setLayers] = useState<MapLayers>({ ports: true, labs: true, routes: true });
+  const [status, setStatus] = useState<'loading' | 'ready' | string>('loading');
+  const [producer, setProducer] = useState<Producer | null>(null);
+
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el) return;
+    const map = new FlatMap(
+      el,
+      {
+        onSelect: (s) => onSelectRef.current(s),
+        onFocus: setFocus,
+        onScope: setScope,
+        onLoad: () => setStatus('ready'),
+        onError: (m) => setStatus(m),
+        onProducer: setProducer,
+      },
+      { callout: styles.callout, list: styles.cityList, source: styles.source, tip: styles.tip, overlay: styles.overlay, tag: styles.modelTag },
+    );
+    mapRef.current = map;
+    return () => {
+      map.dispose();
+      mapRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => { mapRef.current?.setData(seizures, mode); }, [seizures, mode]);
+  useEffect(() => { mapRef.current?.setPulse(pulseIds); }, [pulseIds]);
+  useEffect(() => { mapRef.current?.setLayers(layers); }, [layers]);
+  // Wait for the map files, so a selection made while loading still flies.
+  useEffect(() => { if (status === 'ready') mapRef.current?.setSelected(selected); }, [selected, status]);
+  useEffect(() => { if (timeline) mapRef.current?.showIndia(); }, [timeline]);
+  useEffect(() => { if (showProducer) mapRef.current?.showProducer(showProducer.country); }, [showProducer]);
+
+  const isMain = mode === 'main';
+  const toggle = (k: keyof MapLayers) => setLayers((l) => ({ ...l, [k]: !l[k] }));
+
+  return (
+    <div className={styles.root} data-mode={mode}>
+      <div
+        ref={hostRef}
+        className={styles.canvas}
+        role="application"
+        aria-label="3D map of India: states raised by the drugs seized there, with city markers, sea, air and lab busts and trafficking routes"
+      />
+
+      {status !== 'ready' && (
+        <div className={styles.status} role="status">
+          {status === 'loading' ? 'LOADING MAP…' : `MAP FAILED TO LOAD: ${status}`}
+        </div>
+      )}
+
+      <div className={styles.tools} role="toolbar" aria-label="Map controls">
+        {isMain && (
+          <>
+            <button type="button" aria-pressed={scope === 'world'} onClick={() => mapRef.current?.setScope('world')}>WORLD</button>
+            <button type="button" aria-pressed={scope === 'india'} onClick={() => mapRef.current?.setScope('india')}>INDIA</button>
+            <button type="button" aria-pressed={layers.ports} onClick={() => toggle('ports')}><Glyph d={GLYPH_SEA} />PORTS</button>
+            <button type="button" aria-pressed={layers.labs} onClick={() => toggle('labs')}><Glyph d={GLYPH_LAB} />LABS</button>
+            <button type="button" aria-pressed={layers.routes} onClick={() => toggle('routes')}>ROUTES</button>
+          </>
+        )}
+        <button type="button" onClick={() => mapRef.current?.reset()}>RESET</button>
+      </div>
+
+      {focus && (
+        <div className={styles.chip}>
+          <span>{focus.name.toUpperCase()}</span>
+          <b>{formatKg(focus.kg)} seized · {focus.count} {focus.count === 1 ? 'bust' : 'busts'}</b>
+          <button type="button" aria-label="Close state" onClick={() => mapRef.current?.focusStateByName(null)}>×</button>
+        </div>
+      )}
+
+      {producer && isMain && !selected && (
+        <ProducerCard producer={producer} seizures={seizures} onClose={() => mapRef.current?.closeProducer()} />
+      )}
+
+      {!selected && !timeline && !producer && (
+        <div className={styles.legend} aria-hidden="true">
+          <i><span className={styles.wall} />STATE HEIGHT = DRUGS SEIZED THERE</i>
+          <i><span className={styles.dot} />CITY · DOT COLOUR = BIGGEST BUST</i>
+          {isMain && <i><Glyph d={GLYPH_SEA} />CLICK A STATE TO OPEN ITS BOATS · SHIPS · JETS · LABS</i>}
+          {!isMain && <i><Glyph d={GLYPH_SEA} />CLICK A STATE TO OPEN ITS STAGES · CLUBS · VILLAS · BEACHES</i>}
+          {isMain && <i><span className={styles.hatch} />RED = WHERE COCA AND OPIUM ARE GROWN · CLICK ONE TO SEE ITS CROP</i>}
+          <i>DRAG TO MOVE · SCROLL TO ZOOM · RIGHT-DRAG TO TILT</i>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default SeizureMap;
