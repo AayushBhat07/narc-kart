@@ -6,12 +6,14 @@ import { geoContains, geoBounds, geoCentroid } from 'd3-geo';
 import worldUrl from 'world-atlas/countries-50m.json?url';
 import type { Seizure } from '../../types';
 import { supplyKind, supplyLabel, type SupplyKind } from '../../utils/supply';
+import { venueKind, VENUE_LABEL, type VenueKind } from '../../utils/venue';
 import {
   KX, px, pz, toWorld, SOURCES, ROUTES, PRODUCERS, formatHa, ringArea, lineGeometry, shapesOf, polygonsOf, km,
   type Producer, type Route, type LonLat,
 } from './geo';
 import { trawler, aircraft, lab as methLab } from './models/real.js';
 import { cargoShip, pillFactory, heroinRefinery, cannabisFarm } from './models/real2.js';
+import { festivalStage, nightclub, villaParty, beachParty, cruiseShip, darknetParcel, cocaPlantation, poppyValley } from './models/real3.js';
 import { hudify } from './models/hud.js';
 
 /* ════════════════════════════════════════════════════════════════════
@@ -75,10 +77,16 @@ const lineMat = (color: THREE.ColorRepresentation, opacity: number) =>
 
 /* ── Models ─────────────────────────────────────────────────────────── */
 
-type ModelKey = 'boat' | 'ship' | 'jet' | 'meth' | 'pills' | 'heroin' | 'weed';
+type ModelKey = 'boat' | 'ship' | 'jet' | 'meth' | 'pills' | 'heroin' | 'weed' | VenueKind | 'coca' | 'poppy';
 const BUILD: Record<ModelKey, () => THREE.Group> = {
   boat: trawler, ship: cargoShip, jet: aircraft, meth: methLab, pills: pillFactory, heroin: heroinRefinery, weed: cannabisFarm,
+  stage: festivalStage, club: nightclub, villa: villaParty, beach: beachParty, cruise: cruiseShip, ring: darknetParcel,
+  coca: cocaPlantation, poppy: poppyValley,
 };
+/** Supply busts on the main map; venues on the festival map. */
+type ClusterKind = SupplyKind | VenueKind;
+const isVenue = (k: ClusterKind): k is VenueKind => k in VENUE_LABEL;
+const kindLabel = (r: Seizure, k: ClusterKind) => (isVenue(k) ? VENUE_LABEL[k] : supplyLabel(r, k));
 /** A lab shows what it made most of: meth rig, heroin refinery, cannabis farm, or a pill factory for the rest. */
 const LAB_MODEL: Partial<Record<Seizure['drugType'], ModelKey>> = { meth: 'meth', heroin: 'heroin', opium: 'heroin', cannabis: 'weed' };
 
@@ -130,7 +138,7 @@ interface MapState {
 }
 
 interface Cluster {
-  kind: SupplyKind;
+  kind: ClusterKind;
   recs: Seizure[];
   kg: number;
   hub: Hub;
@@ -172,6 +180,10 @@ interface ProducerView extends Producer {
   pos: THREE.Vector3;
   centroid: [number, number];
   width: number;
+  /** The crop landmark: hidden until the country is clicked, then it pops up. */
+  mark: THREE.Object3D;
+  markSize: number;
+  fade: number;
 }
 
 type Pick =
@@ -181,7 +193,7 @@ type Pick =
   | { state: MapState };
 
 const heightOf = (kg: number) => (kg > 0 ? 0.25 + 0.62 * Math.log10(1 + kg) : 0.12);
-const ORDER: Record<SupplyKind, number> = { lab: 0, sea: 1, air: 2 };
+const ORDER: Record<ClusterKind, number> = { lab: 0, sea: 1, air: 2, stage: 3, club: 4, villa: 5, beach: 6, cruise: 7, ring: 8 };
 
 export class FlatMap {
   private host: HTMLElement;
@@ -206,6 +218,7 @@ export class FlatMap {
   private hubs: Hub[] = [];
   private clusters: Cluster[] = [];
   private producers: ProducerView[] = [];
+  private openProducer: ProducerView | null = null;
   private pins: { el: HTMLDivElement; pos: THREE.Vector3 }[] = [];
   private hubRoot = new THREE.Group();
   private routeRoot = new THREE.Group();
@@ -452,6 +465,7 @@ export class FlatMap {
     this.scope = scope;
     this.cb.onScope(scope);
     if (flyHome) {
+      this.openProducer = null;
       this.focusState(null, false);
       this.goHome();
     }
@@ -459,6 +473,7 @@ export class FlatMap {
 
   /** Back to the starting view, with nothing focused. */
   reset() {
+    this.openProducer = null;
     this.focusState(null, false);
     this.goHome();
   }
@@ -479,8 +494,9 @@ export class FlatMap {
   showProducer(country: string) {
     const p = this.producers.find((q) => q.country === country);
     if (!p) return;
+    this.openProducer = p;
     if (this.scope !== 'world') this.setScope('world', false);
-    const v = this.viewFor(p.centroid[0], p.centroid[1], 60, p.h);
+    const v = this.viewFor(p.centroid[0], p.centroid[1], 34, p.h); // close enough to see its crop landmark
     this.fly(v.target, v.pos);
   }
 
@@ -635,6 +651,13 @@ export class FlatMap {
     outline.position.y = h + 0.01;
     this.supplyRoot.add(block, outline);
     const centroid = geoCentroid(f) as [number, number];
+    // A big landmark of the crop on top of the block: coca fields or a poppy valley, sized by hectares.
+    const mark = template(p.crop === 'COCA' ? 'coca' : 'poppy').clone();
+    const markSize = mark.scale.x * (2 + 4 * Math.sqrt(p.ha / 261000)); // on top of the template's own normalising scale
+    mark.position.copy(toWorld(centroid[0], centroid[1], h + 0.02));
+    mark.rotation.y = -0.55;
+    mark.visible = false;
+    this.supplyRoot.add(mark);
     const el = document.createElement('div');
     el.className = this.cls.callout;
     el.style.setProperty('--c', '#E83D3D');
@@ -646,7 +669,7 @@ export class FlatMap {
     label.appendChild(b);
     label.addEventListener('click', () => this.showProducer(p.country));
     this.overlay.appendChild(el);
-    const view: ProducerView = { ...p, h, block, el, centroid, pos: toWorld(centroid[0], centroid[1], h), width: (label.textContent?.length ?? 0) * 6.6 + 30 };
+    const view: ProducerView = { ...p, h, block, el, centroid, mark, markSize, fade: 0, pos: toWorld(centroid[0], centroid[1], h), width: (label.textContent?.length ?? 0) * 6.6 + 30 };
     block.userData.producer = view;
     this.producers.push(view);
   }
@@ -776,6 +799,12 @@ export class FlatMap {
         const list = h.recs.filter((s) => kinds.get(s) === kind);
         if (list.length) this.addCluster(h, kind, list);
       }
+      // Festival map: one model per kind of venue at each city.
+      if (this.mode === 'rave') {
+        const byVenue = new Map<VenueKind, Seizure[]>();
+        for (const s of h.recs) { const v = venueKind(s); if (!byVenue.has(v)) byVenue.set(v, []); byVenue.get(v)!.push(s); }
+        for (const [v, list] of byVenue) this.addCluster(h, v, list);
+      }
     }
 
     this.hubs = [...byKey.values()];
@@ -821,7 +850,7 @@ export class FlatMap {
     return hub;
   }
 
-  private addCluster(hub: Hub, kind: SupplyKind, recs: Seizure[]) {
+  private addCluster(hub: Hub, kind: ClusterKind, recs: Seizure[]) {
     recs.sort((a, b) => b.quantityKg - a.quantityKg);
     const c: Cluster = {
       kind, recs, kg: recs.reduce((t, r) => t + (r.quantityKg || 0), 0), hub,
@@ -831,6 +860,7 @@ export class FlatMap {
   }
 
   private modelKey(c: Cluster): ModelKey {
+    if (isVenue(c.kind)) return c.kind;
     if (c.kind === 'air') return 'jet';
     if (c.kind === 'sea') return c.recs[0].atSea ? 'boat' : 'ship';
     const t = new Map<Seizure['drugType'], number>();
@@ -860,8 +890,9 @@ export class FlatMap {
       h.scale = Math.max(0.3, Math.min(0.75, d * 0.4));
       h.clusters.sort((a, b) => ORDER[a.kind] - ORDER[b.kind]);
       const n = h.clusters.length;
-      const spread = n === 1 ? [0] : n === 2 ? [-0.7, 0.7] : [-1.2, 0, 1.2];
-      const R = h.scale * (n === 1 ? 0.95 : 1.15);
+      // Fan the models out on an arc that widens with their number.
+      const spread = n === 1 ? [0] : Array.from({ length: n }, (_, i) => -1.2 + (2.4 * i) / (n - 1));
+      const R = h.scale * (n === 1 ? 0.95 : 1.15 + 0.22 * Math.max(0, n - 3));
       const lead: THREE.Vector3[] = [];
       h.clusters.forEach((c, i) => {
         // Up and to the left of the marker: the label runs up and to the right.
@@ -891,7 +922,7 @@ export class FlatMap {
     el.className = this.cls.callout;
     el.style.setProperty('--c', this.severity(h.recs[0]?.quantityKg || 0));
     const counts = (['sea', 'air', 'lab'] as const).map((k) => h.clusters.filter((c) => c.kind === k).reduce((t, c) => t + c.recs.length, 0));
-    const tag = h.atSea ? 'AT SEA' : [['SEA', counts[0]], ['AIR', counts[1]], ['LAB', counts[2]]]
+    const tag = h.atSea ? 'AT SEA' : this.mode === 'rave' ? '' : [['SEA', counts[0]], ['AIR', counts[1]], ['LAB', counts[2]]]
       .filter(([, v]) => v).map(([k, v]) => `${k}${(v as number) > 1 ? '×' + v : ''}`).join(' ');
     el.innerHTML = '<svg width="22" height="22" aria-hidden="true"><path d="M0 22 L12 6 L22 6"/></svg><span role="button" tabindex="0"></span>';
     const label = el.querySelector('span')!;
@@ -917,7 +948,7 @@ export class FlatMap {
     if (!h || h.recs.length < 2) return;
     const list = document.createElement('div');
     list.className = this.cls.list;
-    const kinds = new Map<Seizure, SupplyKind>();
+    const kinds = new Map<Seizure, ClusterKind>();
     for (const c of h.clusters) for (const r of c.recs) kinds.set(r, c.kind);
     for (const r of h.recs.slice(0, 8)) {
       const row = document.createElement('button');
@@ -925,7 +956,7 @@ export class FlatMap {
       if (r === this.selected) row.dataset.on = '';
       row.style.setProperty('--c', this.severity(r.quantityKg || 0));
       const k = kinds.get(r);
-      row.textContent = `${r.date} · ${r.drugType.toUpperCase()}${k ? ' · ' + supplyLabel(r, k) : ''} `;
+      row.textContent = `${r.date} · ${(this.mode === 'rave' ? r.caseNo || r.drugType : r.drugType).toUpperCase().slice(0, 34)}${k ? ' · ' + kindLabel(r, k) : ''} `;
       const b = document.createElement('b');
       b.textContent = formatKg(r.quantityKg || 0);
       row.appendChild(b);
@@ -953,7 +984,8 @@ export class FlatMap {
     this.renderCityList();
   }
 
-  private layerOn(kind: SupplyKind) {
+  private layerOn(kind: ClusterKind) {
+    if (isVenue(kind)) return true;
     return kind === 'lab' ? this.layers.labs : this.layers.ports;
   }
 
@@ -1076,6 +1108,7 @@ export class FlatMap {
     else if ('hub' in p) this.cb.onSelect(p.hub.recs[0]);
     else if ('producer' in p) this.showProducer(p.producer.country);
     else if (p.state) {
+      this.openProducer = null;
       if (this.scope === 'world') this.setScope('india', false);
       const next = p.state === this.focus ? null : p.state;
       this.focusState(next);
@@ -1109,7 +1142,7 @@ export class FlatMap {
     } else if ('cluster' in p) {
       const c = p.cluster;
       this.tip.append(
-        line(['b', c.recs[0].location.city], ' ', ['span', c.kind === 'lab' ? 'LABS' : supplyLabel(c.recs[0], c.kind)]),
+        line(['b', c.recs[0].location.city], ' ', ['span', c.kind === 'lab' ? 'LABS' : kindLabel(c.recs[0], c.kind)]),
         line(`${c.recs.length} ${c.recs.length > 1 ? 'busts' : 'bust'} · ${formatKg(c.kg)}`),
       );
     } else if ('hub' in p) {
@@ -1159,6 +1192,15 @@ export class FlatMap {
       c.group.visible = c.fade > 0.02;
       c.group.scale.setScalar(Math.max(0.001, c.fade));
       c.group.position.set(h.group.position.x + c.offset.x, this.stateTop(h.state) + 0.01, h.group.position.z + c.offset.z);
+    }
+
+    // The clicked producer's crop landmark pops up out of its block, with a little overshoot.
+    for (const p of this.producers) {
+      const target = p === this.openProducer ? 1 : 0;
+      p.fade = reduced ? target : p.fade + (target - p.fade) * (target ? 0.09 : 0.2);
+      p.mark.visible = p.fade > 0.02;
+      const pop = target && !reduced ? 1 + 0.18 * Math.sin(Math.min(1, p.fade) * Math.PI) : 1;
+      p.mark.scale.setScalar(p.markSize * Math.max(0.001, p.fade) * pop);
     }
 
     const dist = this.camera.position.distanceTo(this.controls.target);
