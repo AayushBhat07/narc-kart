@@ -1,0 +1,381 @@
+/* The flat map and its HUD. The canvas fills the area between the header,
+   the nav rail and the ticker, so the camera frames what is actually seen. */
+
+.root {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-void);
+  overflow: hidden;
+  font-family: var(--font-mono);
+}
+
+.canvas {
+  position: absolute;
+  top: 52px;
+  left: 56px;
+  right: 0;
+  bottom: 40px;
+  overflow: hidden;
+  /* Pinches and drags belong to the map, not the page. */
+  touch-action: none;
+}
+
+.canvas canvas {
+  display: block;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.status {
+  position: absolute;
+  inset: 52px 0 40px 56px;
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  pointer-events: none;
+}
+
+/* ── HUD callouts (built by FlatMap), as on the old globe ── */
+
+.callout {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  display: none;
+  --c: #fff;
+}
+
+.callout[data-on] {
+  display: block;
+}
+
+.callout svg {
+  position: absolute;
+  left: 0;
+  top: -22px;
+  overflow: visible;
+}
+
+.callout path {
+  stroke: var(--c);
+  stroke-width: 1;
+  fill: none;
+}
+
+.callout > span {
+  position: absolute;
+  left: 24px;
+  top: -24px;
+  white-space: nowrap;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  color: var(--text-primary);
+  background: rgba(0, 0, 0, 0.7);
+  border-left: 1px solid var(--c);
+  padding: 1px 4px;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.callout > span b {
+  font-weight: normal;
+  color: var(--c);
+}
+
+.callout > span i {
+  font-style: normal;
+  color: var(--text-secondary);
+}
+
+.callout > span:focus-visible {
+  outline: 1px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.callout[data-sel] {
+  z-index: 2;
+}
+
+.callout[data-sel] > span {
+  outline: 1px solid var(--c);
+  outline-offset: 2px;
+}
+
+/* The selected city's busts, one row each. */
+.cityList {
+  position: absolute;
+  left: 24px;
+  top: 2px;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-mid);
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+
+.cityList button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 8px;
+  min-height: 24px;
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--border-dim);
+  cursor: pointer;
+}
+
+.cityList button:first-child {
+  border-top: 0;
+}
+
+.cityList button:hover,
+.cityList button[data-on] {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cityList button[data-on] {
+  box-shadow: inset 2px 0 var(--c);
+}
+
+.cityList b {
+  font-weight: normal;
+  color: var(--c);
+}
+
+.cityList small {
+  padding: 4px 8px;
+  font-size: 9px;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-dim);
+}
+
+.source {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: -12px 0 0 -80px;
+  width: 160px;
+  text-align: center;
+  color: var(--sev-critical);
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  line-height: 1.4;
+}
+
+.source b {
+  font-weight: normal;
+}
+
+.source small {
+  display: block;
+  color: rgba(232, 61, 61, 0.6);
+  letter-spacing: 0.08em;
+}
+
+.tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  pointer-events: none;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-primary);
+  background: var(--bg-glass);
+  border: 1px solid var(--border-mid);
+  padding: 6px 8px;
+}
+
+.tip b {
+  font-weight: normal;
+}
+
+.tip span {
+  color: var(--text-secondary);
+}
+
+/* ── Toolbar, state chip, legend ── */
+
+.tools {
+  position: absolute;
+  top: calc(52px + var(--sp-4));
+  left: calc(56px + var(--sp-4));
+  right: 140px; /* clear of the CLASSIFIED stamp */
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.tools button {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-secondary);
+  background: var(--bg-void);
+  border: 1px solid var(--border-dim);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.tools button:hover,
+.tools button[aria-pressed='true'] {
+  color: var(--text-primary);
+  border-color: var(--border-bright);
+}
+
+.tools button:focus-visible,
+.chip button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.glyph {
+  width: 14px;
+  height: 11px;
+  flex: none;
+  fill: currentColor;
+  opacity: 0.6;
+}
+
+.tools button[aria-pressed='true'] .glyph {
+  opacity: 1;
+  fill: #00e5ff;
+}
+
+.chip {
+  position: absolute;
+  top: calc(52px + var(--sp-4) + 40px);
+  left: calc(56px + var(--sp-4));
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding-left: 12px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--text-primary);
+  background: var(--bg-void);
+  border: 1px solid var(--border-bright);
+  border-radius: 4px;
+}
+
+.chip b {
+  font-weight: normal;
+  color: var(--text-secondary);
+}
+
+.chip button {
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+  color: var(--text-secondary);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.legend {
+  position: absolute;
+  left: calc(56px + var(--sp-4));
+  bottom: calc(40px + 14px);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.legend i {
+  font-style: normal;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend .glyph {
+  fill: var(--text-primary);
+  opacity: 1;
+}
+
+.wall {
+  width: 8px;
+  height: 10px;
+  border-top: 1px solid #fff;
+  background: linear-gradient(#555, #000);
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--sev-high) 0 2.5px, transparent 3px);
+  box-shadow: inset 0 0 0 1px #fff;
+}
+
+.root[data-mode='rave'] .dot {
+  background: radial-gradient(circle, #ff1b8d 0 2.5px, transparent 3px);
+}
+
+.hatch {
+  width: 10px;
+  height: 8px;
+  border: 1px solid var(--sev-critical);
+  background: repeating-linear-gradient(45deg, rgba(232, 61, 61, 0.5) 0 1px, transparent 1px 3px);
+}
+
+/* Phones: a tighter toolbar, no legend, shorter chip. */
+@media (max-width: 760px) {
+  .tools {
+    top: calc(52px + var(--sp-2));
+    left: calc(56px + var(--sp-2));
+    right: var(--sp-2);
+  }
+  .tools button {
+    min-height: 30px;
+    padding: 0 8px;
+  }
+  .chip {
+    top: calc(52px + var(--sp-2) + 72px);
+    left: calc(56px + var(--sp-2));
+  }
+  .chip b,
+  .legend {
+    display: none;
+  }
+  .callout > span {
+    font-size: 9px;
+  }
+}

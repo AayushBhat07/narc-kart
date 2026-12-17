@@ -14,19 +14,21 @@ import { SeizurePopup } from './components/SeizurePopup';
 import { OfflineBadge } from './components/OfflineBadge';
 import { Clock } from './components/Clock';
 import { RavePanel } from './components/RavePanel';
+import { SupplyPanel } from './components/SupplyPanel';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { TimelineBar } from './components/TimelineBar';
 import { useApi, applyFilterState } from './hooks/useApi';
 import { useTimeline } from './hooks/useTimeline';
 import { useRaveData } from './hooks/useRaveData';
 import { Seizure } from './types';
+import { loadSeaBusts } from './utils/supply';
 import './styles/global.css';
 import styles from './App.module.css';
 
 // three.js is heavy; keep it out of the first chunk.
-const SeizureGlobe = lazy(() => import('./components/SeizureGlobe'));
+const SeizureMap = lazy(() => import('./components/SeizureMap'));
 
-type Tab = 'radar' | 'intel' | 'network' | 'terminal' | 'trending' | 'busts' | 'agency' | 'compare' | 'rave';
+type Tab = 'radar' | 'intel' | 'network' | 'terminal' | 'trending' | 'busts' | 'supply' | 'agency' | 'compare' | 'rave';
 
 function getSeverityClass(kg: number) {
   if (kg > 100) return styles['sev--critical'];
@@ -64,6 +66,18 @@ export function App() {
 
   const { seizures, allSeizures, stats, filters, applyFilters, resetFilters, isOffline, lastUpdate, error, loading } = useApi();
   const { data: raveData } = useRaveData();
+
+  // Hand-curated busts at sea: shown on the main map and in the supply panel.
+  const [seaBusts, setSeaBusts] = useState<Seizure[]>([]);
+  useEffect(() => {
+    loadSeaBusts().then(setSeaBusts).catch((err) => console.warn('[map] sea busts failed to load', err));
+  }, []);
+  const mainMapSeizures = useMemo(
+    () => [...seizures, ...applyFilterState(seaBusts, filters)],
+    [seizures, seaBusts, filters]
+  );
+  /** Set by the supply panel: the map flies to where a crop is grown. */
+  const [producer, setProducer] = useState<{ country: string; at: number } | null>(null);
 
   // Project the rave dataset into the standard Seizure shape so we can render
   // them on the same map. Rave seizures may have a slightly different field
@@ -106,7 +120,7 @@ export function App() {
 
   const isRave = activeTab === 'rave';
   const showTimeline = timelineOpen && !isRave;
-  const globeSeizures = isRave ? raveSeizures : showTimeline ? timeline.visible : seizures;
+  const mapSeizures = isRave ? raveSeizures : showTimeline ? timeline.visible : mainMapSeizures;
 
   // The festival map has its own data: leaving the main map ends playback.
   useEffect(() => {
@@ -128,12 +142,12 @@ export function App() {
     }
   }, [timelineOpen, closeTimeline, timeline]);
 
-  // Drop the selection when it's no longer on the globe (filters / tab switch).
+  // Drop the selection when it's no longer on the map (filters / tab switch).
   useEffect(() => {
-    if (selectedSeizure && !globeSeizures.some((s) => s.id === selectedSeizure.id)) {
+    if (selectedSeizure && !mapSeizures.some((s) => s.id === selectedSeizure.id)) {
       setSelectedSeizure(null);
     }
-  }, [globeSeizures, selectedSeizure]);
+  }, [mapSeizures, selectedSeizure]);
 
   const closeCaseFile = useCallback(() => setSelectedSeizure(null), []);
 
@@ -145,7 +159,7 @@ export function App() {
 
   // A trackpad pinch would zoom the whole page and push the HUD and case file
   // off screen. Chromium sends it as ctrl+wheel, Safari as gesture events.
-  // Blocking the default leaves the event to reach the globe, which zooms
+  // Blocking the default leaves the event to reach the map, which zooms
   // itself; keyboard zoom (Cmd/Ctrl +) still works and reflows the layout.
   // If the page is already zoomed (browsers restore it on reload), a pinch
   // out is let through so it can be undone instead of staying stuck.
@@ -154,7 +168,7 @@ export function App() {
     const onWheel = (e: WheelEvent) => {
       if (!e.ctrlKey) return;
       if (pageZoomed() && e.deltaY > 0) {
-        e.stopPropagation(); // keep the globe's controls from cancelling it
+        e.stopPropagation(); // keep the map's controls from cancelling it
         return;
       }
       e.preventDefault();
@@ -172,11 +186,16 @@ export function App() {
 
   const closePanel = useCallback(() => setActiveTab('radar'), []);
 
-  // Leaderboard row → back to the globe, which flies to the selection and opens its case file.
+  // Leaderboard row → back to the map, which flies to the selection and opens its case file.
   const selectFromPanel = useCallback((s: Seizure) => {
     selectSeizure(s);
     setActiveTab('radar');
   }, [selectSeizure]);
+
+  const showProducer = useCallback((country: string) => {
+    setProducer({ country, at: Date.now() });
+    setActiveTab('radar');
+  }, []);
 
   const panelProps = useMemo(
     () => ({ seizures, stats, onClose: closePanel }),
@@ -195,15 +214,16 @@ export function App() {
       case 'network':  return <NetworkPanel {...panelProps} />;
       case 'trending': return <TrendingPanel {...panelProps} />;
       case 'busts':    return <BustsPanel {...panelProps} onSelect={selectFromPanel} />;
+      case 'supply':   return <SupplyPanel seizures={mainMapSeizures} onClose={closePanel} onSelect={selectFromPanel} onProducer={showProducer} />;
       case 'agency':   return <AgencyPanel {...panelProps} />;
       case 'compare':  return <ComparePanel {...panelProps} />;
       case 'terminal': return <TerminalPanel seizures={seizures} />;
       case 'rave':     return <RavePanel onClose={closePanel} />;
       default:         return null;
     }
-  }, [activeTab, panelProps, seizures, closePanel, selectFromPanel]);
+  }, [activeTab, panelProps, seizures, mainMapSeizures, closePanel, selectFromPanel, showProducer]);
 
-  // During playback the header counts what's on the globe so far.
+  // During playback the header counts what's on the map so far.
   const counted = showTimeline ? timeline.visible : seizures;
   const totalSeizures = counted.length;
   const totalKg = counted.reduce((s, sz) => s + (sz.quantityKg || 0), 0);
@@ -237,17 +257,18 @@ export function App() {
         </div>
       )}
 
-      {/* ── Globe Layer ─────────────────────────────── */}
+      {/* ── Map Layer ───────────────────────────────── */}
       <div className={styles.mapLayer}>
-        <ErrorBoundary label="GLOBE">
+        <ErrorBoundary label="MAP">
           <Suspense fallback={null}>
-            <SeizureGlobe
-              seizures={globeSeizures}
+            <SeizureMap
+              seizures={mapSeizures}
               selected={selectedSeizure}
               onSelect={selectSeizure}
               mode={isRave ? 'rave' : 'main'}
               pulseIds={showTimeline ? timeline.fresh : undefined}
               timeline={showTimeline}
+              showProducer={producer}
             />
           </Suspense>
         </ErrorBoundary>
@@ -307,6 +328,7 @@ export function App() {
           { id: 'network',  icon: '⬡', label: 'NETWORK' },
           { id: 'trending', icon: '▲', label: 'TRENDING' },
           { id: 'busts',    icon: '◆', label: 'BUSTS' },
+          { id: 'supply',   icon: '⚓', label: 'SUPPLY' },
           { id: 'agency',   icon: '◎', label: 'AGENCY' },
           { id: 'compare',  icon: '⊞', label: 'COMPARE' },
           { id: 'rave',     icon: '✺', label: 'FESTIVAL' },
