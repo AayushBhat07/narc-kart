@@ -10,6 +10,42 @@ interface Props {
   onClose: () => void;
   /** Full (unfiltered) dataset, for the DRUG INTEL live stats. */
   seizures?: readonly Seizure[];
+  /** Added in the latest weekly sweep. */
+  fresh?: boolean;
+}
+
+/** The share link: /case/<id> is a static page with a link preview that opens the case file. */
+export const caseUrl = (s: Seizure) => `${window.location.origin}/case/${encodeURIComponent(s.id)}`;
+
+function ShareButton({ seizure }: { seizure: Seizure }) {
+  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  useEffect(() => setState('idle'), [seizure.id]);
+  useEffect(() => {
+    if (state === 'idle') return;
+    const t = window.setTimeout(() => setState('idle'), 2200);
+    return () => window.clearTimeout(t);
+  }, [state]);
+  const share = async () => {
+    const url = caseUrl(seizure);
+    const title = `${seizure.drugType.toUpperCase()} · ${formatQuantity(seizure.quantityKg)} · ${seizure.location.city.toUpperCase()}`;
+    // Phones get the system share sheet; desktops copy the link.
+    if (navigator.share && window.matchMedia('(hover: none)').matches) {
+      try { await navigator.share({ title: `NARC KART · ${title}`, url }); } catch { /* dismissed */ }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setState('copied');
+    } catch {
+      setState('failed');
+      window.prompt('Copy this link', url);
+    }
+  };
+  return (
+    <button type="button" className={styles.shareBtn} onClick={share} aria-live="polite">
+      {state === 'copied' ? 'LINK COPIED' : 'SHARE'}
+    </button>
+  );
 }
 
 function formatDate(iso: string): string {
@@ -31,7 +67,7 @@ function getSeverityClass(kg: number): string {
   return styles.low;
 }
 
-export function SeizurePopup({ seizure, onClose, seizures }: Props) {
+export function SeizurePopup({ seizure, onClose, seizures, fresh }: Props) {
   // Re-check at render: the localStorage cache can hold records that never
   // went through fetchStaticData's filtering.
   const imageUrl = safeUrl(seizure.images[0]);
@@ -46,9 +82,12 @@ export function SeizurePopup({ seizure, onClose, seizures }: Props) {
         {seizure.caseNo && (
           <span className={styles.caseNo}>{seizure.caseNo}</span>
         )}
-        <button className={styles.closeBtn} onClick={onClose} aria-label="Close case file">
-          ✕
-        </button>
+        <span className={styles.actions}>
+          <ShareButton seizure={seizure} />
+          <button className={styles.closeBtn} onClick={onClose} aria-label="Close case file">
+            ✕
+          </button>
+        </span>
       </div>
 
       <div className={styles.body}>
@@ -56,6 +95,7 @@ export function SeizurePopup({ seizure, onClose, seizures }: Props) {
           <span className={`${styles.badge} ${getSeverityClass(seizure.quantityKg)}`}>
             {seizure.drugType.toUpperCase()}
           </span>
+          {fresh && <span className={styles.newTag} title="Added in the latest weekly sweep">NEW</span>}
         </div>
 
         {imageUrl && (
