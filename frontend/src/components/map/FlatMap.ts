@@ -8,7 +8,7 @@ import type { Seizure } from '../../types';
 import { supplyKind, supplyLabel, type SupplyKind } from '../../utils/supply';
 import {
   KX, px, pz, toWorld, SOURCES, ROUTES, PRODUCERS, formatHa, ringArea, lineGeometry, shapesOf, polygonsOf, km,
-  type Producer, type Route,
+  type Producer, type Route, type LonLat,
 } from './geo';
 import { trawler, aircraft, lab as methLab } from './models/real.js';
 import { cargoShip, pillFactory, heroinRefinery, cannabisFarm } from './models/real2.js';
@@ -46,6 +46,8 @@ export interface MapCallbacks {
   onScope: (scope: MapScope) => void;
   onLoad: () => void;
   onError: (message: string) => void;
+  /** The person grabbed the map mid-trace. */
+  onTraceStop?: () => void;
 }
 
 /** CSS module class names for the HTML the map draws over the canvas. */
@@ -154,6 +156,8 @@ interface Hub {
   selRing: THREE.Mesh;
   pulse: THREE.Mesh;
   pulseAt: number;
+  /** Has a record from the latest weekly sweep. */
+  fresh: boolean;
   hit: THREE.Mesh;
   lead: THREE.LineSegments | null;
   el: HTMLDivElement;
@@ -211,6 +215,7 @@ export class FlatMap {
   private seizures: Seizure[] = [];
   private mode: MapMode = 'main';
   private pulseIds: ReadonlySet<string> = new Set();
+  private freshIds: ReadonlySet<string> = new Set();
   private layers: MapLayers = { ports: true, labs: true, routes: true };
   private scope: MapScope;
   private focus: MapState | null = null;
@@ -294,13 +299,20 @@ export class FlatMap {
     for (const h of this.hubs) if (h.recs.some((r) => this.pulseIds.has(r.id))) h.pulseAt = now;
   }
 
+  /** Records from the latest weekly sweep: their markers ripple slowly and their callouts say NEW. */
+  setFresh(ids: ReadonlySet<string> | undefined) {
+    this.freshIds = ids ?? new Set();
+    if (this.loaded) this.rebuild();
+  }
+
   setLayers(layers: MapLayers) {
     this.layers = { ...layers };
     this.applyLayers();
   }
 
   /** Show a bust: open its state, fly to its model (or its city marker) and highlight it. */
-  setSelected(s: Seizure | null) {
+  setSelected(s: Seizure | null, flyTo = true) {
+    if (s !== this.selected) this.clearTrace();
     this.selected = s;
     const hub = s ? this.hubOf(s) : null;
     this.selHub = hub;
@@ -314,6 +326,17 @@ export class FlatMap {
       else this.layers.ports = true;
       this.applyLayers();
     }
+    if (flyTo) {
+      const v = this.selectionView(s);
+      if (v) this.fly(v.target, v.pos);
+    }
+  }
+
+  /** The close-up on a selected bust: its model if it has one, else its city marker. */
+  private selectionView(s: Seizure) {
+    const hub = this.hubOf(s);
+    if (!hub) return null;
+    const cluster = hub.clusters.find((c) => c.recs.includes(s));
     const base = this.stateTop(hub.state, true);
     const at = hub.group.position.clone().setY(base);
     const compact = this.compact();
@@ -324,12 +347,104 @@ export class FlatMap {
       // Desktop: nudge right of the case file. Phones: the case file covers the bottom half, so look past the model.
       const side = compact ? 0 : d * 0.12;
       const down = compact ? d * 0.22 : 0;
-      this.fly(new THREE.Vector3(mp.x + side, mp.y + hub.scale * 0.3, mp.z + down), new THREE.Vector3(mp.x + side + d * 0.15, mp.y + d * 0.7, mp.z + down + d * 0.75));
-    } else {
-      const d = compact ? 9 : 6;
-      const side = compact ? 0 : d * 0.15;
-      const down = compact ? d * 0.18 : 0;
-      this.fly(new THREE.Vector3(at.x + side, at.y, at.z + down), new THREE.Vector3(at.x + side + d * 0.15, at.y + d * 0.78, at.z + down + d * 0.62));
+      return {
+        target: new THREE.Vector3(mp.x + side, mp.y + hub.scale * 0.3, mp.z + down),
+        pos: new THREE.Vector3(mp.x + side + d * 0.15, mp.y + d * 0.7, mp.z + down + d * 0.75),
+      };
+    }
+    const d = compact ? 9 : 6;
+    const side = compact ? 0 : d * 0.15;
+    const down = compact ? d * 0.18 : 0;
+    return {
+      target: new THREE.Vector3(at.x + side, at.y, at.z + down),
+      pos: new THREE.Vector3(at.x + side + d * 0.15, at.y + d * 0.78, at.z + down + d * 0.62),
+    };
+  }
+
+  /**
+   * Source-to-bust trace: a white line from where the drug is grown, along its
+   * likely route, to the selected bust, with the camera riding it. onStep says
+   * which of PRODUCED (0), MOVED (1), SEIZED (2) is on screen.
+   */
+  trace(s: Seizure, path: LonLat[], onStep: (step: number) => void) {
+    this.setSelected(s, false);
+    this.clearTrace();
+    const hub = this.hubOf(s);
+    const endY = hub ? this.stateTop(hub.state, true) + 0.05 : 0.05;
+    // Climb gently from the ground at the source to the top of the bust's state.
+    const pts = path.map(([lon, lat], i) => {
+      const t = i / (path.length - 1);
+      return toWorld(lon, lat, 0.25 + (endY - 0.25) * t * t + Math.sin(t * Math.PI) * 0.5);
+    });
+    const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+    const N = 400;
+    const line = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(curve.getSpacedPoints(N)),
+      new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthTest: false }),
+    );
+    line.renderOrder = 5;
+    this.scene.add(line);
+    this.traceLine = line;
+
+    const end = this.selectionView(s);
+    const length = curve.getLength();
+    const reduced = reducedMotion();
+    if (reduced || !end) {
+      onStep(2);
+      if (end) this.fly(end.target, end.pos);
+      return;
+    }
+    // Follow distance grows with the route: the Andes leg is a third of the world.
+    const span = Math.min(48, Math.max(11, length / 3.2));
+    const view = (p: THREE.Vector3, d: number) => ({ target: p.clone(), pos: new THREE.Vector3(p.x + d * 0.1, p.y + d * 0.8, p.z + d * 0.6) });
+    // Open wide on the growing region, then close in to ride the route.
+    const wide = Math.max(24, span * 1.3);
+    const start = view(pts[0], wide);
+    line.geometry.setDrawRange(0, 0);
+    onStep(0);
+    const token = ++this.traceToken;
+    this.tracing = true;
+    this.fly(start.target, start.pos, 1300);
+    // Hold on the source, then ride the route, then land on the bust.
+    const ride = window.setTimeout(() => {
+      if (token !== this.traceToken) return;
+      onStep(1);
+      const t0 = performance.now();
+      const dur = Math.min(4200, 1800 + length * 18);
+      const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+      const step = (now: number) => {
+        if (token !== this.traceToken) return;
+        const t = Math.min(1, (now - t0) / dur);
+        const e = ease(t);
+        line.geometry.setDrawRange(0, Math.max(2, Math.round(e * (N + 1))));
+        const v = view(curve.getPointAt(Math.min(0.9, e)), wide + (span - wide) * Math.min(1, e * 3));
+        this.controls.target.copy(v.target);
+        this.camera.position.copy(v.pos);
+        if (t < 1) { this.flight = requestAnimationFrame(step); return; }
+        this.tracing = false;
+        onStep(2);
+        this.fly(end.target, end.pos, 1500);
+      };
+      this.flight = requestAnimationFrame(step);
+    }, 1700);
+    this.traceTimers.push(ride);
+  }
+
+  private traceLine: THREE.Line | null = null;
+  private traceToken = 0;
+  private tracing = false;
+  private traceTimers: number[] = [];
+
+  private clearTrace() {
+    this.tracing = false;
+    this.traceToken++;
+    for (const t of this.traceTimers) window.clearTimeout(t);
+    this.traceTimers = [];
+    if (this.traceLine) {
+      this.scene.remove(this.traceLine);
+      this.traceLine.geometry.dispose();
+      (this.traceLine.material as THREE.Material).dispose();
+      this.traceLine = null;
     }
   }
 
@@ -349,6 +464,7 @@ export class FlatMap {
   }
 
   focusStateByName(name: string | null) {
+    if (name && this.scope === 'world') this.setScope('india', false);
     this.focusState(name ? this.states.find((s) => s.name === name) ?? null : null);
     if (!name) this.goHome();
   }
@@ -369,6 +485,7 @@ export class FlatMap {
   }
 
   dispose() {
+    this.clearTrace();
     this.disposed = true;
     cancelAnimationFrame(this.raf);
     cancelAnimationFrame(this.flight);
@@ -697,7 +814,7 @@ export class FlatMap {
     const hub: Hub = {
       key, city: s.location.city, lat: s.location.lat, lon: s.location.lon, atSea,
       state: atSea ? null : this.stateAt(s.location.lat, s.location.lon),
-      recs: [], kg: 0, clusters: [], group, marks: [dotMesh, ring1, selRing, pulse, hit], dot, selRing, pulse, pulseAt: -1e9, hit,
+      recs: [], kg: 0, clusters: [], group, marks: [dotMesh, ring1, selRing, pulse, hit], dot, selRing, pulse, pulseAt: -1e9, fresh: false, hit,
       lead: null, el: document.createElement('div'), width: 0, scale: 0.75,
     };
     hit.userData.hub = hub;
@@ -725,6 +842,7 @@ export class FlatMap {
   private finishHub(h: Hub) {
     h.recs.sort((a, b) => b.quantityKg - a.quantityKg);
     h.kg = h.recs.reduce((t, r) => t + (r.quantityKg || 0), 0);
+    h.fresh = h.recs.some((r) => this.freshIds.has(r.id));
     h.dot.color.set(this.severity(h.recs[0]?.quantityKg || 0));
     if (h.recs.length > 1) {
       const outer = new THREE.Mesh(new THREE.RingGeometry(0.15, 0.158, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false }));
@@ -780,10 +898,11 @@ export class FlatMap {
     const city = (h.atSea ? h.city.replace(/,.*$/, '') : h.city).toUpperCase();
     label.append(`${city}${h.recs.length > 1 ? ' ×' + h.recs.length : ''} `);
     if (tag) { const i = document.createElement('i'); i.textContent = tag + ' '; label.appendChild(i); }
+    if (h.fresh) { const n = document.createElement('em'); n.textContent = 'NEW'; label.appendChild(n); label.append(' '); }
     const b = document.createElement('b');
     b.textContent = formatKg(h.kg);
     label.appendChild(b);
-    label.setAttribute('aria-label', `${h.city}, ${h.recs.length} ${h.recs.length > 1 ? 'seizures' : 'seizure'}, ${formatKg(h.kg)}`);
+    label.setAttribute('aria-label', `${h.fresh ? 'New. ' : ''}${h.city}, ${h.recs.length} ${h.recs.length > 1 ? 'seizures' : 'seizure'}, ${formatKg(h.kg)}`);
     const choose = () => this.cb.onSelect(h.recs[0]);
     label.addEventListener('click', choose);
     label.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } });
@@ -879,7 +998,17 @@ export class FlatMap {
     this.fly(h.target, h.pos, 1400);
   }
 
-  private cancelFlight = () => cancelAnimationFrame(this.flight);
+  private cancelFlight = () => {
+    cancelAnimationFrame(this.flight);
+    if (this.tracing) {
+      this.tracing = false;
+      this.traceToken++;
+      for (const t of this.traceTimers) window.clearTimeout(t);
+      this.traceTimers = [];
+      this.traceLine?.geometry.setDrawRange(0, Infinity);
+      this.cb.onTraceStop?.();
+    }
+  };
 
   private fly(target: THREE.Vector3, pos: THREE.Vector3, dur = 1300) {
     cancelAnimationFrame(this.flight);
@@ -1047,6 +1176,11 @@ export class FlatMap {
         const f = p % 1;
         h.pulse.scale.set(ms * (1 + f * 2.4), 1, ms * (1 + f * 2.4));
         pm.opacity = 0.9 * (1 - f);
+      } else if (h.fresh) {
+        // NEW since the last sweep: a slow ripple (a still ring with reduced motion).
+        const f = reduced ? 0.35 : (now % 2600) / 2600;
+        h.pulse.scale.set(ms * (1 + f * 2), 1, ms * (1 + f * 2));
+        pm.opacity = reduced ? 0.6 : 0.7 * (1 - f);
       } else pm.opacity = 0;
     }
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Seizure } from '../types';
 import { FlatMap, type MapLayers, type MapScope, type StateSummary } from './map/FlatMap';
+import { traceFor, type Trace } from '../utils/trace';
 import styles from './SeizureMap.module.css';
 
 /* The site's map: a flat 3D table of India and the world (see map/FlatMap.ts).
@@ -15,10 +16,16 @@ interface Props {
   mode?: 'main' | 'rave';
   /** Seizures that just appeared in timeline playback: their markers pulse. */
   pulseIds?: ReadonlySet<string>;
+  /** Records from the latest weekly sweep: marked NEW on the map. */
+  freshIds?: ReadonlySet<string>;
   /** Timeline playback is open: watch from above India. */
   timeline?: boolean;
   /** Asks the map to fly to a producer country (from the supply panel). */
   showProducer?: { country: string; at: number } | null;
+  /** Asks the map to raise a state (from a shared link); null closes it. */
+  focusState?: { name: string | null; at: number } | null;
+  /** The raised state changed (by a click or a request). */
+  onFocusChange?: (name: string | null) => void;
 }
 
 const formatKg = (kg: number) => (kg >= 1000 ? `${(kg / 1000).toFixed(1)}T` : `${Math.round(kg * 10) / 10}KG`);
@@ -29,15 +36,19 @@ const Glyph = ({ d }: { d: string }) => (
   <svg className={styles.glyph} viewBox="0 0 16 12" aria-hidden="true"><path d={d} /></svg>
 );
 
-export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseIds, timeline = false, showProducer }: Props) {
+export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseIds, freshIds, timeline = false, showProducer, focusState, onFocusChange }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<FlatMap | null>(null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
+  const onFocusRef = useRef(onFocusChange);
+  onFocusRef.current = onFocusChange;
   const [scope, setScope] = useState<MapScope>('india');
   const [focus, setFocus] = useState<StateSummary | null>(null);
   const [layers, setLayers] = useState<MapLayers>({ ports: true, labs: true, routes: true });
   const [status, setStatus] = useState<'loading' | 'ready' | string>('loading');
+  const [trace, setTrace] = useState<{ info: Trace; step: number } | null>(null);
+  const lastRoute = useRef<string | null>(null);
 
   useEffect(() => {
     const el = hostRef.current;
@@ -46,10 +57,11 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
       el,
       {
         onSelect: (s) => onSelectRef.current(s),
-        onFocus: setFocus,
+        onFocus: (f) => { setFocus(f); onFocusRef.current?.(f?.name ?? null); },
         onScope: setScope,
         onLoad: () => setStatus('ready'),
         onError: (m) => setStatus(m),
+        onTraceStop: () => setTrace((t) => t && { ...t, step: 2 }),
       },
       { callout: styles.callout, list: styles.cityList, source: styles.source, tip: styles.tip, overlay: styles.overlay },
     );
@@ -62,11 +74,39 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
 
   useEffect(() => { mapRef.current?.setData(seizures, mode); }, [seizures, mode]);
   useEffect(() => { mapRef.current?.setPulse(pulseIds); }, [pulseIds]);
+  useEffect(() => { mapRef.current?.setFresh(freshIds); }, [freshIds]);
   useEffect(() => { mapRef.current?.setLayers(layers); }, [layers]);
+  const playTrace = (s: Seizure, info: Trace) => {
+    setTrace({ info, step: 0 });
+    mapRef.current?.trace(s, info.path, (step) => setTrace((t) => t && { ...t, step }));
+  };
+
   // Wait for the map files, so a selection made while loading still flies.
-  useEffect(() => { if (status === 'ready') mapRef.current?.setSelected(selected); }, [selected, status]);
+  // A bust whose drug came in from abroad plays its source-to-bust trace,
+  // unless the last one shown took the same route (browsing Punjab heroin
+  // busts would otherwise replay the same flight every click).
+  useEffect(() => {
+    const map = mapRef.current;
+    if (status !== 'ready' || !map) return;
+    const info = selected && mode === 'main' && !timeline ? traceFor(selected) : null;
+    if (!selected || !info) {
+      setTrace(null);
+      if (!selected) lastRoute.current = null;
+      map.setSelected(selected);
+      return;
+    }
+    const fresh = info.route.name !== lastRoute.current;
+    lastRoute.current = info.route.name;
+    if (fresh) playTrace(selected, info);
+    else {
+      setTrace({ info, step: 2 });
+      map.setSelected(selected);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, status]);
   useEffect(() => { if (timeline) mapRef.current?.showIndia(); }, [timeline]);
   useEffect(() => { if (showProducer) mapRef.current?.showProducer(showProducer.country); }, [showProducer]);
+  useEffect(() => { if (status === 'ready' && focusState) mapRef.current?.focusStateByName(focusState.name); }, [focusState, status]);
 
   const isMain = mode === 'main';
   const toggle = (k: keyof MapLayers) => setLayers((l) => ({ ...l, [k]: !l[k] }));
@@ -104,6 +144,31 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
           <span>{focus.name.toUpperCase()}</span>
           <b>{formatKg(focus.kg)} seized · {focus.count} {focus.count === 1 ? 'bust' : 'busts'}</b>
           <button type="button" aria-label="Close state" onClick={() => mapRef.current?.focusStateByName(null)}>×</button>
+        </div>
+      )}
+
+      {trace && selected && (
+        <div className={styles.trace} role="status" aria-live="polite">
+          <ol>
+            <li data-on={trace.step >= 0 ? '' : undefined} data-now={trace.step === 0 ? '' : undefined}>
+              <span>01 PRODUCED</span>
+              <b>{trace.info.source.name}</b>
+              <small>{trace.info.source.sub}</small>
+            </li>
+            <li data-on={trace.step >= 1 ? '' : undefined} data-now={trace.step === 1 ? '' : undefined}>
+              <span>02 MOVED</span>
+              <b>{trace.info.corridor}</b>
+            </li>
+            <li data-on={trace.step >= 2 ? '' : undefined} data-now={trace.step === 2 ? '' : undefined}>
+              <span>03 SEIZED</span>
+              <b>{selected.location.city.toUpperCase()}</b>
+              <small>{formatKg(selected.quantityKg || 0)} {selected.drugType.toUpperCase()} · {selected.date}</small>
+            </li>
+          </ol>
+          <p>
+            LIKELY ROUTE, FROM PUBLIC REPORTING
+            <button type="button" onClick={() => playTrace(selected, trace.info)}>↻ REPLAY</button>
+          </p>
         </div>
       )}
 

@@ -79,6 +79,38 @@
   border-color: var(--border-strong);
 }
 
+.actions {
+  display: flex;
+  gap: var(--sp-1);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.shareBtn {
+  composes: closeBtn;
+}
+
+.shareBtn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.shareBtn:focus-visible,
+.closeBtn:focus-visible {
+  outline: 1px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.newTag {
+  margin-left: var(--sp-2);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--bg-primary);
+  background: var(--text-primary);
+  padding: 1px 4px;
+  vertical-align: middle;
+}
+
 /* ── Body ─────────────────────────────────────────────────── */
 .body {
   padding: var(--sp-3) var(--sp-3);
