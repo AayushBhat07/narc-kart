@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { Seizure } from '../types';
 import { FlatMap, type MapLayers, type MapScope, type StateSummary } from './map/FlatMap';
 import { traceFor, type Trace } from '../utils/trace';
+import { ProducerCard } from './ProducerCard';
+import type { Producer } from './map/geo';
 import styles from './SeizureMap.module.css';
 
 /* The site's map: a flat 3D table of India and the world (see map/FlatMap.ts).
@@ -49,6 +51,7 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
   const [status, setStatus] = useState<'loading' | 'ready' | string>('loading');
   const [trace, setTrace] = useState<{ info: Trace; step: number } | null>(null);
   const lastRoute = useRef<string | null>(null);
+  const [producer, setProducer] = useState<Producer | null>(null);
 
   useEffect(() => {
     const el = hostRef.current;
@@ -62,8 +65,9 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
         onLoad: () => setStatus('ready'),
         onError: (m) => setStatus(m),
         onTraceStop: () => setTrace((t) => t && { ...t, step: 2 }),
+        onProducer: setProducer,
       },
-      { callout: styles.callout, list: styles.cityList, source: styles.source, tip: styles.tip, overlay: styles.overlay },
+      { callout: styles.callout, list: styles.cityList, source: styles.source, tip: styles.tip, overlay: styles.overlay, tag: styles.modelTag },
     );
     mapRef.current = map;
     return () => {
@@ -172,7 +176,11 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
         </div>
       )}
 
-      {!selected && !timeline && (
+      {producer && isMain && !selected && (
+        <ProducerCard producer={producer} seizures={seizures} onClose={() => mapRef.current?.closeProducer()} />
+      )}
+
+      {!selected && !timeline && !producer && (
         <div className={styles.legend} aria-hidden="true">
           <i><span className={styles.wall} />STATE HEIGHT = DRUGS SEIZED THERE</i>
           <i><span className={styles.dot} />CITY · DOT COLOUR = BIGGEST BUST</i>
