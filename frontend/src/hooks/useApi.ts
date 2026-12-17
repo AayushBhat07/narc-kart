@@ -26,6 +26,7 @@ async function fetchStaticData(): Promise<{ seizures: Seizure[]; stats: ApiStats
       : [],
     caseNo: s.caseNo,
     description: s.description,
+    addedAt: typeof s.addedAt === 'string' ? s.addedAt : undefined,
   }));
   const stats: ApiStats = {
     totalSeizures: data.stats.total_seizures,

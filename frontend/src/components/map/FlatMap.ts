@@ -169,6 +169,8 @@ interface Hub {
   selRing: THREE.Mesh;
   pulse: THREE.Mesh;
   pulseAt: number;
+  /** Has a record from the latest weekly sweep. */
+  fresh: boolean;
   hit: THREE.Mesh;
   lead: THREE.LineSegments | null;
   el: HTMLDivElement;
@@ -233,6 +235,7 @@ export class FlatMap {
   private seizures: Seizure[] = [];
   private mode: MapMode = 'main';
   private pulseIds: ReadonlySet<string> = new Set();
+  private freshIds: ReadonlySet<string> = new Set();
   private layers: MapLayers = { ports: true, labs: true, routes: true };
   private scope: MapScope;
   private focus: MapState | null = null;
@@ -316,13 +319,19 @@ export class FlatMap {
     for (const h of this.hubs) if (h.recs.some((r) => this.pulseIds.has(r.id))) h.pulseAt = now;
   }
 
+  /** Records from the latest weekly sweep: their markers ripple slowly and their callouts say NEW. */
+  setFresh(ids: ReadonlySet<string> | undefined) {
+    this.freshIds = ids ?? new Set();
+    if (this.loaded) this.rebuild();
+  }
+
   setLayers(layers: MapLayers) {
     this.layers = { ...layers };
     this.applyLayers();
   }
 
   /** Show a bust: open its state, fly to its model (or its city marker) and highlight it. */
-  setSelected(s: Seizure | null) {
+  setSelected(s: Seizure | null, flyTo = true) {
     this.selected = s;
     if (this.selCluster && !(s && this.selCluster.recs.includes(s))) this.selCluster = null;
     const hub = s ? this.hubOf(s) : null;
@@ -338,6 +347,17 @@ export class FlatMap {
       else this.layers.ports = true;
       this.applyLayers();
     }
+    if (flyTo) {
+      const v = this.selectionView(s);
+      if (v) this.fly(v.target, v.pos);
+    }
+  }
+
+  /** The close-up on a selected bust: its model if it has one, else its city marker. */
+  private selectionView(s: Seizure) {
+    const hub = this.hubOf(s);
+    if (!hub) return null;
+    const cluster = hub.clusters.find((c) => c.recs.includes(s));
     const base = this.stateTop(hub.state, true);
     const at = hub.group.position.clone().setY(base);
     const compact = this.compact();
@@ -348,13 +368,18 @@ export class FlatMap {
       // Desktop: nudge right of the case file. Phones: the case file covers the bottom half, so look past the model.
       const side = compact ? 0 : d * 0.12;
       const down = compact ? d * 0.22 : 0;
-      this.fly(new THREE.Vector3(mp.x + side, mp.y + hub.scale * 0.3, mp.z + down), new THREE.Vector3(mp.x + side + d * 0.15, mp.y + d * 0.7, mp.z + down + d * 0.75));
-    } else {
-      const d = compact ? 9 : 6;
-      const side = compact ? 0 : d * 0.15;
-      const down = compact ? d * 0.18 : 0;
-      this.fly(new THREE.Vector3(at.x + side, at.y, at.z + down), new THREE.Vector3(at.x + side + d * 0.15, at.y + d * 0.78, at.z + down + d * 0.62));
+      return {
+        target: new THREE.Vector3(mp.x + side, mp.y + hub.scale * 0.3, mp.z + down),
+        pos: new THREE.Vector3(mp.x + side + d * 0.15, mp.y + d * 0.7, mp.z + down + d * 0.75),
+      };
     }
+    const d = compact ? 9 : 6;
+    const side = compact ? 0 : d * 0.15;
+    const down = compact ? d * 0.18 : 0;
+    return {
+      target: new THREE.Vector3(at.x + side, at.y, at.z + down),
+      pos: new THREE.Vector3(at.x + side + d * 0.15, at.y + d * 0.78, at.z + down + d * 0.62),
+    };
   }
 
   setScope(scope: MapScope, flyHome = true) {
@@ -375,6 +400,7 @@ export class FlatMap {
   }
 
   focusStateByName(name: string | null) {
+    if (name && this.scope === 'world') this.setScope('india', false);
     this.focusState(name ? this.states.find((s) => s.name === name) ?? null : null);
     if (!name) this.goHome();
   }
@@ -778,7 +804,7 @@ export class FlatMap {
     const hub: Hub = {
       key, city: s.location.city, lat: s.location.lat, lon: s.location.lon, atSea,
       state: atSea ? null : this.stateAt(s.location.lat, s.location.lon),
-      recs: [], kg: 0, clusters: [], group, marks: [dotMesh, ring1, selRing, pulse, hit], dot, selRing, pulse, pulseAt: -1e9, hit,
+      recs: [], kg: 0, clusters: [], group, marks: [dotMesh, ring1, selRing, pulse, hit], dot, selRing, pulse, pulseAt: -1e9, fresh: false, hit,
       lead: null, el: document.createElement('div'), width: 0, scale: 0.75,
     };
     hit.userData.hub = hub;
@@ -808,6 +834,7 @@ export class FlatMap {
   private finishHub(h: Hub) {
     h.recs.sort((a, b) => b.quantityKg - a.quantityKg);
     h.kg = h.recs.reduce((t, r) => t + (r.quantityKg || 0), 0);
+    h.fresh = h.recs.some((r) => this.freshIds.has(r.id));
     h.dot.color.set(this.severity(h.recs[0]?.quantityKg || 0));
     if (h.recs.length > 1) {
       const outer = new THREE.Mesh(new THREE.RingGeometry(0.15, 0.158, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false }));
@@ -877,10 +904,11 @@ export class FlatMap {
     const city = (h.atSea ? h.city.replace(/,.*$/, '') : h.city).toUpperCase();
     label.append(`${city}${h.recs.length > 1 ? ' ×' + h.recs.length : ''} `);
     if (tag) { const i = document.createElement('i'); i.textContent = tag + ' '; label.appendChild(i); }
+    if (h.fresh) { const n = document.createElement('em'); n.textContent = 'NEW'; label.appendChild(n); label.append(' '); }
     const b = document.createElement('b');
     b.textContent = formatKg(h.kg);
     label.appendChild(b);
-    label.setAttribute('aria-label', `${h.city}, ${h.recs.length} ${h.recs.length > 1 ? 'seizures' : 'seizure'}, ${formatKg(h.kg)}`);
+    label.setAttribute('aria-label', `${h.fresh ? 'New. ' : ''}${h.city}, ${h.recs.length} ${h.recs.length > 1 ? 'seizures' : 'seizure'}, ${formatKg(h.kg)}`);
     const choose = () => { this.selCluster = null; this.cb.onSelect(h.recs[0]); };
     label.addEventListener('click', choose);
     label.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } });
@@ -996,7 +1024,9 @@ export class FlatMap {
     this.fly(h.target, h.pos, 1400);
   }
 
-  private cancelFlight = () => cancelAnimationFrame(this.flight);
+  private cancelFlight = () => {
+    cancelAnimationFrame(this.flight);
+  };
 
   private fly(target: THREE.Vector3, pos: THREE.Vector3, dur = 1300) {
     cancelAnimationFrame(this.flight);
@@ -1174,6 +1204,11 @@ export class FlatMap {
         const f = p % 1;
         h.pulse.scale.set(ms * (1 + f * 2.4), 1, ms * (1 + f * 2.4));
         pm.opacity = 0.9 * (1 - f);
+      } else if (h.fresh) {
+        // NEW since the last sweep: a slow ripple (a still ring with reduced motion).
+        const f = reduced ? 0.35 : (now % 2600) / 2600;
+        h.pulse.scale.set(ms * (1 + f * 2), 1, ms * (1 + f * 2));
+        pm.opacity = reduced ? 0.6 : 0.7 * (1 - f);
       } else pm.opacity = 0;
     }
 

@@ -17,10 +17,16 @@ interface Props {
   mode?: 'main' | 'rave';
   /** Seizures that just appeared in timeline playback: their markers pulse. */
   pulseIds?: ReadonlySet<string>;
+  /** Records from the latest weekly sweep: marked NEW on the map. */
+  freshIds?: ReadonlySet<string>;
   /** Timeline playback is open: watch from above India. */
   timeline?: boolean;
   /** Asks the map to fly to a producer country (from the supply panel). */
   showProducer?: { country: string; at: number } | null;
+  /** Asks the map to raise a state (from a shared link); null closes it. */
+  focusState?: { name: string | null; at: number } | null;
+  /** The raised state changed (by a click or a request). */
+  onFocusChange?: (name: string | null) => void;
 }
 
 const formatKg = (kg: number) => (kg >= 1000 ? `${(kg / 1000).toFixed(1)}T` : `${Math.round(kg * 10) / 10}KG`);
@@ -31,11 +37,13 @@ const Glyph = ({ d }: { d: string }) => (
   <svg className={styles.glyph} viewBox="0 0 16 12" aria-hidden="true"><path d={d} /></svg>
 );
 
-export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseIds, timeline = false, showProducer }: Props) {
+export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseIds, freshIds, timeline = false, showProducer, focusState, onFocusChange }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<FlatMap | null>(null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
+  const onFocusRef = useRef(onFocusChange);
+  onFocusRef.current = onFocusChange;
   const [scope, setScope] = useState<MapScope>('india');
   const [focus, setFocus] = useState<StateSummary | null>(null);
   const [layers, setLayers] = useState<MapLayers>({ ports: true, labs: true, routes: true });
@@ -49,7 +57,7 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
       el,
       {
         onSelect: (s) => onSelectRef.current(s),
-        onFocus: setFocus,
+        onFocus: (f) => { setFocus(f); onFocusRef.current?.(f?.name ?? null); },
         onScope: setScope,
         onLoad: () => setStatus('ready'),
         onError: (m) => setStatus(m),
@@ -66,11 +74,13 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
 
   useEffect(() => { mapRef.current?.setData(seizures, mode); }, [seizures, mode]);
   useEffect(() => { mapRef.current?.setPulse(pulseIds); }, [pulseIds]);
+  useEffect(() => { mapRef.current?.setFresh(freshIds); }, [freshIds]);
   useEffect(() => { mapRef.current?.setLayers(layers); }, [layers]);
   // Wait for the map files, so a selection made while loading still flies.
   useEffect(() => { if (status === 'ready') mapRef.current?.setSelected(selected); }, [selected, status]);
   useEffect(() => { if (timeline) mapRef.current?.showIndia(); }, [timeline]);
   useEffect(() => { if (showProducer) mapRef.current?.showProducer(showProducer.country); }, [showProducer]);
+  useEffect(() => { if (status === 'ready' && focusState) mapRef.current?.focusStateByName(focusState.name); }, [focusState, status]);
 
   const isMain = mode === 'main';
   const toggle = (k: keyof MapLayers) => setLayers((l) => ({ ...l, [k]: !l[k] }));

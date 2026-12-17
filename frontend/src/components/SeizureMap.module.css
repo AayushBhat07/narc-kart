@@ -97,6 +97,17 @@
   color: var(--text-secondary);
 }
 
+/* Added in the latest weekly sweep. */
+.callout > span em {
+  font-style: normal;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  color: var(--bg-primary);
+  background: var(--text-primary);
+  padding: 0 3px;
+  vertical-align: 1px;
+}
+
 .callout > span:focus-visible {
   outline: 1px solid var(--text-primary);
   outline-offset: 2px;
