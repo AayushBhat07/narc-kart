@@ -176,6 +176,10 @@ interface ProducerView extends Producer {
   pos: THREE.Vector3;
   centroid: [number, number];
   width: number;
+  /** The crop landmark: hidden until the country is clicked, then it pops up. */
+  mark: THREE.Object3D;
+  markSize: number;
+  fade: number;
 }
 
 type Pick =
@@ -210,6 +214,7 @@ export class FlatMap {
   private hubs: Hub[] = [];
   private clusters: Cluster[] = [];
   private producers: ProducerView[] = [];
+  private openProducer: ProducerView | null = null;
   private pins: { el: HTMLDivElement; pos: THREE.Vector3 }[] = [];
   private hubRoot = new THREE.Group();
   private routeRoot = new THREE.Group();
@@ -345,6 +350,7 @@ export class FlatMap {
     this.scope = scope;
     this.cb.onScope(scope);
     if (flyHome) {
+      this.openProducer = null;
       this.focusState(null, false);
       this.goHome();
     }
@@ -352,6 +358,7 @@ export class FlatMap {
 
   /** Back to the starting view, with nothing focused. */
   reset() {
+    this.openProducer = null;
     this.focusState(null, false);
     this.goHome();
   }
@@ -371,8 +378,9 @@ export class FlatMap {
   showProducer(country: string) {
     const p = this.producers.find((q) => q.country === country);
     if (!p) return;
+    this.openProducer = p;
     if (this.scope !== 'world') this.setScope('world', false);
-    const v = this.viewFor(p.centroid[0], p.centroid[1], 60, p.h);
+    const v = this.viewFor(p.centroid[0], p.centroid[1], 34, p.h); // close enough to see its crop landmark
     this.fly(v.target, v.pos);
   }
 
@@ -528,9 +536,10 @@ export class FlatMap {
     const centroid = geoCentroid(f) as [number, number];
     // A big landmark of the crop on top of the block: coca fields or a poppy valley, sized by hectares.
     const mark = template(p.crop === 'COCA' ? 'coca' : 'poppy').clone();
-    mark.scale.multiplyScalar(2 + 4 * Math.sqrt(p.ha / 261000));
+    const markSize = mark.scale.x * (2 + 4 * Math.sqrt(p.ha / 261000)); // on top of the template's own normalising scale
     mark.position.copy(toWorld(centroid[0], centroid[1], h + 0.02));
     mark.rotation.y = -0.55;
+    mark.visible = false;
     this.supplyRoot.add(mark);
     const el = document.createElement('div');
     el.className = this.cls.callout;
@@ -543,7 +552,7 @@ export class FlatMap {
     label.appendChild(b);
     label.addEventListener('click', () => this.showProducer(p.country));
     this.overlay.appendChild(el);
-    const view: ProducerView = { ...p, h, block, el, centroid, pos: toWorld(centroid[0], centroid[1], h), width: (label.textContent?.length ?? 0) * 6.6 + 30 };
+    const view: ProducerView = { ...p, h, block, el, centroid, mark, markSize, fade: 0, pos: toWorld(centroid[0], centroid[1], h), width: (label.textContent?.length ?? 0) * 6.6 + 30 };
     block.userData.producer = view;
     this.producers.push(view);
   }
@@ -970,6 +979,7 @@ export class FlatMap {
     else if ('hub' in p) this.cb.onSelect(p.hub.recs[0]);
     else if ('producer' in p) this.showProducer(p.producer.country);
     else if (p.state) {
+      this.openProducer = null;
       if (this.scope === 'world') this.setScope('india', false);
       const next = p.state === this.focus ? null : p.state;
       this.focusState(next);
@@ -1053,6 +1063,15 @@ export class FlatMap {
       c.group.visible = c.fade > 0.02;
       c.group.scale.setScalar(Math.max(0.001, c.fade));
       c.group.position.set(h.group.position.x + c.offset.x, this.stateTop(h.state) + 0.01, h.group.position.z + c.offset.z);
+    }
+
+    // The clicked producer's crop landmark pops up out of its block, with a little overshoot.
+    for (const p of this.producers) {
+      const target = p === this.openProducer ? 1 : 0;
+      p.fade = reduced ? target : p.fade + (target - p.fade) * (target ? 0.09 : 0.2);
+      p.mark.visible = p.fade > 0.02;
+      const pop = target && !reduced ? 1 + 0.18 * Math.sin(Math.min(1, p.fade) * Math.PI) : 1;
+      p.mark.scale.setScalar(p.markSize * Math.max(0.001, p.fade) * pop);
     }
 
     const dist = this.camera.position.distanceTo(this.controls.target);
