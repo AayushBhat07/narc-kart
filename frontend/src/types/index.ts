@@ -1,4 +1,4 @@
-export type DrugType = 'heroin' | 'cocaine' | 'meth' | 'mdma' | 'cannabis' | 'opium' | 'methaqualone' | 'other';
+export type DrugType = 'heroin' | 'cocaine' | 'meth' | 'mephedrone' | 'ketamine' | 'mdma' | 'cannabis' | 'opium' | 'methaqualone' | 'other';
 
 export interface SeizureLocation {
   city: string;
@@ -25,7 +25,7 @@ export interface Seizure {
   description?: string;
   /** A hand-curated bust at sea (public/data_sea.json); its position is approximate. */
   atSea?: boolean;
-  /** Day the weekly updater added the record (YYYY-MM-DD). */
+  /** Day the daily updater added the record (YYYY-MM-DD). */
   addedAt?: string;
 }
 

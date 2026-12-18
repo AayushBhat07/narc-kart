@@ -26,7 +26,7 @@ you can click. Around the globe sit panels that break the data down by state,
 drug, agency and time.
 
 The data comes from news headlines. A GitHub Action reads Google News every
-Sunday, keeps only the stories that name a drug, a quantity and a known Indian
+day, keeps only the stories that name a drug, a quantity and a known Indian
 city, and merges them into one JSON file. The site is fully static, so there is
 no server or database and nothing to pay for.
 
@@ -74,11 +74,11 @@ Live stats, street names, NDPS quantity limits and trafficking routes for each d
 
 ```
 Google News RSS ──▶ scripts/update_data.py ──▶ frontend/public/data.json ──▶ Vercel redeploy
-   (Sundays, 18:00 IST, GitHub Action)        (merge only, never deletes)
+   (daily, 18:00 IST, GitHub Action)          (merge only, never deletes)
 ```
 
-- [`scrape-weekly.yml`](.github/workflows/scrape-weekly.yml) runs `update_data.py`
-  every Sunday. It uses only the standard library, so there is nothing to install.
+- [`scrape-daily.yml`](.github/workflows/scrape-daily.yml) runs `update_data.py`
+  every day. It uses only the standard library, so there is nothing to install.
 - A headline is kept only if it names a drug, a quantity and a city listed in
   [`scripts/data/cities.json`](scripts/data/cities.json), which also provides the
   state and coordinates.
@@ -120,7 +120,7 @@ points Vercel at it.
 | Map | three.js flat 3D map (states raised by drugs seized), world-atlas and India district TopoJSON, d3-geo |
 | Charts | MUI X Charts |
 | Build | Vite 6 |
-| Data | Python 3 (stdlib) in a weekly GitHub Action |
+| Data | Python 3 (stdlib) in a daily GitHub Action |
 | Hosting | Vercel, static |
 
 ## Project structure
@@ -139,11 +139,11 @@ narc-kart/
 │       ├── data/drugIntel.ts         drug dossiers with cited sources
 │       └── hooks/useApi.ts           loads data.json, client-side filtering
 ├── scripts/
-│   ├── update_data.py                weekly news → data.json updater
+│   ├── update_data.py                daily news → data.json updater
 │   └── data/cities.json              city → state + coordinates
 ├── docs/media/                       intel brief video and screenshots
 ├── video/                            Remotion project for recording demo videos
-└── .github/workflows/                ci.yml, scrape-weekly.yml
+└── .github/workflows/                ci.yml, scrape-daily.yml
 ```
 
 ---

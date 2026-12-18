@@ -28,6 +28,8 @@ const DRUG_TYPES: { value: DrugType; label: string }[] = [
   { value: 'heroin', label: 'HEROIN' },
   { value: 'cocaine', label: 'COCAINE' },
   { value: 'meth', label: 'METH' },
+  { value: 'mephedrone', label: 'MEPHEDRONE (MD)' },
+  { value: 'ketamine', label: 'KETAMINE' },
   { value: 'cannabis', label: 'CANNABIS' },
   { value: 'mdma', label: 'MDMA' },
   { value: 'opium', label: 'OPIUM' },
