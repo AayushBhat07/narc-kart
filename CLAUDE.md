@@ -43,7 +43,7 @@ Static only. `useApi` (`frontend/src/hooks/useApi.ts`) fetches `/data.json`, map
 
 ### Data pipeline
 
-1. `.github/workflows/scrape-daily.yml` (daily 18:00 IST) runs `scripts/update_data.py`: Google News RSS → keep headlines with drug + quantity + known city, drop destruction events, filings and running totals (`NOT_A_SEIZURE`) → take the agency from the headline (`"Not stated"` when it names none; the outlet stays in `sourceName`) → **merge** into `data.json`, skipping the same bust reported twice (`is_duplicate`) → recompute `stats`. `--reclean` re-applies these rules to existing records and is the only path that removes any; run it by hand and review its printout.
+1. `.github/workflows/scrape-daily.yml` (daily 18:00 IST) runs `scripts/update_data.py`: Google News RSS → keep headlines with drug + quantity + known city, drop destruction events, filings and running totals (`NOT_A_SEIZURE`) → take the agency from the headline (`"Not stated"` when it names none; the outlet stays in `sourceName`) → **merge** into `data.json`, skipping the same bust reported twice (`is_duplicate`) → recompute `stats`. CI rejects any record whose `sourceUrl` doesn't lead to a story (`is_traceable`: no bare homepages or invented paths). `--reclean` re-applies these rules to existing records and is the only path that removes any; run it by hand and review its printout.
 2. If `data.json` changed, the job commits it. Vercel's GitHub integration deploys every push to `main`, including the bot's.
 3. `ci.yml` builds the frontend and validates every record and the `stats` keys.
 
