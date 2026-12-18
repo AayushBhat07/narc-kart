@@ -10,7 +10,7 @@ interface Props {
   onClose: () => void;
   /** Full (unfiltered) dataset, for the DRUG INTEL live stats. */
   seizures?: readonly Seizure[];
-  /** Added in the latest weekly sweep. */
+  /** Added in the last 7 days. */
   fresh?: boolean;
 }
 
@@ -95,7 +95,7 @@ export function SeizurePopup({ seizure, onClose, seizures, fresh }: Props) {
           <span className={`${styles.badge} ${getSeverityClass(seizure.quantityKg)}`}>
             {seizure.drugType.toUpperCase()}
           </span>
-          {fresh && <span className={styles.newTag} title="Added in the latest weekly sweep">NEW</span>}
+          {fresh && <span className={styles.newTag} title="Added in the last 7 days">NEW</span>}
         </div>
 
         {imageUrl && (
