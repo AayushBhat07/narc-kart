@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Seizure } from '../types';
+import { supplyKind } from '../utils/supply';
 
 /* Attract mode: when nobody has touched the page for a while, the map
    tours a handful of the biggest recent busts on its own, opening each
-   case file. Any input hands control back. */
+   case file (and its source-to-bust trace). Any input hands control back. */
 
 const IDLE_MS = 25_000;
 const STOP_MS = 9_000;
@@ -21,7 +22,11 @@ export function tourStops(seizures: readonly Seizure[], now = Date.now()): Seizu
   const out: Seizure[] = [];
   const drugs = new Set<string>();
   const states = new Set<string>();
-  for (const s of pool) {
+  // Drugs brought in from abroad first: their stops play the source-to-bust trace.
+  const imported = (s: Seizure) =>
+    ['heroin', 'cocaine', 'opium', 'meth'].includes(s.drugType) && supplyKind(s) !== 'lab';
+  const ordered = [...pool.filter(imported), ...pool.filter((s) => !imported(s))];
+  for (const s of ordered) {
     if (drugs.has(s.drugType) || states.has(s.location.state)) continue;
     out.push(s);
     drugs.add(s.drugType);

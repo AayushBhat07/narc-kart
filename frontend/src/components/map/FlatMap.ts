@@ -9,7 +9,7 @@ import { supplyKind, supplyLabel, type SupplyKind } from '../../utils/supply';
 import { venueKind, VENUE_LABEL, type VenueKind } from '../../utils/venue';
 import {
   KX, px, pz, toWorld, SOURCES, ROUTES, PRODUCERS, formatHa, ringArea, lineGeometry, shapesOf, polygonsOf, km,
-  type Producer, type Route,
+  type Producer, type Route, type LonLat,
 } from './geo';
 import { trawler, aircraft, lab as methLab } from './models/real.js';
 import { cargoShip, pillFactory, heroinRefinery, cannabisFarm } from './models/real2.js';
@@ -48,6 +48,8 @@ export interface MapCallbacks {
   onScope: (scope: MapScope) => void;
   onLoad: () => void;
   onError: (message: string) => void;
+  /** The person grabbed the map mid-trace. */
+  onTraceStop?: () => void;
   /** A producer country was opened (its crop landmark popped up), or closed. */
   onProducer?: (producer: Producer | null) => void;
 }
@@ -332,6 +334,7 @@ export class FlatMap {
 
   /** Show a bust: open its state, fly to its model (or its city marker) and highlight it. */
   setSelected(s: Seizure | null, flyTo = true) {
+    if (s !== this.selected) this.clearTrace();
     this.selected = s;
     if (this.selCluster && !(s && this.selCluster.recs.includes(s))) this.selCluster = null;
     const hub = s ? this.hubOf(s) : null;
@@ -380,6 +383,192 @@ export class FlatMap {
       target: new THREE.Vector3(at.x + side, at.y, at.z + down),
       pos: new THREE.Vector3(at.x + side + d * 0.15, at.y + d * 0.78, at.z + down + d * 0.62),
     };
+  }
+
+  /**
+   * Source-to-bust trace: the likely route from where the drug is grown to
+   * the selected bust, drawn as glowing 3D arcs that hop from waypoint to
+   * waypoint, a bright dot bouncing along each one, with a ring where it
+   * lands. The camera holds a wide view of the whole route. onStep says which
+   * of PRODUCED (0), MOVED (1), SEIZED (2) is on screen.
+   */
+  trace(s: Seizure, path: LonLat[], onStep: (step: number) => void) {
+    this.setSelected(s, false);
+    this.clearTrace();
+    const hub = this.hubOf(s);
+    const endY = hub ? this.stateTop(hub.state, true) + 0.05 : 0.05;
+    const ground = path.map(([lon, lat]) => toWorld(lon, lat, 0.2));
+    ground[ground.length - 1].y = endY;
+    let length = 0;
+    for (let i = 1; i < ground.length; i++) length += ground[i].distanceTo(ground[i - 1]);
+    const span = Math.min(48, Math.max(11, length / 3.2));
+
+    // Hop points: the source, the bust, and waypoints at least a seventh of the route apart.
+    const gap = Math.max(1.5, length / 7);
+    const stops = [ground[0]];
+    for (let i = 1; i < ground.length - 1; i++) {
+      if (ground[i].distanceTo(stops[stops.length - 1]) >= gap) stops.push(ground[i]);
+    }
+    const last = ground[ground.length - 1];
+    if (stops.length > 1 && stops[stops.length - 1].distanceTo(last) < gap * 0.5) stops.pop();
+    stops.push(last);
+
+    const root = new THREE.Group();
+    this.scene.add(root);
+    this.traceRoot = root;
+    const arcs = stops.slice(1).map((b, i) => {
+      const a = stops[i];
+      const d = a.distanceTo(b);
+      const mid = a.clone().lerp(b, 0.5);
+      mid.y = Math.max(a.y, b.y) + Math.min(14, Math.max(0.8, d * 0.38));
+      const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+      const progress = { value: 0 };
+      const mesh = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, Math.max(24, Math.round(d * 6)), span * 0.0026, 6, false),
+        new THREE.ShaderMaterial({
+          uniforms: { time: this.time, progress, dashes: { value: Math.max(3, d / (span * 0.05)) } },
+          vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+          // Drawn up to the dot; light streams along the arc, brightest just behind the dot.
+          fragmentShader: `uniform float time; uniform float progress; uniform float dashes; varying vec2 vUv;
+            void main(){
+              if (vUv.x > progress) discard;
+              float dash = smoothstep(0.5, 0.8, fract(vUv.x * dashes - time * 1.2));
+              float head = exp(-(progress - vUv.x) * 10.0) * step(progress, 0.999);
+              gl_FragColor = vec4(vec3(1.0), clamp(0.3 + dash * 0.4 + head * 0.6, 0.0, 1.0));
+            }`,
+          transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+        }),
+      );
+      mesh.renderOrder = 5;
+      root.add(mesh);
+      return { curve, progress, len: d };
+    });
+    this.traceArcs = arcs.map((a) => a.progress);
+
+    const end = this.selectionView(s);
+    if (reducedMotion() || !end) {
+      for (const a of arcs) a.progress.value = 1;
+      onStep(2);
+      if (end) this.fly(end.target, end.pos);
+      return;
+    }
+
+    // Frame the whole route from above, a little south so the bust end sits low on screen.
+    const box = new THREE.Box3().setFromPoints(stops);
+    const centre = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const want = Math.max(26, Math.max(size.x, size.z) * (this.compact() ? 2 : 1.5));
+    // A long-haul route (the Andes) doesn't fit in one view: start at the source and let the camera follow the dot.
+    const follow = want > 85;
+    const d = follow ? 45 : want;
+    const look = follow ? stops[0].clone() : centre;
+    const view = { target: look.clone(), pos: new THREE.Vector3(look.x + d * 0.1, look.y + d * 0.8, look.z + d * 0.6) };
+    onStep(0);
+    const token = ++this.traceToken;
+    this.tracing = true;
+    this.fly(view.target, view.pos, 1300);
+    this.burst(stops[0], span * 0.08, 3, performance.now() + 900);
+
+    const dot = new THREE.Mesh(
+      new THREE.SphereGeometry(span * 0.009, 16, 12),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, depthWrite: false }),
+    );
+    dot.renderOrder = 6;
+    dot.visible = false;
+    root.add(dot);
+
+    const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+    const hop = (i: number) => {
+      if (token !== this.traceToken) return;
+      if (i === arcs.length) {
+        this.tracing = false;
+        dot.visible = false;
+        onStep(2);
+        this.burst(stops[stops.length - 1], Math.max(0.5, span * 0.05), 3, performance.now());
+        this.fly(end.target, end.pos, 1500);
+        return;
+      }
+      const arc = arcs[i];
+      const dur = Math.min(1400, 550 + arc.len * 30);
+      const t0 = performance.now();
+      dot.visible = true;
+      const step = (now: number) => {
+        if (token !== this.traceToken) return;
+        const t = Math.min(1, (now - t0) / dur);
+        const e = ease(t);
+        arc.progress.value = e;
+        dot.position.copy(arc.curve.getPoint(e));
+        if (follow) {
+          // Drift the camera toward the dot, keeping the same angle.
+          const shift = new THREE.Vector3(dot.position.x, look.y, dot.position.z).sub(this.controls.target).multiplyScalar(0.06);
+          this.controls.target.add(shift);
+          this.camera.position.add(shift);
+        }
+        if (t < 1) { this.flight = requestAnimationFrame(step); return; }
+        // A small ring where each hop lands, then the next one takes off.
+        if (i < arcs.length - 1) this.burst(stops[i + 1], span * 0.03, 1, now);
+        this.traceTimers.push(window.setTimeout(() => hop(i + 1), 120));
+      };
+      this.flight = requestAnimationFrame(step);
+    };
+    this.traceTimers.push(window.setTimeout(() => { if (token === this.traceToken) { onStep(1); hop(0); } }, 1600));
+  }
+
+  private traceRoot: THREE.Group | null = null;
+  /** Each arc's drawn fraction, so grabbing the map can finish them at once. */
+  private traceArcs: { value: number }[] = [];
+  private traceToken = 0;
+  private tracing = false;
+  private traceTimers: number[] = [];
+  /** Short animations (landing rings); each returns false when finished. */
+  private fx: ((now: number) => boolean)[] = [];
+
+  /** Rings that spread out from a point on the ground and fade. */
+  private burst(at: THREE.Vector3, radius: number, rings: number, t0: number) {
+    const root = this.traceRoot;
+    if (!root) return;
+    for (let i = 0; i < rings; i++) {
+      const m = new THREE.Mesh(
+        new THREE.RingGeometry(0.9, 1, 64).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }),
+      );
+      m.renderOrder = 6;
+      m.position.copy(at);
+      root.add(m);
+      const start = t0 + i * 280;
+      this.fx.push((now) => {
+        const k = (now - start) / 1400;
+        if (k < 0) return true;
+        if (k >= 1 || !m.parent) { m.removeFromParent(); m.geometry.dispose(); (m.material as THREE.Material).dispose(); return false; }
+        const r = radius * (0.15 + Math.sqrt(k) * 1.6);
+        m.scale.set(r, 1, r);
+        (m.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - k);
+        return true;
+      });
+    }
+  }
+
+  private runFx(now: number) {
+    if (this.fx.length) this.fx = this.fx.filter((f) => f(now));
+  }
+
+  private clearTrace() {
+    this.tracing = false;
+    this.traceToken++;
+    for (const t of this.traceTimers) window.clearTimeout(t);
+    this.traceTimers = [];
+    this.fx = [];
+    this.traceArcs = [];
+    if (this.traceRoot) {
+      this.scene.remove(this.traceRoot);
+      this.traceRoot.traverse((o) => {
+        if ((o as THREE.Mesh).isMesh) {
+          (o as THREE.Mesh).geometry.dispose();
+          ((o as THREE.Mesh).material as THREE.Material).dispose();
+        }
+      });
+      this.traceRoot = null;
+    }
   }
 
   setScope(scope: MapScope, flyHome = true) {
@@ -439,6 +628,7 @@ export class FlatMap {
   }
 
   dispose() {
+    this.clearTrace();
     this.disposed = true;
     cancelAnimationFrame(this.raf);
     cancelAnimationFrame(this.flight);
@@ -1026,6 +1216,15 @@ export class FlatMap {
 
   private cancelFlight = () => {
     cancelAnimationFrame(this.flight);
+    if (this.tracing) {
+      this.tracing = false;
+      this.traceToken++;
+      for (const t of this.traceTimers) window.clearTimeout(t);
+      this.traceTimers = [];
+      for (const p of this.traceArcs) p.value = 1;
+      this.traceRoot?.children.forEach((c) => { if ((c as THREE.Mesh).geometry?.type === 'SphereGeometry') c.visible = false; });
+      this.cb.onTraceStop?.();
+    }
   };
 
   private fly(target: THREE.Vector3, pos: THREE.Vector3, dur = 1300) {
@@ -1217,6 +1416,7 @@ export class FlatMap {
     fog.far = dist * 2.0;
     this.controls.update();
     this.clampPan();
+    this.runFx(now);
     this.place();
     this.renderer.render(this.scene, this.camera);
   };
