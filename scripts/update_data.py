@@ -243,6 +243,16 @@ def is_http_url(u) -> bool:
     return parts.scheme in ("http", "https") and bool(parts.netloc)
 
 
+def is_traceable(u) -> bool:
+    """A link that leads to the story itself. Early hand-made placeholder
+    records pointed at a police homepage or at an invented path such as
+    /meth-0.3441490484665608; nobody can check those."""
+    if not is_http_url(u):
+        return False
+    path = urllib.parse.urlsplit(u).path.strip("/")
+    return bool(path) and re.search(r"-0\.\d{6,}$", path) is None
+
+
 def is_valid(r) -> bool:
     lat_min, lat_max, lon_min, lon_max = INDIA_BBOX
     try:
@@ -252,7 +262,7 @@ def is_valid(r) -> bool:
             and lat_min <= float(r["lat"]) <= lat_max
             and lon_min <= float(r["lon"]) <= lon_max
             and re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["date"]) is not None
-            and is_http_url(r.get("sourceUrl"))
+            and is_traceable(r.get("sourceUrl"))
             and isinstance(r.get("images", []), list)
             and all(is_http_url(u) for u in r.get("images", []))
             and len(r.get("description") or "") <= 600
@@ -297,6 +307,7 @@ def is_duplicate(r, existing) -> bool:
 def reclean(records):
     """Apply today's rules to records already in data.json. Prints every change.
 
+    - drops records whose link can't be followed to a story (is_traceable);
     - drops destruction events, filings and running totals (NOT_A_SEIZURE);
     - gives 'other' a specific drug when the headline names one, and splits
       mephedrone out of meth;
@@ -308,6 +319,10 @@ def reclean(records):
     specific = lambda x: 0 if x["drugType"] == "other" else 1
     for x in sorted(records, key=lambda x: (-specific(x), x["date"], x["id"])):
         text = x.get("description") or ""
+        if not is_traceable(x.get("sourceUrl")):
+            print(f"- no source       {x['id']}  {x.get('sourceUrl')}")
+            dropped += 1
+            continue
         if NOT_A_SEIZURE.search(text):
             print(f"- not a seizure   {x['id']}  {text[:90]}")
             dropped += 1
