@@ -5,12 +5,12 @@ import { LON0, LAT0, KX } from './geo';
 /* ════════════════════════════════════════════════════════════════════
    THE CITY GRID
    When a state is opened its top turns into a dense field of square
-   towers. They come up as dots, from the middle outward, and grow into
-   columns; closing the state sinks them back to dots and they fade.
-   Towers are tall where the state's busts are (a heat map of the kilos
-   around each city) and glow cyan there; the rest stay low and grey, a
-   skyline in the site's black-and-hairline style. The ground under each
-   3D model is kept clear so the models stand on an open plaza.
+   tiles. They come up as dots, from the middle outward. Around the busts
+   they grow into towers, tall where the most kilos were seized and glowing
+   cyan; everywhere else the tiles stay flat, in the site's black-and-
+   hairline style. Closing the state sinks them back to dots and they fade.
+   The ground under each 3D model is kept clear so the models stand on an
+   open plaza.
    ════════════════════════════════════════════════════════════════════ */
 
 export interface HeatSpot { x: number; z: number; kg: number }
@@ -53,6 +53,9 @@ void main(){
   vec3 rim = c * mix(0.45, 1.0, vHot);
   gl_FragColor = vec4(mix(face, rim, edge * (vTop > 0.5 ? 1.0 : 0.75)), uA);
 }`;
+
+/** Height of a flat tile, as a share of the tallest tower. */
+const FLAT = 0.025;
 
 interface Cell { x: number; z: number; delay: number; h: number; hash: number }
 
@@ -114,7 +117,7 @@ export class CityGrid {
     this.mesh.visible = false;
   }
 
-  /** Tall cyan towers around the busts, a low grey skyline elsewhere, flat ground under the models. */
+  /** Tall cyan towers around the busts, flat tiles everywhere else, including under the models. */
   setHeat(spots: HeatSpot[], plazas: Plaza[]) {
     const top = Math.min(2.6, Math.max(0.7, this.span * 0.28));
     const sigma = Math.max(this.cell * 1.6, this.span * 0.06);
@@ -125,9 +128,11 @@ export class CityGrid {
     const max = Math.max(1e-6, ...dens);
     this.cells.forEach((c, k) => {
       const v = dens[k] / max;
-      let h = top * (0.035 + 0.16 * c.hash ** 2) + top * 0.92 * v ** 1.4;
+      // Only the area around the busts rises; the rest of the state stays a flat floor of tiles.
+      const rise = Math.max(0, (v - 0.15) / 0.85);
+      let h = FLAT * top + (rise > 0 ? top * 0.97 * rise ** 1.2 * (0.8 + 0.4 * c.hash) : 0);
       let hot = Math.min(1, Math.max(0, (v - 0.22) / 0.33));
-      if (plazas.some((p) => (c.x - p.x) ** 2 + (c.z - p.z) ** 2 < p.r * p.r)) { h = top * 0.03; hot = 0; }
+      if (plazas.some((p) => (c.x - p.x) ** 2 + (c.z - p.z) ** 2 < p.r * p.r)) { h = FLAT * top; hot = 0; }
       c.h = h;
       this.aH.setX(k, h);
       this.aHot.setX(k, hot);
