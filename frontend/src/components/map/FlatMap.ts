@@ -15,6 +15,7 @@ import { trawler, aircraft, lab as methLab } from './models/real.js';
 import { cargoShip, pillFactory, heroinRefinery, cannabisFarm } from './models/real2.js';
 import { festivalStage, nightclub, villaParty, beachParty, cruiseShip, darknetParcel, cocaPlantation, poppyValley } from './models/real3.js';
 import { hudify } from './models/hud.js';
+import { CityGrid } from './CityGrid';
 
 /* ════════════════════════════════════════════════════════════════════
    THE FLAT MAP
@@ -197,6 +198,8 @@ type Pick =
   | { producer: ProducerView }
   | { state: MapState };
 
+/** How high an open state's floor stands, under its towers. */
+const FLOOR = 0.14;
 const heightOf = (kg: number) => (kg > 0 ? 0.25 + 0.62 * Math.log10(1 + kg) : 0.12);
 const ORDER: Record<ClusterKind, number> = { lab: 0, sea: 1, air: 2, stage: 3, club: 4, villa: 5, beach: 6, cruise: 7, ring: 8 };
 
@@ -231,6 +234,9 @@ export class FlatMap {
   private routeRoot = new THREE.Group();
   private supplyRoot = new THREE.Group(); // producers + source regions: the main map only
   private districtLines: (name: string) => number[][][] = () => [];
+  /** Each opened state's tower grid, built the first time it is opened. */
+  private grids = new Map<MapState, CityGrid>();
+  private staleGrids = new Set<MapState>();
 
   private seizures: Seizure[] = [];
   private mode: MapMode = 'main';
@@ -304,6 +310,7 @@ export class FlatMap {
     this.seizures = seizures;
     this.mode = mode;
     this.supplyRoot.visible = mode === 'main';
+    if (modeChanged) this.dropGrids(); // the towers glow in the map's own palette
     this.applyLayers();
     if (this.loaded) this.rebuild();
     // The festival map is India only; switching maps starts from the top.
@@ -358,12 +365,13 @@ export class FlatMap {
     const hub = this.hubOf(s);
     if (!hub) return null;
     const cluster = hub.clusters.find((c) => c.recs.includes(s));
-    const base = this.stateTop(hub.state, true);
-    const at = hub.group.position.clone().setY(base);
+    const at = hub.group.position.clone();
+    at.y = this.groundAt(hub.state, at.x, at.z, true);
     const compact = this.compact();
     if (cluster) {
       // Zoom in on the model beside the city marker, slightly off-centre so the case file doesn't cover it.
       const mp = at.clone().add(cluster.offset);
+      mp.y = this.groundAt(hub.state, mp.x, mp.z, true);
       const d = 2.2 + hub.scale * 5;
       // Desktop: nudge right of the case file. Phones: the case file covers the bottom half, so look past the model.
       const side = compact ? 0 : d * 0.12;
@@ -660,10 +668,53 @@ export class FlatMap {
     return this.stateCache.get(key)!;
   }
 
+  /** While a state is open the whole map lies flat: the open state's towers are the only relief. */
+  private heightTo(st: MapState) {
+    if (!this.focus || !this.grids.has(this.focus)) return st.hTo;
+    return st === this.focus ? FLOOR : FLOOR * 0.5;
+  }
+
   /** Height the models and markers stand on. `settled` uses where the state is heading, for camera targets. */
   private stateTop(st: MapState | null, settled = false) {
     if (!st) return 0;
-    return settled ? st.hTo + st.liftTo : st.h + st.lift;
+    return settled ? this.heightTo(st) + st.liftTo : st.h + st.lift;
+  }
+
+  /** The ground at a point: the state's top plus, in an open state, the tower standing there. */
+  private groundAt(st: MapState | null, x: number, z: number, settled = false) {
+    const g = st ? this.grids.get(st) : undefined;
+    if (!g) return this.stateTop(st, settled);
+    return this.stateTop(st, settled) + (settled ? (st === this.focus ? g.finalHeightAt(x, z) : 0) : g.heightAt(x, z));
+  }
+
+  private dropGrids() {
+    for (const g of this.grids.values()) {
+      this.scene.remove(g.mesh);
+      g.mesh.geometry.dispose();
+      (g.mesh.material as THREE.Material).dispose();
+    }
+    this.grids.clear();
+    this.staleGrids.clear();
+  }
+
+  /** Build (once) and heat up the tower grid of the state being opened. */
+  private gridFor(st: MapState) {
+    let g = this.grids.get(st);
+    if (!g) {
+      g = new CityGrid(st.feature, st.bounds, this.mode === 'rave' ? PALETTE.rave.critical : CYAN);
+      this.grids.set(st, g);
+      this.scene.add(g.mesh);
+      this.staleGrids.add(st);
+    }
+    if (this.staleGrids.has(st)) {
+      const hubs = this.hubs.filter((h) => h.state === st);
+      g.setHeat(
+        hubs.map((h) => ({ x: h.group.position.x, z: h.group.position.z, kg: h.kg })),
+        hubs.flatMap((h) => h.clusters.map((c) => ({ x: h.group.position.x + c.offset.x, z: h.group.position.z + c.offset.z, r: 0.62 * h.scale }))),
+      );
+      this.staleGrids.delete(st);
+    }
+    return g;
   }
 
   /* ── Data → hubs ──────────────────────────────────────────────────── */
@@ -776,6 +827,8 @@ export class FlatMap {
     this.selHub = this.selected ? this.hubOf(this.selected) : null;
     this.markSelected();
     this.applyLayers();
+    for (const st of this.grids.keys()) this.staleGrids.add(st);
+    if (this.focus) this.gridFor(this.focus);
     this.applyFocus();
     if (this.pulseIds.size) this.setPulse(this.pulseIds);
   }
@@ -991,21 +1044,24 @@ export class FlatMap {
 
   private focusState(st: MapState | null, flyTo = true) {
     this.focus = st;
+    if (st && this.loaded) this.gridFor(st);
     this.applyFocus();
     this.cb.onFocus(st ? { name: st.name, kg: st.kg, count: st.count, supply: st.supply } : null);
     if (st && flyTo) {
+      // Swoop in low over the state, so its towers rise in front of the camera.
       const [w, s, e, n] = st.bounds;
-      const v = this.viewFor((w + e) / 2, (s + n) / 2, Math.max((e - w) * KX, n - s), st.hTo);
-      this.fly(v.target, v.pos);
+      const v = this.viewFor((w + e) / 2, (s + n) / 2, Math.max((e - w) * KX, n - s), FLOOR + 0.4, true);
+      this.fly(v.target, v.pos, 1600);
     }
   }
 
-  /** The focused state rises and brightens; the rest dim. */
+  /** The focused state turns into towers and brightens; the rest dim. */
   private applyFocus() {
     const st = this.focus;
+    for (const p of this.producers) ((p.block.material as THREE.Material[])[1] as THREE.ShaderMaterial).uniforms.glow.value = st ? 0.7 : 2.2;
     for (const s of this.states) {
       const on = !st || s === st;
-      s.liftTo = s === st ? 0.6 : 0;
+      s.liftTo = 0;
       (s.outline.material as THREE.LineBasicMaterial).opacity = on ? 0.85 : 0.25;
       s.side.uniforms.glow.value = on ? (s === st ? 1.8 : 1) : 0.35;
       s.top.color.set(s === st ? 0x0d0d0d : 0x060606);
@@ -1013,10 +1069,11 @@ export class FlatMap {
     }
   }
 
-  private viewFor(lon: number, lat: number, span: number, y = 0) {
+  private viewFor(lon: number, lat: number, span: number, y = 0, low = false) {
     const t = toWorld(lon, lat, y);
     const dist = Math.max(9, span * (this.compact() ? 2.6 : 1.7));
-    return { target: t, pos: new THREE.Vector3(t.x + dist * 0.18, t.y + dist * 0.78, t.z + dist * 0.62) };
+    const [ux, uy, uz] = low ? [0.14, 0.62, 0.77] : [0.18, 0.78, 0.62];
+    return { target: t, pos: new THREE.Vector3(t.x + dist * ux, t.y + dist * uy, t.z + dist * uz) };
   }
 
   private goHome() {
@@ -1161,12 +1218,17 @@ export class FlatMap {
     const k = reduced ? 1 : 1 - Math.exp(-dt * 7);
 
     for (const s of this.states) {
-      s.h += (s.hTo - s.h) * k;
+      s.h += (this.heightTo(s) - s.h) * k;
       s.lift += (s.liftTo - s.lift) * k;
       const top = s.h + s.lift;
       s.block.scale.z = top;
       s.outline.position.y = top + 0.004;
       s.districts.position.y = top + 0.006;
+    }
+
+    for (const [st, g] of this.grids) {
+      g.update(st === this.focus, dt, reduced);
+      g.mesh.position.y = this.stateTop(st) + 0.002;
     }
 
     for (const c of this.clusters) {
@@ -1177,7 +1239,9 @@ export class FlatMap {
       c.fade = reduced ? target : c.fade + (target - c.fade) * 0.18;
       c.group.visible = c.fade > 0.02;
       c.group.scale.setScalar(Math.max(0.001, c.fade));
-      c.group.position.set(h.group.position.x + c.offset.x, this.stateTop(h.state) + 0.01, h.group.position.z + c.offset.z);
+      const cx = h.group.position.x + c.offset.x;
+      const cz = h.group.position.z + c.offset.z;
+      c.group.position.set(cx, this.groundAt(h.state, cx, cz) + 0.01, cz);
     }
 
     // The clicked producer's crop landmark pops up out of its block, with a little overshoot.
@@ -1191,13 +1255,22 @@ export class FlatMap {
 
     const dist = this.camera.position.distanceTo(this.controls.target);
     for (const h of this.hubs) {
-      h.group.position.y = this.stateTop(h.state);
+      // In an open state each city stands on its tower.
+      h.group.position.y = this.groundAt(h.state, h.group.position.x, h.group.position.z);
       const dim = !!this.focus && h.state !== this.focus;
       h.dot.opacity = dim ? 0.3 : 1;
       // Markers keep a small, constant size on screen.
       const ms = Math.min(1.6, this.camera.position.distanceTo(h.group.position) * 0.07);
       for (const m of h.marks) m.scale.set(ms, 1, ms);
-      if (h.lead) h.lead.visible = h.clusters.some((c) => c.fade > 0.5);
+      if (h.lead) {
+        h.lead.visible = h.clusters.some((c) => c.fade > 0.5);
+        // Leaders run from the top of the city's tower down to its models on the plaza.
+        if (h.lead.visible) {
+          const pos = h.lead.geometry.getAttribute('position') as THREE.BufferAttribute;
+          h.clusters.forEach((c, i) => pos.setY(2 * i + 1, c.group.position.y - h.group.position.y + 0.002));
+          pos.needsUpdate = true;
+        }
+      }
       const p = (now - h.pulseAt) / 1100;
       const pm = h.pulse.material as THREE.MeshBasicMaterial;
       if (p >= 0 && p < 2 && !reduced) {
