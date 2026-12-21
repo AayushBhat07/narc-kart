@@ -383,9 +383,18 @@ export class FlatMap {
     }
     if (flyTo) {
       // With a model, close in on it; otherwise keep every marker of the bust's state in view.
-      const v = cluster ? this.selectionView(s) : hub.state ? this.stateView(hub.state, true) : this.selectionView(s);
+      const v = this.bustView(s);
       if (v) this.fly(v.target, v.pos);
     }
+  }
+
+  /** Where the camera settles on a selected bust: its model if it has one,
+   *  else its whole state, framed clear of the case file. */
+  private bustView(s: Seizure) {
+    const hub = this.hubOf(s);
+    if (!hub) return null;
+    const cluster = hub.clusters.find((c) => c.recs.includes(s));
+    return !cluster && hub.state ? this.stateView(hub.state, true) : this.selectionView(s);
   }
 
   /** The close-up on a selected bust: its model if it has one, else its city marker. */
@@ -478,7 +487,7 @@ export class FlatMap {
     });
     this.traceArcs = arcs.map((a) => a.progress);
 
-    const end = this.selectionView(s);
+    const end = this.bustView(s);
     if (reducedMotion() || !end) {
       for (const a of arcs) a.progress.value = 1;
       onStep(2);
@@ -1217,7 +1226,11 @@ export class FlatMap {
   private bustList(recs: Seizure[], kg: number, label: (r: Seizure) => string, withCity: boolean) {
     const list = document.createElement('div');
     list.className = this.cls.list;
-    for (const r of recs.slice(0, 8)) {
+    // The top 8 by size, but the open bust always gets a row.
+    const shown = recs.slice(0, 8);
+    const sel = this.selected;
+    if (sel && recs.includes(sel) && !shown.includes(sel)) shown[7] = sel;
+    for (const r of shown) {
       const row = document.createElement('button');
       row.type = 'button';
       if (r === this.selected) row.dataset.on = '';
