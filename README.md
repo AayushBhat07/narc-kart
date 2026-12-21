@@ -131,11 +131,10 @@ narc-kart/
 │   ├── public/
 │   │   ├── data.json                 all seizure records + precomputed stats
 │   │   ├── data_raves.json           festival / rave dataset
-│   │   ├── data_sea.json             hand-curated busts at sea
-│   │   └── india-districts.topojson  state and district borders for the map
+│   │   └── data_sea.json             hand-curated busts at sea
 │   └── src/
 │       ├── App.tsx                   HUD, icon rail, ticker, panel routing
-│       ├── components/               SeizureMap (map/ holds the 3D engine and models), panels, case file, filters
+│       ├── components/               SeizureMap (map/ holds the 3D engine, models and the state/district borders), panels, case file, filters
 │       ├── data/drugIntel.ts         drug dossiers with cited sources
 │       └── hooks/useApi.ts           loads data.json, client-side filtering
 ├── scripts/
