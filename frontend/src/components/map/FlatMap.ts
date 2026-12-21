@@ -3,12 +3,12 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { mesh as topoMesh, merge, feature as topoFeature } from 'topojson-client';
 import type { Topology, GeometryCollection, GeometryObject } from 'topojson-specification';
 import { geoContains, geoBounds, geoCentroid } from 'd3-geo';
-import worldUrl from 'world-atlas/countries-50m.json?url';
+import { loadMapFiles } from './mapFiles';
 import type { Seizure } from '../../types';
 import { supplyKind, supplyLabel, type SupplyKind } from '../../utils/supply';
 import { venueKind, VENUE_LABEL, type VenueKind } from '../../utils/venue';
 import {
-  KX, px, pz, toWorld, SOURCES, ROUTES, PRODUCERS, formatHa, ringArea, lineGeometry, shapesOf, polygonsOf, km,
+  KX, px, pz, toWorld, SOURCES, ROUTES, PRODUCERS, formatHa, ringArea, lineGeometry, shapesOf, polygonsOf, inRings, km,
   type Producer, type Route,
 } from './geo';
 import { trawler, aircraft, lab as methLab } from './models/real.js';
@@ -152,6 +152,8 @@ interface Cluster {
   el: HTMLDivElement;
   /** Height of the model's label above the ground. */
   top: number;
+  /** The model still to be built: it is made the first time the cluster opens. */
+  model: ModelKey | null;
 }
 
 interface Hub {
@@ -482,7 +484,8 @@ export class FlatMap {
   private worldView() {
     return this.compact()
       ? { target: toWorld(70, 22), pos: new THREE.Vector3(px(70), 84, pz(22) + 34) }
-      : { target: toWorld(64, 22), pos: new THREE.Vector3(px(64), 72, pz(22) + 50) };
+      // Low and a touch from the south-west: India stands up on the right, the routes in run across the table.
+      : { target: toWorld(64.2, 22.7), pos: new THREE.Vector3(px(64.2) - 8, 57.3, pz(22.7) + 63.6) };
   }
 
   private homeView = () => (this.scope === 'world' ? this.worldView() : this.indiaView());
@@ -522,10 +525,7 @@ export class FlatMap {
 
   private async load() {
     try {
-      const [world, india] = await Promise.all([
-        fetch(worldUrl).then((r) => { if (!r.ok) throw new Error(`world map: HTTP ${r.status}`); return r.json() as Promise<Topology>; }),
-        fetch(`${import.meta.env.BASE_URL}india-districts.topojson`).then((r) => { if (!r.ok) throw new Error(`India map: HTTP ${r.status}`); return r.json() as Promise<Topology>; }),
-      ]);
+      const [world, india] = await loadMapFiles();
       if (this.disposed) return;
       this.buildWorld(world);
       this.buildIndia(india);
@@ -558,12 +558,13 @@ export class FlatMap {
       this.supplyRoot.add(new THREE.LineSegments(lineGeometry(outer.coordinates, 0.02, near), lineMat(RED, 0.9)));
       const f: GeoJSON.Feature = { type: 'Feature', properties: {}, geometry: merge(world, geoms as never) };
       const [[w, s], [e, n]] = geoBounds(f);
+      const rings = polygonsOf(f.geometry).flat();
       const hatch: number[][][] = [];
       for (let k = w - (n - s); k < e; k += 0.9) {
         let run: number[][] | null = null;
         for (let u = 0; u <= n - s; u += 0.25) {
           const p = [k + u, s + u];
-          const inside = p[0] >= w && p[0] <= e && geoContains(f, p as [number, number]);
+          const inside = p[0] >= w && p[0] <= e && inRings(rings, p[0], p[1]);
           if (inside && !run) run = [p];
           if (!inside && run) { run.push([p[0] - 0.25, p[1] - 0.25]); hatch.push(run); run = null; }
         }
@@ -597,8 +598,9 @@ export class FlatMap {
     this.supplyRoot.add(block, outline);
     const centroid = geoCentroid(f) as [number, number];
     // A big landmark of the crop on top of the block: coca fields or a poppy valley, sized by hectares.
-    const mark = template(p.crop === 'COCA' ? 'coca' : 'poppy').clone();
-    const markSize = mark.scale.x * (2 + 4 * Math.sqrt(p.ha / 261000)); // on top of the template's own normalising scale
+    // An empty holder for now: the model goes in the first time the country is opened.
+    const mark = new THREE.Group();
+    const markSize = 2 + 4 * Math.sqrt(p.ha / 261000); // on top of the template's own normalising scale
     mark.position.copy(toWorld(centroid[0], centroid[1], h + 0.02));
     mark.rotation.y = -0.55;
     mark.visible = false;
@@ -664,7 +666,7 @@ export class FlatMap {
 
   private stateAt(lat: number, lon: number) {
     const key = `${lat.toFixed(3)},${lon.toFixed(3)}`;
-    if (!this.stateCache.has(key)) this.stateCache.set(key, this.states.find((st) => geoContains(st.feature, [lon, lat])) ?? null);
+    if (!this.stateCache.has(key)) this.stateCache.set(key, this.states.find((st) => lon >= st.bounds[0] && lon <= st.bounds[2] && lat >= st.bounds[1] && lat <= st.bounds[3] && geoContains(st.feature, [lon, lat])) ?? null);
     return this.stateCache.get(key)!;
   }
 
@@ -869,7 +871,7 @@ export class FlatMap {
     const c: Cluster = {
       kind, recs, kg: recs.reduce((t, r) => t + (r.quantityKg || 0), 0), hub,
       group: new THREE.Group(), hit: new THREE.Mesh(), offset: new THREE.Vector3(), fade: 0,
-      el: document.createElement('div'), top: 0,
+      el: document.createElement('div'), top: 0, model: null,
     };
     hub.clusters.push(c);
   }
@@ -914,10 +916,7 @@ export class FlatMap {
         const a = -Math.PI / 2 - 0.85 + spread[i] * 0.85;
         c.offset.set(Math.cos(a) * R, 0, Math.sin(a) * R);
         lead.push(new THREE.Vector3(0, 0.012, 0), c.offset.clone().setY(0.012));
-        const body = template(this.modelKey(c)).clone();
-        body.scale.multiplyScalar(h.scale);
-        body.rotation.y = c.kind === 'lab' ? 0.35 : -0.55; // fixed heading: models sit still
-        c.group.add(body);
+        c.model = this.modelKey(c); // built when it first opens: most never do
         c.hit = new THREE.Mesh(new THREE.SphereGeometry(0.55 * h.scale, 8, 6), new THREE.MeshBasicMaterial({ visible: false }));
         c.hit.userData.cluster = c;
         c.group.add(c.hit);
@@ -1236,6 +1235,13 @@ export class FlatMap {
       // Models open only inside the clicked state, or for the selected bust.
       const show = this.layerOn(c.kind) && ((!!this.focus && h.state === this.focus) || (!!this.selected && c.recs.includes(this.selected)));
       const target = show ? 1 : 0;
+      if (show && c.model) {
+        const body = template(c.model).clone();
+        body.scale.multiplyScalar(h.scale);
+        body.rotation.y = c.kind === 'lab' ? 0.35 : -0.55; // fixed heading: models sit still
+        c.group.add(body);
+        c.model = null;
+      }
       c.fade = reduced ? target : c.fade + (target - c.fade) * 0.18;
       c.group.visible = c.fade > 0.02;
       c.group.scale.setScalar(Math.max(0.001, c.fade));
@@ -1248,6 +1254,7 @@ export class FlatMap {
     for (const p of this.producers) {
       const target = p === this.openProducer ? 1 : 0;
       p.fade = reduced ? target : p.fade + (target - p.fade) * (target ? 0.09 : 0.2);
+      if (target && !p.mark.children.length) p.mark.add(template(p.crop === 'COCA' ? 'coca' : 'poppy').clone());
       p.mark.visible = p.fade > 0.02;
       const pop = target && !reduced ? 1 + 0.18 * Math.sin(Math.min(1, p.fade) * Math.PI) : 1;
       p.mark.scale.setScalar(p.markSize * Math.max(0.001, p.fade) * pop);
