@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **NARC KART** — a static-deployed intelligence dashboard for publicly available Indian drug seizure data. Cyberpunk/tactical-styled 3D wireframe globe (black sphere, white hairline borders) with sidebar panels (RADAR / INTEL / NETWORK / TRENDING / AGENCY / COMPARE / TERMINAL), live feed, and case-file modals.
 
-Originally a FastAPI + SQLite + Cloudflare-tunnel full-stack app. It is now **fully static**: a single `frontend/public/data.json`, deployed to Vercel (free Hobby plan), refreshed weekly by a GitHub Action. The backend, Supabase and serverless code were removed; they're in git history if ever needed.
+Originally a FastAPI + SQLite + Cloudflare-tunnel full-stack app. It is now **fully static**: a single `frontend/public/data.json`, deployed to Vercel (free Hobby plan), refreshed daily by a GitHub Action. The backend, Supabase and serverless code were removed; they're in git history if ever needed.
 
 Strategic framing and anti-references live in `PRODUCT.md`. Full design system lives in `DESIGN.md` and `frontend/src/styles/design-system.css`. **Read both before any design/frontend work.**
 
@@ -43,7 +43,7 @@ Static only. `useApi` (`frontend/src/hooks/useApi.ts`) fetches `/data.json`, map
 
 ### Data pipeline
 
-1. `.github/workflows/scrape-weekly.yml` (Sun 18:00 IST) runs `scripts/update_data.py`: Google News RSS → keep headlines with drug + quantity + known city → **merge** into `data.json` (never shrinks it) → recompute `stats`.
+1. `.github/workflows/scrape-daily.yml` (daily 18:00 IST) runs `scripts/update_data.py`: Google News RSS → keep headlines with drug + quantity + known city, drop destruction events, filings and running totals (`NOT_A_SEIZURE`) → take the agency from the headline (`"Not stated"` when it names none; the outlet stays in `sourceName`) → **merge** into `data.json`, skipping the same bust reported twice (`is_duplicate`) → recompute `stats`. CI rejects any record whose `sourceUrl` doesn't lead to a story (`is_traceable`: no bare homepages or invented paths). `--reclean` re-applies these rules to existing records and is the only path that removes any; run it by hand and review its printout.
 2. If `data.json` changed, the job commits it. Vercel's GitHub integration deploys every push to `main`, including the bot's.
 3. `ci.yml` builds the frontend and validates every record and the `stats` keys.
 
@@ -58,7 +58,7 @@ The `stats` block uses snake_case keys (`total_seizures`, `by_state`, ...). `fet
 - **`types/index.ts`** — the `Seizure` / `FilterState` / `ApiStats` types are the schema. The static JSON uses flat fields (`city`, `state`, `lat`, `lon`); the in-app `Seizure` type wraps them in `location: { city, state, lat, lon }`. The mapping lives in `fetchStaticData()`.
 - **`components/SeizureMap.tsx`** + **`components/map/FlatMap.ts`** — the map, used on the main page, the festival tab and timeline playback. A flat, tilted three.js table: each Indian state is a black block whose height is the drugs seized there, cities are ring markers with HUD callouts, world borders are hairlines. Clicking a state raises it and opens its supply busts as 3D models (`map/models/`: boat, cargo ship, jet, and a lab per drug — meth rig, heroin refinery, cannabis farm, pill factory), drawn black and white by `hudify()`. On the festival tab a state opens its venue models instead (stage, nightclub, villa, beach, cruise, supply ring; `utils/venue.ts` classifies them from the event name), and the producer countries carry big crop landmarks (coca fields, poppy valley) from `map/models/real3.js`. In an open state, busts of the same type share one model (on the city with the most of them) with a `TYPE ×N` label; clicking it lists those busts. Supply busts are classified from headlines in `utils/supply.ts`; busts at sea come from `public/data_sea.json`. `map/geo.ts` holds the projection, trafficking routes and the producer countries (illicit crop areas, with sources). `SeizureMap` is lazy-loaded so three.js stays out of the first chunk.
 - **Shareable views**: `utils/deepLink.ts`. The URL hash mirrors what is open (`#/case/<id>`, `#/state/<name>`, `#/tab/<tab>`); `App.tsx` reads it once the data loads and rewrites it with `replaceState`. `vite.config.ts` also writes a static page per case at `/case/<id>` (link-preview tags, then a redirect to the hash), and `public/og.png` is the preview image.
-- **Freshness**: the updater stamps each new record with `addedAt`; `utils/freshness.ts` treats the latest stamp as the last sweep. Its records show NEW in the header, ticker, map callouts and case file for 14 days.
+- **Freshness**: the updater stamps each new record with `addedAt`; `utils/freshness.ts` marks records added in the last 7 days as NEW in the header, ticker, map callouts and case file.
 - **Attract mode**: `hooks/useAttractMode.ts` tours the biggest recent busts after 25 s without input (not with reduced motion); any input hands control back.
 - **`styles/design-system.css`** — CSS custom properties for the whole app. Always reach for a token (`--accent`, `--bg-secondary`, `--severity-critical`, etc.) instead of hardcoding hex.
 - **`context/AppContext.tsx`** — `useReducer`-based shell state. Currently a thin layer; `App.tsx` mostly uses local `useState` instead. Don't add global state to it without reason.
@@ -100,7 +100,8 @@ When working on frontend code, the `impeccable` design skill at `.github/skills/
 
 ## Things to know that aren't obvious
 
-- `frontend/public/data.json` is committed and is the only data the site reads. The weekly job appends to it.
+- `frontend/public/data.json` is committed and is the only data the site reads. The daily job appends to it.
+- Drug types are `heroin`, `cocaine`, `meth`, `mephedrone` (MD), `ketamine`, `mdma`, `cannabis`, `opium`, `methaqualone`, `other`. Adding one touches `types/index.ts` (`DrugType`), the updater (`VALID_DRUGS`, `DRUG_PATTERNS`), `data/drugIntel.ts` (a card whose every line cites a public source), `FilterPanel.tsx` and `LAB_MODEL` in `map/FlatMap.ts`.
 - `drug_seizures_india.json` at repo root is an older 2,759-record dataset (many UNODC rows geocoded to the centre of India). Nothing reads it.
 - The map's outline files (`countries-50m.json`, `india-districts.topojson`) are preloaded from `index.html` (a plugin in `vite.config.ts`) and fetched once in `main.tsx` through `map/mapFiles.ts`, so they download alongside the app code. Bust models and crop landmarks are built the first time they open, not at load. The opening WORLD camera is `worldView()` in `FlatMap.ts`.
 - `useApi.ts` passes an `isMounted` guard into `load()` to avoid setState-after-unmount. Keep that pattern if you add fetches.

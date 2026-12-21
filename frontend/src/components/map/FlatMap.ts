@@ -89,8 +89,8 @@ const BUILD: Record<ModelKey, () => THREE.Group> = {
 type ClusterKind = SupplyKind | VenueKind;
 const isVenue = (k: ClusterKind): k is VenueKind => k in VENUE_LABEL;
 const kindLabel = (r: Seizure, k: ClusterKind) => (isVenue(k) ? VENUE_LABEL[k] : supplyLabel(r, k));
-/** A lab shows what it made most of: meth rig, heroin refinery, cannabis farm, or a pill factory for the rest. */
-const LAB_MODEL: Partial<Record<Seizure['drugType'], ModelKey>> = { meth: 'meth', heroin: 'heroin', opium: 'heroin', cannabis: 'weed' };
+/** A lab shows what it made most of: chemistry rig (meth, mephedrone), heroin refinery, cannabis farm, or a pill factory for the rest. */
+const LAB_MODEL: Partial<Record<Seizure['drugType'], ModelKey>> = { meth: 'meth', mephedrone: 'meth', heroin: 'heroin', opium: 'heroin', cannabis: 'weed' };
 
 const templates = new Map<ModelKey, THREE.Group>();
 /** A model normalised to 1.15 units across, base on the ground, Y up. Built once, cloned per use. */
@@ -172,7 +172,7 @@ interface Hub {
   selRing: THREE.Mesh;
   pulse: THREE.Mesh;
   pulseAt: number;
-  /** Has a record from the latest weekly sweep. */
+  /** Has a record added in the last 7 days. */
   fresh: boolean;
   hit: THREE.Mesh;
   lead: THREE.LineSegments | null;

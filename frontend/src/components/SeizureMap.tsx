@@ -17,7 +17,7 @@ interface Props {
   mode?: 'main' | 'rave';
   /** Seizures that just appeared in timeline playback: their markers pulse. */
   pulseIds?: ReadonlySet<string>;
-  /** Records from the latest weekly sweep: marked NEW on the map. */
+  /** Records added in the last 7 days: marked NEW on the map. */
   freshIds?: ReadonlySet<string>;
   /** Timeline playback is open: watch from above India. */
   timeline?: boolean;
