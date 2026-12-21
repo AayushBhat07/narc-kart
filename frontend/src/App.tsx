@@ -346,6 +346,7 @@ export function App() {
               selected={selectedSeizure}
               onSelect={selectSeizure}
               mode={isRave ? 'rave' : 'main'}
+              panelOpen={activeTab !== 'radar'}
               pulseIds={showTimeline ? timeline.fresh : undefined}
               freshIds={showTimeline || isRave ? undefined : sweep.fresh}
               timeline={showTimeline}
