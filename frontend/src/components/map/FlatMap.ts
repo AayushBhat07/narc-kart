@@ -234,6 +234,7 @@ export class FlatMap {
   private pins: { el: HTMLDivElement; pos: THREE.Vector3 }[] = [];
   private hubRoot = new THREE.Group();
   private routeRoot = new THREE.Group();
+  private routeMats: THREE.ShaderMaterial[] = [];
   private supplyRoot = new THREE.Group(); // producers + source regions: the main map only
   private districtLines: (name: string) => number[][][] = () => [];
   /** Each opened state's tower grid, built the first time it is opened. */
@@ -510,16 +511,26 @@ export class FlatMap {
 
   private routeTube(r: Route) {
     const v = r.pts.map(([lon, lat], i, a) => toWorld(lon, lat, 0.05 + Math.sin((i / (a.length - 1)) * Math.PI) * (r.arch ?? (r.sea ? 0.6 : 1.4))));
-    const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v), r.arch ? 400 : 120, r.arch ? 0.1 : 0.05, 6, false);
+    const curve = new THREE.CatmullRomCurve3(v);
+    const len = curve.getLength();
+    const geo = new THREE.TubeGeometry(curve, r.arch ? 400 : 120, r.arch ? 0.1 : 0.05, 6, false);
+    // One shipment at a time: a comet of fixed length runs the whole route and drains into
+    // the destination, then the next one leaves. Long routes take longer, but not by much.
     const mat = new THREE.ShaderMaterial({
-      uniforms: { time: this.time, color: { value: CYAN }, seed: { value: Math.random() } },
+      uniforms: {
+        time: this.time, color: { value: CYAN }, seed: { value: Math.random() },
+        cycle: { value: THREE.MathUtils.clamp(len / 14, 2.6, 6) },
+        tail: { value: THREE.MathUtils.clamp(4 / len, 0.12, 0.45) },
+      },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: `uniform float time; uniform vec3 color; uniform float seed; varying vec2 vUv;
-        void main(){ float head = fract(time * 0.22 + seed);
-        float d = head - vUv.x; float trail = d > 0.0 ? exp(-d * 9.0) : 0.0;
-        gl_FragColor = vec4(mix(color, vec3(1.0), trail * 0.5) * (0.6 + trail), 0.16 + trail * 0.9); }`,
+      fragmentShader: `uniform float time; uniform vec3 color; uniform float seed; uniform float cycle; uniform float tail; varying vec2 vUv;
+        void main(){ float head = fract(time / cycle + seed) * (1.0 + tail);
+        float d = (head - vUv.x) / tail;
+        float trail = d >= 0.0 && d <= 1.0 ? (1.0 - d) * (1.0 - d) : 0.0;
+        gl_FragColor = vec4(mix(color, vec3(1.0), trail * 0.5) * (0.6 + trail), 0.12 + trail * 0.9); }`,
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     });
+    this.routeMats.push(mat);
     return new THREE.Mesh(geo, mat);
   }
 
@@ -1214,6 +1225,10 @@ export class FlatMap {
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
     this.time.value = reduced ? 1.2 : now / 1000;
+    // Routes end inside coastal and border states: draw them over the blocks so each one
+    // visibly reaches its destination, except while a state is open with its towers.
+    const overBlocks = !this.focus;
+    for (const m of this.routeMats) m.depthTest = !overBlocks;
     const k = reduced ? 1 : 1 - Math.exp(-dt * 7);
 
     for (const s of this.states) {
