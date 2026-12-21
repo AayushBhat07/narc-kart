@@ -1,6 +1,7 @@
 /* Hallmark · genre: tactical · panel: agency */
 import { ApiStats, Seizure } from '../types';
 import styles from './NetworkPanel.module.css';
+import { agencyName, UNKNOWN_AGENCY } from '../utils/agency';
 
 interface Props {
   seizures: Seizure[];
@@ -8,10 +9,13 @@ interface Props {
   onClose: () => void;
 }
 
+
 export function AgencyPanel({ seizures, onClose }: Props) {
   const agencyMap: Record<string, { count: number; kg: number; states: Set<string> }> = {};
+  let unnamed = 0;
   seizures.forEach(s => {
-    const agency = s.agency || 'NCB / Unknown';
+    const agency = agencyName(s.agency);
+    if (agency === UNKNOWN_AGENCY) { unnamed += 1; return; }
     if (!agencyMap[agency]) agencyMap[agency] = { count: 0, kg: 0, states: new Set() };
     agencyMap[agency].count += 1;
     agencyMap[agency].kg += s.quantityKg || 0;
@@ -66,6 +70,11 @@ export function AgencyPanel({ seizures, onClose }: Props) {
               </div>
             </div>
           ))}
+          {unnamed > 0 && (
+            <p style={{ fontSize: '9px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', marginTop: '12px' }}>
+              {unnamed} OF {seizures.length} REPORTS DON&apos;T NAME AN AGENCY AND ARE LEFT OUT
+            </p>
+          )}
         </div>
       </div>
     </div>

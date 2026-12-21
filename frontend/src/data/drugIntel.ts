@@ -136,6 +136,46 @@ export const DRUG_INTEL: Record<DrugType, DrugIntel> = {
     ],
   },
 
+  mephedrone: {
+    name: 'MEPHEDRONE (MD)',
+    drugClass: 'SYNTHETIC CATHINONE · PSYCHOTROPIC SUBSTANCE (NDPS)',
+    streetNames: [],
+    thresholds: [
+      {
+        substance: 'Mephedrone (4-MMC)', entry: '238F', small: '2 g', commercial: '50 g', src: 2,
+        note: 'Added by S.O. 375(E), 5 Feb 2015 [3]; quantities as listed in the amended table, cross-checked against a published NDPS chart [4].',
+      },
+    ],
+    routes: [
+      { text: 'Made in clandestine labs inside India: Gujarat ATS raided a mephedrone factory on a poultry farm in Ambedkar Nagar, UP (Mar 2026)', src: 4 },
+    ],
+    sources: [
+      SO_1055,
+      DOR_QTY,
+      { label: 'MoF S.O. 375(E), 5 Feb 2015 — amendment adding entry after 238E (The Dollar Business copy)', url: 'https://in.thedollarbusiness.com/news/amendments-narcotic-drugs-and-psychotropic-substances-act-1985/14292' },
+      { label: 'VakeelSahab — NDPS small/commercial quantity chart (secondary)', url: 'https://www.vakeelsahab.in/legal-en-ndps-drugs-small-commercial-quantity-chart-india-873' },
+      { label: 'DeshGujarat, 18 Mar 2026 — Gujarat ATS busts mephedrone factory in Uttar Pradesh', url: 'https://deshgujarat.com/2026/03/18/gujarat-ats-busts-factory-making-mephedrone-drug-in-uttar-pradesh-2-nabbed' },
+    ],
+  },
+
+  ketamine: {
+    name: 'KETAMINE',
+    drugClass: 'DISSOCIATIVE ANAESTHETIC · PSYCHOTROPIC SUBSTANCE (NDPS)',
+    streetNames: [],
+    thresholds: [
+      { substance: 'Ketamine', entry: '238E', small: '10 g', commercial: '500 g', src: 2 },
+    ],
+    routes: [
+      { text: 'Smuggled out as well as in: Mumbai Customs stopped a Phuket-bound passenger with ~7 kg (Sep 2026)', src: 3 },
+    ],
+    sources: [
+      SO_1055,
+      DOR_QTY,
+      { label: 'MoF S.O. 1430(E), 21 Jun 2011 — amendment adding ketamine (Meghalaya Police copy)', url: 'https://megpolice.gov.in/sites/default/files/GOI_Notification_NDPS_Rules_0.pdf' },
+      { label: 'ThePrint / PTI, 30 Sep 2026 — Thailand-bound man held at Mumbai airport with 7 kg ketamine', url: 'https://theprint.in/india/thailand-bound-man-held-at-mumbai-airport-with-7kg-ketamine-worth-rs-21-cr/3059456/' },
+    ],
+  },
+
   mdma: {
     name: 'MDMA',
     drugClass: 'STIMULANT (ATS) · PSYCHOTROPIC SUBSTANCE (NDPS)',

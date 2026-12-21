@@ -345,6 +345,7 @@ export function App() {
               seizures={mapSeizures}
               selected={selectedSeizure}
               onSelect={selectSeizure}
+              onDeselect={closeCaseFile}
               mode={isRave ? 'rave' : 'main'}
               panelOpen={activeTab !== 'radar'}
               pulseIds={showTimeline ? timeline.fresh : undefined}
@@ -396,7 +397,7 @@ export function App() {
           {sweep.last && (
             <div
               className={`${styles.hudStat} ${styles.hudSweep}`}
-              title={`Updated weekly from news reports. Last sweep ${shortDay(sweep.last)}; next ${sweep.next.toLocaleString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', hour: 'numeric', timeZone: 'Asia/Kolkata' })} IST.`}
+              title={`Updated daily from news reports. NEW = added in the last 7 days. Last sweep with new busts ${shortDay(sweep.last)}; next ${sweep.next.toLocaleString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', hour: 'numeric', timeZone: 'Asia/Kolkata' })} IST.`}
             >
               {sweep.fresh.size > 0 && <span className={styles.hudStatValue}>+{sweep.fresh.size}</span>}
               <span className={styles.hudStatLabel}>

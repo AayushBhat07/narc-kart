@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Seizure } from '../types';
 import styles from './TerminalPanel.module.css';
+import { agencyName, UNKNOWN_AGENCY } from '../utils/agency';
 
 interface Props {
   seizures: Seizure[];
@@ -108,7 +109,7 @@ export function TerminalPanel({ seizures }: Props) {
       });
     } else if (cmd === 'agencies') {
       const m: Record<string, number> = {};
-      seizures.forEach(s => { const a = s.agency || '?'; m[a] = (m[a] || 0) + 1; });
+      seizures.forEach(s => { const a = agencyName(s.agency); if (a !== UNKNOWN_AGENCY) m[a] = (m[a] || 0) + 1; });
       Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 10).forEach(([a, cnt]) => {
         addLine('output', `  ${a.substring(0, 30).padEnd(30)} ${String(cnt).padStart(4)} REC`);
       });
