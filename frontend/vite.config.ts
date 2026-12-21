@@ -57,9 +57,9 @@ function casePages(): Plugin {
   };
 }
 
-/** The map's outline files are the biggest thing the first screen waits on.
- *  Preload them from the page itself, so the download starts with the app's
- *  own code instead of after it (see src/components/map/mapFiles.ts). */
+/** The map's outline files are the biggest download the map waits on. Preload them
+ *  from the page itself, so they start with the app's own code instead of after it;
+ *  low priority so they don't hold up that code (see src/components/map/mapFiles.ts). */
 function preloadMapFiles(): Plugin {
   return {
     name: 'narc-kart-preload-map',
@@ -67,9 +67,8 @@ function preloadMapFiles(): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler(_html, ctx) {
-        const world = Object.values(ctx.bundle ?? {}).find((f) => f.type === 'asset' && /countries-50m.*\.json$/.test(f.fileName));
-        const hrefs = ['/india-districts.topojson', ...(world ? ['/' + world.fileName] : [])];
-        return hrefs.map((href) => ({ tag: 'link', attrs: { rel: 'preload', href, as: 'fetch', crossorigin: '', fetchpriority: 'low' }, injectTo: 'head' as const }));
+        const files = Object.values(ctx.bundle ?? {}).filter((f) => f.type === 'asset' && /^assets\/(countries-50m|india-districts)-/.test(f.fileName));
+        return files.map((f) => '/' + f.fileName).map((href) => ({ tag: 'link', attrs: { rel: 'preload', href, as: 'fetch', crossorigin: '', fetchpriority: 'low' }, injectTo: 'head' as const }));
       },
     },
   };

@@ -8,7 +8,7 @@ import type { Seizure } from '../../types';
 import { supplyKind, supplyLabel, type SupplyKind } from '../../utils/supply';
 import { venueKind, VENUE_LABEL, type VenueKind } from '../../utils/venue';
 import {
-  KX, px, pz, toWorld, SOURCES, ROUTES, PRODUCERS, formatHa, ringArea, lineGeometry, shapesOf, polygonsOf, inRings, km,
+  KX, px, pz, toWorld, SOURCES, ROUTES, PRODUCERS, formatHa, ringArea, lineGeometry, shapesOf, polygonsOf, inRings, inBounds, km,
   type Producer, type Route,
 } from './geo';
 import { trawler, aircraft, lab as methLab } from './models/real.js';
@@ -88,10 +88,9 @@ const BUILD: Record<ModelKey, () => THREE.Group> = {
 /** Supply busts on the main map; venues on the festival map. */
 type ClusterKind = SupplyKind | VenueKind;
 const isVenue = (k: ClusterKind): k is VenueKind => k in VENUE_LABEL;
-/** The 3D models are set aside for now: flip these to bring back the main map's
- *  supply models (boat, ship, jet, labs) and the festival venue models (stage, club, villa…). */
-export const SHOW_SUPPLY_MODELS = false;
-export const SHOW_VENUE_MODELS = false;
+/** Which maps open 3D bust models in a clicked state. Set aside for now: set a map to true
+ *  to bring back its models (main: boat, ship, jet, labs; festival: stage, club, villa…). */
+export const HAS_MODELS: Record<MapMode, boolean> = { main: false, rave: false };
 const kindLabel = (r: Seizure, k: ClusterKind) => (isVenue(k) ? VENUE_LABEL[k] : supplyLabel(r, k));
 /** A lab shows what it made most of: meth rig, heroin refinery, cannabis farm, or a pill factory for the rest. */
 const LAB_MODEL: Partial<Record<Seizure['drugType'], ModelKey>> = { meth: 'meth', heroin: 'heroin', opium: 'heroin', cannabis: 'weed' };
@@ -115,6 +114,10 @@ function template(key: ModelKey) {
   t.scale.setScalar(1.15 / Math.max(size.x, size.z));
   templates.set(key, t);
   return t;
+}
+/** Puts the model in its holder the first time it is needed: most never are. */
+function fill(holder: THREE.Group, key: ModelKey) {
+  if (!holder.children.length) holder.add(template(key).clone());
 }
 
 /* ── Shaders ────────────────────────────────────────────────────────── */
@@ -156,8 +159,11 @@ interface Cluster {
   el: HTMLDivElement;
   /** Height of the model's label above the ground. */
   top: number;
-  /** The model still to be built: it is made the first time the cluster opens. */
-  model: ModelKey | null;
+  /** Holds the model, which goes in the first time the cluster opens. */
+  body: THREE.Group;
+  model: ModelKey;
+  /** Open: inside the clicked state, or holding the selected bust. */
+  show: boolean;
 }
 
 interface Hub {
@@ -193,7 +199,7 @@ interface ProducerView extends Producer {
   centroid: [number, number];
   width: number;
   /** The crop landmark: hidden until the country is clicked, then it pops up. */
-  mark: THREE.Object3D;
+  mark: THREE.Group;
   markSize: number;
   fade: number;
 }
@@ -428,6 +434,7 @@ export class FlatMap {
   private setOpenProducer(p: ProducerView | null) {
     if (p === this.openProducer) return;
     this.openProducer = p;
+    if (p) fill(p.mark, p.crop === 'COCA' ? 'coca' : 'poppy');
     const src = p && PRODUCERS.find((q) => q.country === p.country);
     this.cb.onProducer?.(src ?? null);
   }
@@ -670,7 +677,7 @@ export class FlatMap {
 
   private stateAt(lat: number, lon: number) {
     const key = `${lat.toFixed(3)},${lon.toFixed(3)}`;
-    if (!this.stateCache.has(key)) this.stateCache.set(key, this.states.find((st) => lon >= st.bounds[0] && lon <= st.bounds[2] && lat >= st.bounds[1] && lat <= st.bounds[3] && geoContains(st.feature, [lon, lat])) ?? null);
+    if (!this.stateCache.has(key)) this.stateCache.set(key, this.states.find((st) => inBounds(st.bounds, lon, lat) && geoContains(st.feature, [lon, lat])) ?? null);
     return this.stateCache.get(key)!;
   }
 
@@ -777,8 +784,8 @@ export class FlatMap {
 
     // Supply busts become models on their hub. Labs in one state within ~60 km
     // share one lab, on the hub of the biggest; far-apart labs stay separate.
-    const kinds = new Map<Seizure, SupplyKind>();
-    if (this.mode === 'main' && SHOW_SUPPLY_MODELS) for (const s of recs) { const k = supplyKind(s); if (k) kinds.set(s, k); }
+    const kinds = new Map<Seizure, ClusterKind>();
+    if (HAS_MODELS[this.mode]) for (const s of recs) { const k = this.kindOf(s); if (k) kinds.set(s, k); }
     const labAnchors: { state: MapState | null; lat: number; lon: number; hub: Hub; recs: Seizure[] }[] = [];
     const labs = [...kinds].filter(([, k]) => k === 'lab').map(([s]) => s).sort((a, b) => b.quantityKg - a.quantityKg);
     for (const s of labs) {
@@ -789,17 +796,11 @@ export class FlatMap {
       a.recs.push(s);
     }
     for (const a of labAnchors) this.addCluster(a.hub, 'lab', a.recs);
+    // Everything else: one model per kind at each city (sea and air on the main map, venues on the festival map).
     for (const h of byKey.values()) {
-      for (const kind of ['sea', 'air'] as const) {
-        const list = h.recs.filter((s) => kinds.get(s) === kind);
-        if (list.length) this.addCluster(h, kind, list);
-      }
-      // Festival map: one model per kind of venue at each city.
-      if (this.mode === 'rave' && SHOW_VENUE_MODELS) {
-        const byVenue = new Map<VenueKind, Seizure[]>();
-        for (const s of h.recs) { const v = venueKind(s); if (!byVenue.has(v)) byVenue.set(v, []); byVenue.get(v)!.push(s); }
-        for (const [v, list] of byVenue) this.addCluster(h, v, list);
-      }
+      const byKind = new Map<ClusterKind, Seizure[]>();
+      for (const s of h.recs) { const k = kinds.get(s); if (k && k !== 'lab') byKind.set(k, [...(byKind.get(k) ?? []), s]); }
+      for (const [k, list] of byKind) this.addCluster(h, k, list);
     }
 
     // One model per type in each state: busts of the same kind across the state's
@@ -875,7 +876,7 @@ export class FlatMap {
     const c: Cluster = {
       kind, recs, kg: recs.reduce((t, r) => t + (r.quantityKg || 0), 0), hub,
       group: new THREE.Group(), hit: new THREE.Mesh(), offset: new THREE.Vector3(), fade: 0,
-      el: document.createElement('div'), top: 0, model: null,
+      el: document.createElement('div'), top: 0, body: new THREE.Group(), model: 'pills', show: false,
     };
     hub.clusters.push(c);
   }
@@ -920,7 +921,10 @@ export class FlatMap {
         const a = -Math.PI / 2 - 0.85 + spread[i] * 0.85;
         c.offset.set(Math.cos(a) * R, 0, Math.sin(a) * R);
         lead.push(new THREE.Vector3(0, 0.012, 0), c.offset.clone().setY(0.012));
-        c.model = this.modelKey(c); // built when it first opens: most never do
+        c.model = this.modelKey(c);
+        c.body.scale.setScalar(h.scale);
+        c.body.rotation.y = c.kind === 'lab' ? 0.35 : -0.55; // fixed heading: models sit still
+        c.group.add(c.body);
         c.hit = new THREE.Mesh(new THREE.SphereGeometry(0.55 * h.scale, 8, 6), new THREE.MeshBasicMaterial({ visible: false }));
         c.hit.userData.cluster = c;
         c.group.add(c.hit);
@@ -990,9 +994,7 @@ export class FlatMap {
     }
     const h = this.selHub;
     if (!h || h.recs.length < 2) return;
-    const kinds = new Map<Seizure, ClusterKind>();
-    for (const c of h.clusters) for (const r of c.recs) kinds.set(r, c.kind);
-    h.el.appendChild(this.bustList(h.recs, h.kg, (r) => { const k = kinds.get(r) ?? (this.mode === 'main' ? supplyKind(r) : null); return k ? kindLabel(r, k) : ''; }, false));
+    h.el.appendChild(this.bustList(h.recs, h.kg, (r) => { const k = this.kindOf(r); return k ? kindLabel(r, k) : ''; }, false));
   }
 
   /** One row per bust, each a click away; a merged model's rows name their city. */
@@ -1032,6 +1034,20 @@ export class FlatMap {
       h.el.toggleAttribute('data-sel', on);
     }
     this.renderCityList();
+    this.openModels();
+  }
+
+  /** What a bust is, from the record alone: its supply stage on the main map, its venue on the festival map. */
+  private kindOf(r: Seizure): ClusterKind | null {
+    return this.mode === 'main' ? supplyKind(r) : venueKind(r);
+  }
+
+  /** Models open only inside the clicked state, or for the selected bust. */
+  private openModels() {
+    for (const c of this.clusters) {
+      c.show = this.layerOn(c.kind) && ((!!this.focus && c.hub.state === this.focus) || (!!this.selected && c.recs.includes(this.selected)));
+      if (c.show) fill(c.body, c.model);
+    }
   }
 
   private layerOn(kind: ClusterKind) {
@@ -1041,6 +1057,7 @@ export class FlatMap {
 
   private applyLayers() {
     this.routeRoot.visible = this.mode === 'main' && this.layers.routes;
+    this.openModels();
   }
 
   /* ── Focus, camera ────────────────────────────────────────────────── */
@@ -1070,6 +1087,7 @@ export class FlatMap {
       s.top.color.set(s === st ? 0x0d0d0d : 0x060606);
       (s.districts.material as THREE.LineBasicMaterial).opacity = s === st ? 0.35 : on ? 0.1 : 0.04;
     }
+    this.openModels();
   }
 
   private viewFor(lon: number, lat: number, span: number, y = 0, low = false) {
@@ -1236,16 +1254,7 @@ export class FlatMap {
 
     for (const c of this.clusters) {
       const h = c.hub;
-      // Models open only inside the clicked state, or for the selected bust.
-      const show = this.layerOn(c.kind) && ((!!this.focus && h.state === this.focus) || (!!this.selected && c.recs.includes(this.selected)));
-      const target = show ? 1 : 0;
-      if (show && c.model) {
-        const body = template(c.model).clone();
-        body.scale.multiplyScalar(h.scale);
-        body.rotation.y = c.kind === 'lab' ? 0.35 : -0.55; // fixed heading: models sit still
-        c.group.add(body);
-        c.model = null;
-      }
+      const target = c.show ? 1 : 0;
       c.fade = reduced ? target : c.fade + (target - c.fade) * 0.18;
       c.group.visible = c.fade > 0.02;
       c.group.scale.setScalar(Math.max(0.001, c.fade));
@@ -1258,7 +1267,6 @@ export class FlatMap {
     for (const p of this.producers) {
       const target = p === this.openProducer ? 1 : 0;
       p.fade = reduced ? target : p.fade + (target - p.fade) * (target ? 0.09 : 0.2);
-      if (target && !p.mark.children.length) p.mark.add(template(p.crop === 'COCA' ? 'coca' : 'poppy').clone());
       p.mark.visible = p.fade > 0.02;
       const pop = target && !reduced ? 1 + 0.18 * Math.sin(Math.min(1, p.fade) * Math.PI) : 1;
       p.mark.scale.setScalar(p.markSize * Math.max(0.001, p.fade) * pop);
