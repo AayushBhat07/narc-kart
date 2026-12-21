@@ -195,3 +195,17 @@ export function km(a: { lat: number; lon: number }, b: { lat: number; lon: numbe
   const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(h));
 }
+
+/** Flat even-odd point-in-polygon over lon/lat rings: far cheaper than d3's
+ *  spherical test, and the same answer at the scale it is used for (hatching). */
+export function inRings(rings: number[][][], x: number, y: number) {
+  let inside = false;
+  for (const r of rings) {
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      const [xi, yi] = r[i];
+      const [xj, yj] = r[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+  }
+  return inside;
+}
