@@ -14,6 +14,8 @@ interface Props {
   seizures: Seizure[];
   selected: Seizure | null;
   onSelect: (s: Seizure) => void;
+  /** Close the case file: the map moved somewhere it doesn't belong. */
+  onDeselect?: () => void;
   mode?: 'main' | 'rave';
   /** Seizures that just appeared in timeline playback: their markers pulse. */
   pulseIds?: ReadonlySet<string>;
@@ -37,11 +39,13 @@ const Glyph = ({ d }: { d: string }) => (
   <svg className={styles.glyph} viewBox="0 0 16 12" aria-hidden="true"><path d={d} /></svg>
 );
 
-export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseIds, freshIds, timeline = false, showProducer, focusState, onFocusChange }: Props) {
+export function SeizureMap({ seizures, selected, onSelect, onDeselect, mode = 'main', pulseIds, freshIds, timeline = false, showProducer, focusState, onFocusChange }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<FlatMap | null>(null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
+  const onDeselectRef = useRef(onDeselect);
+  onDeselectRef.current = onDeselect;
   const onFocusRef = useRef(onFocusChange);
   onFocusRef.current = onFocusChange;
   const [scope, setScope] = useState<MapScope>('india');
@@ -57,6 +61,7 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
       el,
       {
         onSelect: (s) => onSelectRef.current(s),
+        onDeselect: () => onDeselectRef.current?.(),
         onFocus: (f) => { setFocus(f); onFocusRef.current?.(f?.name ?? null); },
         onScope: setScope,
         onLoad: () => setStatus('ready'),

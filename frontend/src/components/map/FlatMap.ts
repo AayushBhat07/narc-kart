@@ -45,6 +45,8 @@ export interface StateSummary {
 
 export interface MapCallbacks {
   onSelect: (s: Seizure) => void;
+  /** The open case file no longer matches what the map shows (another state was opened): close it. */
+  onDeselect?: () => void;
   onFocus: (state: StateSummary | null) => void;
   onScope: (scope: MapScope) => void;
   onLoad: () => void;
@@ -405,6 +407,7 @@ export class FlatMap {
 
   /** Back to the starting view, with nothing focused. */
   reset() {
+    this.dropCaseOutside(null);
     this.setOpenProducer(null);
     this.focusState(null, false);
     this.goHome();
@@ -412,7 +415,9 @@ export class FlatMap {
 
   focusStateByName(name: string | null) {
     if (name && this.scope === 'world') this.setScope('india', false);
-    this.focusState(name ? this.states.find((s) => s.name === name) ?? null : null);
+    const st = name ? this.states.find((s) => s.name === name) ?? null : null;
+    this.dropCaseOutside(st);
+    this.focusState(st);
     if (!name) this.goHome();
   }
 
@@ -1028,6 +1033,16 @@ export class FlatMap {
     return list;
   }
 
+  /** A case file must always match the place on screen: opening another state
+   *  (or going home) closes a case from elsewhere, instead of leaving, say, a
+   *  Pune bust open over Haryana. */
+  private dropCaseOutside(st: MapState | null) {
+    if (!this.selected) return;
+    const hub = this.hubOf(this.selected);
+    if (st && hub && hub.state === st) return;
+    this.cb.onDeselect?.();
+  }
+
   private hubOf(s: Seizure) {
     return this.hubs.find((h) => h.recs.some((r) => r.id === s.id)) ?? null;
   }
@@ -1164,6 +1179,7 @@ export class FlatMap {
       this.setOpenProducer(null);
       if (this.scope === 'world') this.setScope('india', false);
       const next = p.state === this.focus ? null : p.state;
+      this.dropCaseOutside(next);
       this.focusState(next);
       if (!next) this.goHome();
     }
