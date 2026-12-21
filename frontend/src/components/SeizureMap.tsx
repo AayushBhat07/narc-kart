@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Seizure } from '../types';
-import { FlatMap, type MapLayers, type MapScope, type StateSummary } from './map/FlatMap';
+import { FlatMap, HAS_MODELS, type MapLayers, type MapScope, type StateSummary } from './map/FlatMap';
 import { ProducerCard } from './ProducerCard';
 import type { Producer } from './map/geo';
 import styles from './SeizureMap.module.css';
@@ -17,6 +17,8 @@ interface Props {
   /** Close the case file: the map moved somewhere it doesn't belong. */
   onDeselect?: () => void;
   mode?: 'main' | 'rave';
+  /** A side panel covers the right of the map. */
+  panelOpen?: boolean;
   /** Seizures that just appeared in timeline playback: their markers pulse. */
   pulseIds?: ReadonlySet<string>;
   /** Records added in the last 7 days: marked NEW on the map. */
@@ -39,7 +41,7 @@ const Glyph = ({ d }: { d: string }) => (
   <svg className={styles.glyph} viewBox="0 0 16 12" aria-hidden="true"><path d={d} /></svg>
 );
 
-export function SeizureMap({ seizures, selected, onSelect, onDeselect, mode = 'main', pulseIds, freshIds, timeline = false, showProducer, focusState, onFocusChange }: Props) {
+export function SeizureMap({ seizures, selected, onSelect, onDeselect, mode = 'main', panelOpen = false, pulseIds, freshIds, timeline = false, showProducer, focusState, onFocusChange }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<FlatMap | null>(null);
   const onSelectRef = useRef(onSelect);
@@ -81,6 +83,7 @@ export function SeizureMap({ seizures, selected, onSelect, onDeselect, mode = 'm
   useEffect(() => { mapRef.current?.setPulse(pulseIds); }, [pulseIds]);
   useEffect(() => { mapRef.current?.setFresh(freshIds); }, [freshIds]);
   useEffect(() => { mapRef.current?.setLayers(layers); }, [layers]);
+  useEffect(() => { mapRef.current?.setPanelOpen(panelOpen); }, [panelOpen]);
   // Wait for the map files, so a selection made while loading still flies.
   useEffect(() => { if (status === 'ready') mapRef.current?.setSelected(selected); }, [selected, status]);
   useEffect(() => { if (timeline) mapRef.current?.showIndia(); }, [timeline]);
@@ -110,8 +113,12 @@ export function SeizureMap({ seizures, selected, onSelect, onDeselect, mode = 'm
           <>
             <button type="button" aria-pressed={scope === 'world'} onClick={() => mapRef.current?.setScope('world')}>WORLD</button>
             <button type="button" aria-pressed={scope === 'india'} onClick={() => mapRef.current?.setScope('india')}>INDIA</button>
-            <button type="button" aria-pressed={layers.ports} onClick={() => toggle('ports')}><Glyph d={GLYPH_SEA} />PORTS</button>
-            <button type="button" aria-pressed={layers.labs} onClick={() => toggle('labs')}><Glyph d={GLYPH_LAB} />LABS</button>
+            {HAS_MODELS.main && (
+              <>
+                <button type="button" aria-pressed={layers.ports} onClick={() => toggle('ports')}><Glyph d={GLYPH_SEA} />PORTS</button>
+                <button type="button" aria-pressed={layers.labs} onClick={() => toggle('labs')}><Glyph d={GLYPH_LAB} />LABS</button>
+              </>
+            )}
             <button type="button" aria-pressed={layers.routes} onClick={() => toggle('routes')}>ROUTES</button>
           </>
         )}
@@ -134,8 +141,7 @@ export function SeizureMap({ seizures, selected, onSelect, onDeselect, mode = 'm
         <div className={styles.legend} aria-hidden="true">
           <i><span className={styles.wall} />STATE HEIGHT = DRUGS SEIZED THERE</i>
           <i><span className={styles.dot} />CITY · DOT COLOUR = BIGGEST BUST</i>
-          {isMain && <i><Glyph d={GLYPH_SEA} />CLICK A STATE TO OPEN ITS BOATS · SHIPS · JETS · LABS</i>}
-          {!isMain && <i><Glyph d={GLYPH_SEA} />CLICK A STATE TO OPEN ITS STAGES · CLUBS · VILLAS · BEACHES</i>}
+          {HAS_MODELS[mode] && <i><Glyph d={GLYPH_SEA} />CLICK A STATE TO OPEN ITS {isMain ? 'BOATS · SHIPS · JETS · LABS' : 'STAGES · CLUBS · VILLAS · BEACHES'}</i>}
           {isMain && <i><span className={styles.hatch} />RED = WHERE COCA AND OPIUM ARE GROWN · CLICK ONE TO SEE ITS CROP</i>}
           <i>DRAG TO MOVE · SCROLL TO ZOOM · RIGHT-DRAG TO TILT</i>
         </div>
