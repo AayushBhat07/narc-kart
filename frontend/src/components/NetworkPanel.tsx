@@ -1,6 +1,7 @@
 /* Hallmark · genre: tactical · panel: network */
 import { ApiStats, Seizure } from '../types';
 import styles from './NetworkPanel.module.css';
+import { agencyName, UNKNOWN_AGENCY } from '../utils/agency';
 
 interface Props {
   seizures: Seizure[];
@@ -12,7 +13,8 @@ export function NetworkPanel({ seizures, onClose }: Props) {
   // Agency rollup
   const agencyMap: Record<string, number> = {};
   seizures.forEach(s => {
-    const agency = s.agency || 'Unknown';
+    const agency = agencyName(s.agency);
+    if (agency === UNKNOWN_AGENCY) return;
     agencyMap[agency] = (agencyMap[agency] || 0) + 1;
   });
   const agencyEntries = Object.entries(agencyMap)
