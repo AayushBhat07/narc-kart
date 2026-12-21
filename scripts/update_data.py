@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Weekly data updater for Narc Kart.
+Daily data updater for Narc Kart.
 
 Pulls recent Indian drug-seizure headlines from Google News RSS, keeps only
 the ones that name a drug, a quantity and a known Indian city, and MERGES
@@ -10,6 +10,8 @@ Standard library only, so the GitHub Action needs no pip install.
 
     python scripts/update_data.py            # update data.json in place
     python scripts/update_data.py --dry-run  # print what would be added
+    python scripts/update_data.py --reclean  # also re-check existing records:
+                                             # drug type, agency, non-seizures, duplicates
 """
 
 import argparse
@@ -39,20 +41,73 @@ QUERIES = [
     "charas seized kg",
     "NCB seizure kg",
     "opium poppy husk seized kg",
+    "chitta seized kg",
+    "ketamine seized kg",
+    "MD drugs factory busted",
+    "drug manufacturing unit busted kg",
+    "codeine syrup seized",
+    "tramadol tablets seized kg",
+    "alprazolam seized kg",
+    "precursor chemicals seized drugs kg",
 ]
-RSS_URL = "https://news.google.com/rss/search?q={q}+when:14d&hl=en-IN&gl=IN&ceid=IN:en"
+RSS_URL = "https://news.google.com/rss/search?q={q}+when:7d&hl=en-IN&gl=IN&ceid=IN:en"
 USER_AGENT = "Mozilla/5.0 (compatible; NarcKartBot/1.0; +https://github.com/AayushBhat07/narc-kart)"
 
 # Order matters: more specific phrases first.
 DRUG_PATTERNS = [
-    (r"\bbrown sugar\b|\bsmack\b|\bheroin\b", "heroin"),
+    (r"\bbrown sugar\b|\bsmack\b|\bheroin\b|\bchitta\b", "heroin"),
     (r"\bcocaine\b", "cocaine"),
-    (r"\bmephedrone\b|\bmd drugs?\b|\bmethamphetamine\b|\bmeth\b|\byaba\b|\bice\b", "meth"),
+    # MD is mephedrone in Indian reporting; uppercase only, so "md" in other words doesn't count.
+    (r"\bmephedrone\b|\bmeow meow\b|\bmd drugs?\b|(?-i:\bMD\b)", "mephedrone"),
+    (r"\bketamine\b", "ketamine"),
+    (r"\bmethamphetamine\b|\bmeth\b|\byaba\b|\bice\b", "meth"),
     (r"\bmdma\b|\becstasy\b", "mdma"),
-    (r"\bganja\b|\bcannabis\b|\bmarijuana\b|\bcharas\b|\bhashish\b|\bhash oil\b|\bbhang\b", "cannabis"),
+    (r"\bganja\b|\bcannabis\b|\bmarijuana\b|\bcharas\b|\bhashish\b|\bhash oil\b|\bbhang\b|\bweed\b", "cannabis"),
     (r"\bopium\b|\bpoppy husk\b|\bpoppy straw\b|\bdoda post\b|\bafeem\b", "opium"),
-    (r"\bcodeine\b|\btramadol\b|\balprazolam\b|\bnarcotic tablets?\b|\bdrugs?\b", "other"),
+    (r"\bcodeine\b|\btramadol\b|\balprazolam\b|\bamphetamine\b|\bnarcotic tablets?\b|\bdrugs?\b|\bnarcotics?\b|\bcontraband\b", "other"),
 ]
+
+# Not a seizure: drugs destroyed after earlier cases, court or ED filings,
+# and running totals ("seized 5 kg in 2026", "in October", "in 32 cases").
+NOT_A_SEIZURE = re.compile(
+    r"\bdestroy(s|ed|ing)?\b|\bdestruction\b|\bincinerat|\bdispos(al|ed|es)\b|\bburnt\b|\u0928\u0937\u094d\u091f|"
+    r"\bfiles? (complaint|chargesheet)|\bchargesheet\b|"
+    r"\b(?:in|during) (?:20\d\d|(?:january|february|march|april|may|june|july|august|"
+    r"september|october|november|december))\s*[,;]|\bso far (?:this|in)\b|\bsince january\b|\bthis year\b|"
+    r"\bin \d+ cases\b",
+    re.I,
+)
+
+# Who made the bust, from the headline. More specific names first; the
+# outlet that published the story stays in sourceName.
+AGENCIES = [
+    (r"\bNCB\b|narcotics control bureau", "NCB"),
+    (r"\bDRI\b|directorate of revenue intelligence", "DRI"),
+    (r"\bBSF\b|border security force", "BSF"),
+    (r"coast ?guard|\bICG\b", "Coast Guard"),
+    (r"\bnavy\b", "Navy"),
+    (r"assam rifles", "Assam Rifles"),
+    (r"\bCISF\b", "CISF"),
+    (r"\bSSB\b|sashastra seema bal", "SSB"),
+    (r"\bITBP\b", "ITBP"),
+    (r"\bRPF\b|\bGRP\b|railway police", "Railway Police"),
+    (r"\bcustoms\b", "Customs"),
+    (r"\bANTF\b|anti-?narcotics task force", "ANTF"),
+    (r"\bATS\b|anti-?terrorism squad", "ATS"),
+    (r"\bSTF\b|special task force", "STF"),
+    (r"\bexcise\b", "Excise"),
+    (r"crime branch", "Crime Branch"),
+    (r"\bpolice\b|\bcops?\b|\bSSP\b|\bSP\b|\bANC\b|anti-?narcotics? (cell|unit|squad)|\bSMC\b|cordon and search", "Police"),
+]
+UNKNOWN_AGENCY = "Not stated"
+
+
+def parse_agency(text: str, state: str = "") -> str:
+    for pattern, name in AGENCIES:
+        if re.search(pattern, text, re.I):
+            # Police forces are run by the states: "Punjab Police", "Delhi Police".
+            return f"{state} Police" if name == "Police" and state else name
+    return UNKNOWN_AGENCY
 
 # Headlines that mention a raid but aren't drug seizures.
 EXCLUDE = re.compile(
@@ -69,20 +124,33 @@ QTY = re.compile(
 )
 
 INDIA_BBOX = (6.0, 37.5, 68.0, 97.5)  # lat_min, lat_max, lon_min, lon_max
-VALID_DRUGS = {"heroin", "cocaine", "meth", "mdma", "cannabis", "opium", "other"}
+VALID_DRUGS = {"heroin", "cocaine", "meth", "mephedrone", "ketamine", "mdma", "cannabis", "opium", "other"}
+
+
+# Other names headlines use for cities in cities.json (new name -> listed name).
+CITY_ALIASES = {
+    "bengaluru": "bangalore", "gurugram": "gurgaon", "mysuru": "mysore", "mangaluru": "mangalore",
+    "belagavi": "belgaum", "kalaburagi": "gulbarga", "vizag": "visakhapatnam", "cochin": "kochi",
+    "prayagraj": "allahabad", "baroda": "vadodara", "bombay": "mumbai", "calcutta": "kolkata",
+    "madras": "chennai", "shivamogga": "shimoga", "tumakuru": "tumkur", "ballari": "bellary",
+    "vijayapura": "bijapur",
+}
 
 
 def load_cities():
     cities = json.loads(CITIES_FILE.read_text(encoding="utf-8"))["cities"]
-    seen, out = set(), []
+    by_name = {}
+    for c in cities:
+        by_name.setdefault(c["name"].lower(), c)
+    names = dict(by_name)
+    for alias, listed in CITY_ALIASES.items():
+        if listed in by_name and alias not in names:
+            names[alias] = by_name[listed]
     # Longest names first so "Navi Mumbai" wins over "Mumbai".
-    for c in sorted(cities, key=lambda c: -len(c["name"])):
-        key = c["name"].lower()
-        if key in seen:
-            continue
-        seen.add(key)
-        out.append((re.compile(rf"\b{re.escape(key)}\b", re.I), c))
-    return out
+    return [
+        (re.compile(rf"\b{re.escape(key)}\b", re.I), c)
+        for key, c in sorted(names.items(), key=lambda kv: -len(kv[0]))
+    ]
 
 
 def fetch(url: str) -> bytes:
@@ -129,7 +197,7 @@ def clean_title(title: str) -> str:
 def item_to_record(item, cities):
     raw_title = item.findtext("title") or ""
     title = clean_title(raw_title)
-    if not title or EXCLUDE.search(title):
+    if not title or EXCLUDE.search(title) or NOT_A_SEIZURE.search(title):
         return None
 
     drug = parse_drug(title)
@@ -157,7 +225,7 @@ def item_to_record(item, cities):
         "date": date,
         "sourceName": source_name.strip(),
         "sourceUrl": item.findtext("link") or "",
-        "agency": "NCB" if re.search(r"\bNCB\b|narcotics control bureau", title, re.I) else source_name.strip(),
+        "agency": parse_agency(title, city["state"]),
         "description": title[:300],
         "images": [],
     }
@@ -175,6 +243,16 @@ def is_http_url(u) -> bool:
     return parts.scheme in ("http", "https") and bool(parts.netloc)
 
 
+def is_traceable(u) -> bool:
+    """A link that leads to the story itself. Early hand-made placeholder
+    records pointed at a police homepage or at an invented path such as
+    /meth-0.3441490484665608; nobody can check those."""
+    if not is_http_url(u):
+        return False
+    path = urllib.parse.urlsplit(u).path.strip("/")
+    return bool(path) and re.search(r"-0\.\d{6,}$", path) is None
+
+
 def is_valid(r) -> bool:
     lat_min, lat_max, lon_min, lon_max = INDIA_BBOX
     try:
@@ -184,7 +262,7 @@ def is_valid(r) -> bool:
             and lat_min <= float(r["lat"]) <= lat_max
             and lon_min <= float(r["lon"]) <= lon_max
             and re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["date"]) is not None
-            and is_http_url(r.get("sourceUrl"))
+            and is_traceable(r.get("sourceUrl"))
             and isinstance(r.get("images", []), list)
             and all(is_http_url(u) for u in r.get("images", []))
             and len(r.get("description") or "") <= 600
@@ -193,20 +271,78 @@ def is_valid(r) -> bool:
         return False
 
 
+def same_qty(a: float, b: float) -> bool:
+    """6.44 and 6.447 kg, or 1,100 and 1,102 kg, are the same haul rounded differently."""
+    return abs(a - b) <= max(0.05, 0.02 * max(a, b))
+
+
+def same_story(a, b) -> bool:
+    """Two links to the same article. A bare site address (older hand-entered
+    records point at a police homepage) says nothing."""
+    return bool(a) and a == b and len(urllib.parse.urlsplit(a).path.strip("/")) > 0
+
+
+def same_drug(a: str, b: str) -> bool:
+    # Outlets name the same haul differently: "100 kg MD" vs "100 kg of drugs".
+    return a == b or "other" in (a, b) or {a, b} == {"meth", "mephedrone"}
+
+
 def is_duplicate(r, existing) -> bool:
-    """Same city + drug + quantity within 4 days is the same seizure reported twice."""
+    """The same seizure reported twice: same story URL, or same city, a matching
+    drug and quantity within 4 days."""
     d = datetime.fromisoformat(r["date"])
     for e in existing:
-        if e["id"] == r["id"]:
+        if e["id"] == r["id"] or (same_story(e.get("sourceUrl"), r.get("sourceUrl"))):
             return True
         if (
             e["city"] == r["city"]
-            and e["drugType"] == r["drugType"]
-            and abs((e.get("quantityKg") or 0) - r["quantityKg"]) < 0.01
+            and same_drug(e["drugType"], r["drugType"])
+            and same_qty(e.get("quantityKg") or 0, r["quantityKg"])
             and abs((datetime.fromisoformat(e["date"]) - d).days) <= 4
         ):
             return True
     return False
+
+
+def reclean(records):
+    """Apply today's rules to records already in data.json. Prints every change.
+
+    - drops records whose link can't be followed to a story (is_traceable);
+    - drops destruction events, filings and running totals (NOT_A_SEIZURE);
+    - gives 'other' a specific drug when the headline names one, and splits
+      mephedrone out of meth;
+    - takes the agency from the headline where the outlet's name stood in for it;
+    - drops later copies of the same seizure (keeps the one with the more
+      specific drug type, then the earlier record).
+    """
+    kept, dropped = [], 0
+    specific = lambda x: 0 if x["drugType"] == "other" else 1
+    for x in sorted(records, key=lambda x: (-specific(x), x["date"], x["id"])):
+        text = x.get("description") or ""
+        if not is_traceable(x.get("sourceUrl")):
+            print(f"- no source       {x['id']}  {x.get('sourceUrl')}")
+            dropped += 1
+            continue
+        if NOT_A_SEIZURE.search(text):
+            print(f"- not a seizure   {x['id']}  {text[:90]}")
+            dropped += 1
+            continue
+        drug = parse_drug(text)
+        if drug and drug != x["drugType"] and (
+            (x["drugType"] == "other" and drug != "other") or drug in ("mephedrone", "ketamine")
+        ):
+            print(f"~ {x['drugType']:>9} -> {drug:<10} {x['id']}  {text[:80]}")
+            x["drugType"] = drug
+        # Older records carry the outlet's name as the agency; real ones stay.
+        if not x.get("agency") or x["agency"] == x.get("sourceName"):
+            x["agency"] = parse_agency(text, x.get("state", ""))
+        if is_duplicate({**x, "id": None}, kept):
+            print(f"- duplicate       {x['id']}  {text[:90]}")
+            dropped += 1
+            continue
+        kept.append(x)
+    print(f"reclean: {dropped} dropped, {len(kept)} kept")
+    return kept
 
 
 def compute_stats(seizures):
@@ -237,15 +373,19 @@ def compute_stats(seizures):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--reclean", action="store_true", help="re-check existing records too (may remove some)")
+    ap.add_argument("--offline", action="store_true", help="skip the news feeds")
     args = ap.parse_args()
 
     data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
     existing = data["seizures"]
+    if args.reclean:
+        existing = reclean(existing)
     before = len(existing)
     cities = load_cities()
 
     added, failures = [], 0
-    for q in QUERIES:
+    for q in ([] if args.offline else QUERIES):
         url = RSS_URL.format(q=urllib.parse.quote_plus(q))
         try:
             root = ET.fromstring(fetch(url))
@@ -258,7 +398,7 @@ def main():
             if r and is_valid(r) and not is_duplicate(r, existing + added):
                 added.append(r)
 
-    if failures == len(QUERIES):
+    if not args.offline and failures == len(QUERIES):
         sys.exit("All feeds failed; leaving data.json untouched.")
 
     for r in added:
