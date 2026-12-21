@@ -8,7 +8,7 @@ import type { Seizure } from '../../types';
 import { supplyKind, supplyLabel, type SupplyKind } from '../../utils/supply';
 import { venueKind, VENUE_LABEL, type VenueKind } from '../../utils/venue';
 import {
-  KX, px, pz, toWorld, SOURCES, ROUTES, PRODUCERS, formatHa, ringArea, lineGeometry, shapesOf, polygonsOf, inRings, inBounds, km,
+  px, pz, toWorld, SOURCES, ROUTES, PRODUCERS, formatHa, ringArea, lineGeometry, shapesOf, polygonsOf, inRings, inBounds, km,
   type Producer, type Route,
 } from './geo';
 import { trawler, aircraft, lab as methLab } from './models/real.js';
@@ -367,7 +367,8 @@ export class FlatMap {
       this.applyLayers();
     }
     if (flyTo) {
-      const v = this.selectionView(s);
+      // With a model, close in on it; otherwise keep every marker of the bust's state in view.
+      const v = cluster ? this.selectionView(s) : hub.state ? this.stateView(hub.state, true) : this.selectionView(s);
       if (v) this.fly(v.target, v.pos);
     }
   }
@@ -1068,9 +1069,8 @@ export class FlatMap {
     this.applyFocus();
     this.cb.onFocus(st ? { name: st.name, kg: st.kg, count: st.count, supply: st.supply } : null);
     if (st && flyTo) {
-      // Swoop in low over the state, so its towers rise in front of the camera.
-      const [w, s, e, n] = st.bounds;
-      const v = this.viewFor((w + e) / 2, (s + n) / 2, Math.max((e - w) * KX, n - s), FLOOR + 0.4, true);
+      // Swoop in low over the state, so its towers rise in front of the camera, framing all its markers.
+      const v = this.stateView(st, false);
       this.fly(v.target, v.pos, 1600);
     }
   }
@@ -1088,6 +1088,56 @@ export class FlatMap {
       (s.districts.material as THREE.LineBasicMaterial).opacity = s === st ? 0.35 : on ? 0.1 : 0.04;
     }
     this.openModels();
+  }
+
+  /** A low view over an open state that fits all of its city markers (or the whole state, if it has none)
+   *  into the part of the map left clear by the panels; `caseOpen` leaves room for the case file. */
+  private stateView(st: MapState, caseOpen: boolean) {
+    const pts: THREE.Vector3[] = [];
+    for (const h of this.hubs) {
+      if (h.state !== st) continue;
+      const p = h.group.position.clone();
+      p.y = this.groundAt(st, p.x, p.z, true);
+      pts.push(p, p.clone().setY(p.y + 0.6)); // the marker and its callout above it
+    }
+    const [w, so, e, n] = st.bounds;
+    if (pts.length < 2) for (const [lon, lat] of [[w, so], [e, so], [w, n], [e, n]]) pts.push(toWorld(lon, lat, this.stateTop(st, true)));
+    const box = new THREE.Box3().setFromPoints(pts);
+    const size = box.getSize(new THREE.Vector3());
+    box.expandByVector(new THREE.Vector3(Math.max(0, 2.5 - size.x) / 2, 0, Math.max(0, 2.5 - size.z) / 2)); // a lone city still shows its neighbourhood
+    const centre = box.getCenter(new THREE.Vector3());
+    // The clear part of the canvas, in normalised device coordinates [x0, x1, y0, y1].
+    const compact = this.compact();
+    const clear = compact
+      ? caseOpen ? [-0.8, 0.85, 0.3, 0.72] : [-0.85, 0.85, -0.6, 0.6]
+      : caseOpen ? [-0.9, 0.3, -0.8, 0.62] : [-0.8, 0.8, -0.8, 0.62];
+    const dir = new THREE.Vector3(0.14, 0.62, 0.77).normalize();
+    const cam = this.camera.clone();
+    const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new THREE.Vector3(
+      i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z));
+    const project = (d: number) => {
+      cam.position.copy(centre).addScaledVector(dir, d);
+      cam.lookAt(centre);
+      cam.updateMatrixWorld();
+      return new THREE.Box2().setFromPoints(corners.map((c) => { const q = c.clone().project(cam); return new THREE.Vector2(q.x, q.y); }));
+    };
+    // Back off until the markers fit the clear area's size, then slide the view so they sit inside it.
+    let lo = 4, hi = 90; // within the controls' maxDistance
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2;
+      const b = project(mid).getSize(new THREE.Vector2());
+      if (b.x <= clear[1] - clear[0] && b.y <= clear[3] - clear[2]) hi = mid; else lo = mid;
+    }
+    const b = project(hi);
+    const c = b.getCenter(new THREE.Vector2());
+    const dx = (clear[0] + clear[1]) / 2 - c.x;
+    const dy = (clear[2] + clear[3]) / 2 - c.y;
+    const halfH = hi * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+    const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+    const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+    const shift = right.multiplyScalar(-dx * halfH * cam.aspect).addScaledVector(up, -dy * halfH);
+    const target = centre.clone().add(shift);
+    return { target, pos: target.clone().addScaledVector(dir, hi) };
   }
 
   private viewFor(lon: number, lat: number, span: number, y = 0, low = false) {
