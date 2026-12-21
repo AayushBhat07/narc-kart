@@ -102,6 +102,7 @@ When working on frontend code, the `impeccable` design skill at `.github/skills/
 
 - `frontend/public/data.json` is committed and is the only data the site reads. The weekly job appends to it.
 - `drug_seizures_india.json` at repo root is an older 2,759-record dataset (many UNODC rows geocoded to the centre of India). Nothing reads it.
+- The map's outline files (`countries-50m.json`, `india-districts.topojson`) are preloaded from `index.html` (a plugin in `vite.config.ts`) and fetched once in `main.tsx` through `map/mapFiles.ts`, so they download alongside the app code. Bust models and crop landmarks are built the first time they open, not at load. The opening WORLD camera is `worldView()` in `FlatMap.ts`.
 - `useApi.ts` passes an `isMounted` guard into `load()` to avoid setState-after-unmount. Keep that pattern if you add fetches.
 - The 1-hour localStorage cache (`narc_kart_cache`) is what makes the dashboard load instantly on repeat visits and surface the `OfflineBadge` when the network drops mid-session. The cache is the offline story — don't bypass it.
 - `AppContext.tsx` exists but `App.tsx` uses local state. If you reach for global state, decide first whether to wire it through the context or add a new hook.
