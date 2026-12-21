@@ -57,6 +57,23 @@ function casePages(): Plugin {
   };
 }
 
+/** The map's outline files are the biggest download the map waits on. Preload them
+ *  from the page itself, so they start with the app's own code instead of after it;
+ *  low priority so they don't hold up that code (see src/components/map/mapFiles.ts). */
+function preloadMapFiles(): Plugin {
+  return {
+    name: 'narc-kart-preload-map',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, ctx) {
+        const files = Object.values(ctx.bundle ?? {}).filter((f) => f.type === 'asset' && /^assets\/(countries-50m|india-districts)-/.test(f.fileName));
+        return files.map((f) => '/' + f.fileName).map((href) => ({ tag: 'link', attrs: { rel: 'preload', href, as: 'fetch', crossorigin: '', fetchpriority: 'low' }, injectTo: 'head' as const }));
+      },
+    },
+  };
+}
+
 export default defineConfig({
   base: '/',
   build: {
@@ -70,7 +87,7 @@ export default defineConfig({
     // Force a fresh deploy by embedding the commit hash
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
   },
-  plugins: [react(), casePages()],
+  plugins: [react(), casePages(), preloadMapFiles()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

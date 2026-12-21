@@ -3,7 +3,7 @@ import { Seizure, FilterState, ApiStats } from '../types';
 import { safeUrl } from '../utils/safeUrl';
 
 // The site is fully static: everything comes from /data.json, which a
-// weekly GitHub Action refreshes. Filters are applied client-side.
+// daily GitHub Action refreshes. Filters are applied client-side.
 
 const CACHE_KEY = 'narc_kart_cache';
 const CACHE_TTL = 60 * 60 * 1000;

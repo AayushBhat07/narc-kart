@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Seizure } from '../types';
-import { FlatMap, type MapLayers, type MapScope, type StateSummary } from './map/FlatMap';
+import { FlatMap, HAS_MODELS, type MapLayers, type MapScope, type StateSummary } from './map/FlatMap';
 import { traceFor, type Trace } from '../utils/trace';
 import { ProducerCard } from './ProducerCard';
 import type { Producer } from './map/geo';
@@ -15,10 +15,14 @@ interface Props {
   seizures: Seizure[];
   selected: Seizure | null;
   onSelect: (s: Seizure) => void;
+  /** Close the case file: the map moved somewhere it doesn't belong. */
+  onDeselect?: () => void;
   mode?: 'main' | 'rave';
+  /** A side panel covers the right of the map. */
+  panelOpen?: boolean;
   /** Seizures that just appeared in timeline playback: their markers pulse. */
   pulseIds?: ReadonlySet<string>;
-  /** Records from the latest weekly sweep: marked NEW on the map. */
+  /** Records added in the last 7 days: marked NEW on the map. */
   freshIds?: ReadonlySet<string>;
   /** Timeline playback is open: watch from above India. */
   timeline?: boolean;
@@ -38,11 +42,13 @@ const Glyph = ({ d }: { d: string }) => (
   <svg className={styles.glyph} viewBox="0 0 16 12" aria-hidden="true"><path d={d} /></svg>
 );
 
-export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseIds, freshIds, timeline = false, showProducer, focusState, onFocusChange }: Props) {
+export function SeizureMap({ seizures, selected, onSelect, onDeselect, mode = 'main', panelOpen = false, pulseIds, freshIds, timeline = false, showProducer, focusState, onFocusChange }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<FlatMap | null>(null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
+  const onDeselectRef = useRef(onDeselect);
+  onDeselectRef.current = onDeselect;
   const onFocusRef = useRef(onFocusChange);
   onFocusRef.current = onFocusChange;
   const [scope, setScope] = useState<MapScope>('india');
@@ -60,6 +66,7 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
       el,
       {
         onSelect: (s) => onSelectRef.current(s),
+        onDeselect: () => onDeselectRef.current?.(),
         onFocus: (f) => { setFocus(f); onFocusRef.current?.(f?.name ?? null); },
         onScope: setScope,
         onLoad: () => setStatus('ready'),
@@ -80,6 +87,8 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
   useEffect(() => { mapRef.current?.setPulse(pulseIds); }, [pulseIds]);
   useEffect(() => { mapRef.current?.setFresh(freshIds); }, [freshIds]);
   useEffect(() => { mapRef.current?.setLayers(layers); }, [layers]);
+  useEffect(() => { mapRef.current?.setPanelOpen(panelOpen); }, [panelOpen]);
+
   const playTrace = (s: Seizure, info: Trace) => {
     setTrace({ info, step: 0 });
     mapRef.current?.trace(s, info.path, (step) => setTrace((t) => t && { ...t, step }));
@@ -135,8 +144,12 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
           <>
             <button type="button" aria-pressed={scope === 'world'} onClick={() => mapRef.current?.setScope('world')}>WORLD</button>
             <button type="button" aria-pressed={scope === 'india'} onClick={() => mapRef.current?.setScope('india')}>INDIA</button>
-            <button type="button" aria-pressed={layers.ports} onClick={() => toggle('ports')}><Glyph d={GLYPH_SEA} />PORTS</button>
-            <button type="button" aria-pressed={layers.labs} onClick={() => toggle('labs')}><Glyph d={GLYPH_LAB} />LABS</button>
+            {HAS_MODELS.main && (
+              <>
+                <button type="button" aria-pressed={layers.ports} onClick={() => toggle('ports')}><Glyph d={GLYPH_SEA} />PORTS</button>
+                <button type="button" aria-pressed={layers.labs} onClick={() => toggle('labs')}><Glyph d={GLYPH_LAB} />LABS</button>
+              </>
+            )}
             <button type="button" aria-pressed={layers.routes} onClick={() => toggle('routes')}>ROUTES</button>
           </>
         )}
@@ -184,8 +197,7 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
         <div className={styles.legend} aria-hidden="true">
           <i><span className={styles.wall} />STATE HEIGHT = DRUGS SEIZED THERE</i>
           <i><span className={styles.dot} />CITY · DOT COLOUR = BIGGEST BUST</i>
-          {isMain && <i><Glyph d={GLYPH_SEA} />CLICK A STATE TO OPEN ITS BOATS · SHIPS · JETS · LABS</i>}
-          {!isMain && <i><Glyph d={GLYPH_SEA} />CLICK A STATE TO OPEN ITS STAGES · CLUBS · VILLAS · BEACHES</i>}
+          {HAS_MODELS[mode] && <i><Glyph d={GLYPH_SEA} />CLICK A STATE TO OPEN ITS {isMain ? 'BOATS · SHIPS · JETS · LABS' : 'STAGES · CLUBS · VILLAS · BEACHES'}</i>}
           {isMain && <i><span className={styles.hatch} />RED = WHERE COCA AND OPIUM ARE GROWN · CLICK ONE TO SEE ITS CROP</i>}
           <i>DRAG TO MOVE · SCROLL TO ZOOM · RIGHT-DRAG TO TILT</i>
         </div>
