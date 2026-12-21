@@ -88,6 +88,8 @@ const BUILD: Record<ModelKey, () => THREE.Group> = {
 /** Supply busts on the main map; venues on the festival map. */
 type ClusterKind = SupplyKind | VenueKind;
 const isVenue = (k: ClusterKind): k is VenueKind => k in VENUE_LABEL;
+/** The festival venue models (stage, club, villa…) are set aside for now; flip to bring them back. */
+const SHOW_VENUE_MODELS = false;
 const kindLabel = (r: Seizure, k: ClusterKind) => (isVenue(k) ? VENUE_LABEL[k] : supplyLabel(r, k));
 /** A lab shows what it made most of: meth rig, heroin refinery, cannabis farm, or a pill factory for the rest. */
 const LAB_MODEL: Partial<Record<Seizure['drugType'], ModelKey>> = { meth: 'meth', heroin: 'heroin', opium: 'heroin', cannabis: 'weed' };
@@ -789,7 +791,7 @@ export class FlatMap {
         if (list.length) this.addCluster(h, kind, list);
       }
       // Festival map: one model per kind of venue at each city.
-      if (this.mode === 'rave') {
+      if (this.mode === 'rave' && SHOW_VENUE_MODELS) {
         const byVenue = new Map<VenueKind, Seizure[]>();
         for (const s of h.recs) { const v = venueKind(s); if (!byVenue.has(v)) byVenue.set(v, []); byVenue.get(v)!.push(s); }
         for (const [v, list] of byVenue) this.addCluster(h, v, list);
