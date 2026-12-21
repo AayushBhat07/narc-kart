@@ -15,6 +15,8 @@ interface Props {
   selected: Seizure | null;
   onSelect: (s: Seizure) => void;
   mode?: 'main' | 'rave';
+  /** A side panel covers the right of the map. */
+  panelOpen?: boolean;
   /** Seizures that just appeared in timeline playback: their markers pulse. */
   pulseIds?: ReadonlySet<string>;
   /** Records from the latest weekly sweep: marked NEW on the map. */
@@ -37,7 +39,7 @@ const Glyph = ({ d }: { d: string }) => (
   <svg className={styles.glyph} viewBox="0 0 16 12" aria-hidden="true"><path d={d} /></svg>
 );
 
-export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseIds, freshIds, timeline = false, showProducer, focusState, onFocusChange }: Props) {
+export function SeizureMap({ seizures, selected, onSelect, mode = 'main', panelOpen = false, pulseIds, freshIds, timeline = false, showProducer, focusState, onFocusChange }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<FlatMap | null>(null);
   const onSelectRef = useRef(onSelect);
@@ -76,6 +78,7 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
   useEffect(() => { mapRef.current?.setPulse(pulseIds); }, [pulseIds]);
   useEffect(() => { mapRef.current?.setFresh(freshIds); }, [freshIds]);
   useEffect(() => { mapRef.current?.setLayers(layers); }, [layers]);
+  useEffect(() => { mapRef.current?.setPanelOpen(panelOpen); }, [panelOpen]);
   // Wait for the map files, so a selection made while loading still flies.
   useEffect(() => { if (status === 'ready') mapRef.current?.setSelected(selected); }, [selected, status]);
   useEffect(() => { if (timeline) mapRef.current?.showIndia(); }, [timeline]);

@@ -71,6 +71,9 @@ const CYAN = new THREE.Color('#00E5FF');
 const RED = new THREE.Color('#E83D3D');
 /** Below this width the map is in phone layout. */
 const COMPACT_WIDTH = 700;
+/** What covers the right of the map on desktop, in px (App.module.css: .viewportPanel, .caseFile with its margins). */
+const PANEL_WIDTH = 380;
+const CASE_WIDTH = 340 + 2 * 16;
 
 const formatKg = (kg: number) => (kg >= 1000 ? `${(kg / 1000).toFixed(1)}T` : `${kg >= 10 ? Math.round(kg) : kg.toFixed(1)}KG`);
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -221,6 +224,7 @@ export class FlatMap {
   private cls: MapClasses;
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
+  private panelOpen = false;
   private camera = new THREE.PerspectiveCamera(32, 1, 0.1, 400);
   private controls: OrbitControls;
   private overlay: HTMLDivElement;
@@ -342,6 +346,11 @@ export class FlatMap {
   setFresh(ids: ReadonlySet<string> | undefined) {
     this.freshIds = ids ?? new Set();
     if (this.loaded) this.rebuild();
+  }
+
+  /** A side panel covers the right of the map: camera moves keep clear of it. */
+  setPanelOpen(open: boolean) {
+    this.panelOpen = open;
   }
 
   setLayers(layers: MapLayers) {
@@ -1090,7 +1099,7 @@ export class FlatMap {
     this.openModels();
   }
 
-  /** A low view over an open state that fits all of its city markers (or the whole state, if it has none)
+  /** A low view over an open state that fits the whole state and all of its city markers
    *  into the part of the map left clear by the panels; `caseOpen` leaves room for the case file. */
   private stateView(st: MapState, caseOpen: boolean) {
     const pts: THREE.Vector3[] = [];
@@ -1101,49 +1110,46 @@ export class FlatMap {
       pts.push(p, p.clone().setY(p.y + 0.6)); // the marker and its callout above it
     }
     const [w, so, e, n] = st.bounds;
-    if (pts.length < 2) for (const [lon, lat] of [[w, so], [e, so], [w, n], [e, n]]) pts.push(toWorld(lon, lat, this.stateTop(st, true)));
-    const box = new THREE.Box3().setFromPoints(pts);
-    const size = box.getSize(new THREE.Vector3());
-    box.expandByVector(new THREE.Vector3(Math.max(0, 2.5 - size.x) / 2, 0, Math.max(0, 2.5 - size.z) / 2)); // a lone city still shows its neighbourhood
-    const centre = box.getCenter(new THREE.Vector3());
+    for (const [lon, lat] of [[w, so], [e, so], [w, n], [e, n]]) pts.push(toWorld(lon, lat, this.stateTop(st, true))); // the whole state
+    const centre = new THREE.Box3().setFromPoints(pts).getCenter(new THREE.Vector3());
     // The clear part of the canvas, in normalised device coordinates [x0, x1, y0, y1].
-    const compact = this.compact();
-    const clear = compact
+    const covered = (this.panelOpen ? PANEL_WIDTH : 0) + (caseOpen ? CASE_WIDTH : 0);
+    const clear = this.compact()
       ? caseOpen ? [-0.8, 0.85, 0.3, 0.72] : [-0.85, 0.85, -0.6, 0.6]
-      : caseOpen ? [-0.9, 0.3, -0.8, 0.62] : [-0.8, 0.8, -0.8, 0.62];
+      : [-0.9, Math.max(-0.3, 0.9 - (2 * covered) / this.host.clientWidth), -0.8, 0.62];
     const dir = new THREE.Vector3(0.14, 0.62, 0.77).normalize();
     const cam = this.camera.clone();
-    const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new THREE.Vector3(
-      i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z));
     const project = (d: number) => {
       cam.position.copy(centre).addScaledVector(dir, d);
       cam.lookAt(centre);
       cam.updateMatrixWorld();
-      return new THREE.Box2().setFromPoints(corners.map((c) => { const q = c.clone().project(cam); return new THREE.Vector2(q.x, q.y); }));
+      return new THREE.Box2().setFromPoints(pts.map((c) => { const q = c.clone().project(cam); return new THREE.Vector2(q.x, q.y); }));
     };
-    // Back off until the markers fit the clear area's size, then slide the view so they sit inside it.
-    let lo = 4, hi = 90; // within the controls' maxDistance
-    for (let i = 0; i < 24; i++) {
-      const mid = (lo + hi) / 2;
-      const b = project(mid).getSize(new THREE.Vector2());
-      if (b.x <= clear[1] - clear[0] && b.y <= clear[3] - clear[2]) hi = mid; else lo = mid;
+    // Back off until it all fits the clear area's size, then slide the view so it sits inside.
+    // Sliding changes the perspective a little, so settle over a few rounds.
+    let d = 0;
+    for (let round = 0; round < 4; round++) {
+      let lo = 4, hi = 90; // within the controls' maxDistance
+      for (let i = 0; i < 20; i++) {
+        const mid = (lo + hi) / 2;
+        const size = project(mid).getSize(new THREE.Vector2());
+        if (size.x <= clear[1] - clear[0] && size.y <= clear[3] - clear[2]) hi = mid; else lo = mid;
+      }
+      d = hi;
+      const c = project(d).getCenter(new THREE.Vector2());
+      const halfH = d * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+      const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+      const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+      centre.addScaledVector(right, (c.x - (clear[0] + clear[1]) / 2) * halfH * cam.aspect);
+      centre.addScaledVector(up, (c.y - (clear[2] + clear[3]) / 2) * halfH);
     }
-    const b = project(hi);
-    const c = b.getCenter(new THREE.Vector2());
-    const dx = (clear[0] + clear[1]) / 2 - c.x;
-    const dy = (clear[2] + clear[3]) / 2 - c.y;
-    const halfH = hi * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-    const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
-    const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
-    const shift = right.multiplyScalar(-dx * halfH * cam.aspect).addScaledVector(up, -dy * halfH);
-    const target = centre.clone().add(shift);
-    return { target, pos: target.clone().addScaledVector(dir, hi) };
+    return { target: centre, pos: centre.clone().addScaledVector(dir, d) };
   }
 
-  private viewFor(lon: number, lat: number, span: number, y = 0, low = false) {
+  private viewFor(lon: number, lat: number, span: number, y = 0) {
     const t = toWorld(lon, lat, y);
     const dist = Math.max(9, span * (this.compact() ? 2.6 : 1.7));
-    const [ux, uy, uz] = low ? [0.14, 0.62, 0.77] : [0.18, 0.78, 0.62];
+    const [ux, uy, uz] = [0.18, 0.78, 0.62];
     return { target: t, pos: new THREE.Vector3(t.x + dist * ux, t.y + dist * uy, t.z + dist * uz) };
   }
 
