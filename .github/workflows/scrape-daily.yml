@@ -1,9 +1,9 @@
-name: Weekly Drug Seizure Data Update
+name: Daily Drug Seizure Data Update
 
 on:
   schedule:
-    # Every Sunday at 6 PM IST = 12:30 UTC
-    - cron: '30 12 * * 0'
+    # Every day at 6 PM IST = 12:30 UTC
+    - cron: '30 12 * * *'
   workflow_dispatch:
 
 permissions:
@@ -32,7 +32,7 @@ jobs:
       - name: Commit if changed
         run: |
           if git diff --quiet -- frontend/public/data.json; then
-            echo "No new seizures this week."
+            echo "No new seizures today."
             exit 0
           fi
           git config user.name "github-actions[bot]"
