@@ -345,6 +345,7 @@ export function App() {
               seizures={mapSeizures}
               selected={selectedSeizure}
               onSelect={selectSeizure}
+              onDeselect={closeCaseFile}
               mode={isRave ? 'rave' : 'main'}
               pulseIds={showTimeline ? timeline.fresh : undefined}
               freshIds={showTimeline || isRave ? undefined : sweep.fresh}
