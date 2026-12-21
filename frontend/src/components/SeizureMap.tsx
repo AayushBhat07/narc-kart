@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Seizure } from '../types';
-import { FlatMap, type MapLayers, type MapScope, type StateSummary } from './map/FlatMap';
+import { FlatMap, SHOW_SUPPLY_MODELS, SHOW_VENUE_MODELS, type MapLayers, type MapScope, type StateSummary } from './map/FlatMap';
 import { ProducerCard } from './ProducerCard';
 import type { Producer } from './map/geo';
 import styles from './SeizureMap.module.css';
@@ -105,8 +105,12 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
           <>
             <button type="button" aria-pressed={scope === 'world'} onClick={() => mapRef.current?.setScope('world')}>WORLD</button>
             <button type="button" aria-pressed={scope === 'india'} onClick={() => mapRef.current?.setScope('india')}>INDIA</button>
-            <button type="button" aria-pressed={layers.ports} onClick={() => toggle('ports')}><Glyph d={GLYPH_SEA} />PORTS</button>
-            <button type="button" aria-pressed={layers.labs} onClick={() => toggle('labs')}><Glyph d={GLYPH_LAB} />LABS</button>
+            {SHOW_SUPPLY_MODELS && (
+              <>
+                <button type="button" aria-pressed={layers.ports} onClick={() => toggle('ports')}><Glyph d={GLYPH_SEA} />PORTS</button>
+                <button type="button" aria-pressed={layers.labs} onClick={() => toggle('labs')}><Glyph d={GLYPH_LAB} />LABS</button>
+              </>
+            )}
             <button type="button" aria-pressed={layers.routes} onClick={() => toggle('routes')}>ROUTES</button>
           </>
         )}
@@ -129,8 +133,8 @@ export function SeizureMap({ seizures, selected, onSelect, mode = 'main', pulseI
         <div className={styles.legend} aria-hidden="true">
           <i><span className={styles.wall} />STATE HEIGHT = DRUGS SEIZED THERE</i>
           <i><span className={styles.dot} />CITY · DOT COLOUR = BIGGEST BUST</i>
-          {isMain && <i><Glyph d={GLYPH_SEA} />CLICK A STATE TO OPEN ITS BOATS · SHIPS · JETS · LABS</i>}
-          {!isMain && <i><Glyph d={GLYPH_SEA} />CLICK A STATE TO OPEN ITS STAGES · CLUBS · VILLAS · BEACHES</i>}
+          {isMain && SHOW_SUPPLY_MODELS && <i><Glyph d={GLYPH_SEA} />CLICK A STATE TO OPEN ITS BOATS · SHIPS · JETS · LABS</i>}
+          {!isMain && SHOW_VENUE_MODELS && <i><Glyph d={GLYPH_SEA} />CLICK A STATE TO OPEN ITS STAGES · CLUBS · VILLAS · BEACHES</i>}
           {isMain && <i><span className={styles.hatch} />RED = WHERE COCA AND OPIUM ARE GROWN · CLICK ONE TO SEE ITS CROP</i>}
           <i>DRAG TO MOVE · SCROLL TO ZOOM · RIGHT-DRAG TO TILT</i>
         </div>

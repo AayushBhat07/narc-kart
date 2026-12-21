@@ -88,8 +88,10 @@ const BUILD: Record<ModelKey, () => THREE.Group> = {
 /** Supply busts on the main map; venues on the festival map. */
 type ClusterKind = SupplyKind | VenueKind;
 const isVenue = (k: ClusterKind): k is VenueKind => k in VENUE_LABEL;
-/** The festival venue models (stage, club, villa…) are set aside for now; flip to bring them back. */
-const SHOW_VENUE_MODELS = false;
+/** The 3D models are set aside for now: flip these to bring back the main map's
+ *  supply models (boat, ship, jet, labs) and the festival venue models (stage, club, villa…). */
+export const SHOW_SUPPLY_MODELS = false;
+export const SHOW_VENUE_MODELS = false;
 const kindLabel = (r: Seizure, k: ClusterKind) => (isVenue(k) ? VENUE_LABEL[k] : supplyLabel(r, k));
 /** A lab shows what it made most of: meth rig, heroin refinery, cannabis farm, or a pill factory for the rest. */
 const LAB_MODEL: Partial<Record<Seizure['drugType'], ModelKey>> = { meth: 'meth', heroin: 'heroin', opium: 'heroin', cannabis: 'weed' };
@@ -774,7 +776,7 @@ export class FlatMap {
     // Supply busts become models on their hub. Labs in one state within ~60 km
     // share one lab, on the hub of the biggest; far-apart labs stay separate.
     const kinds = new Map<Seizure, SupplyKind>();
-    if (this.mode === 'main') for (const s of recs) { const k = supplyKind(s); if (k) kinds.set(s, k); }
+    if (this.mode === 'main' && SHOW_SUPPLY_MODELS) for (const s of recs) { const k = supplyKind(s); if (k) kinds.set(s, k); }
     const labAnchors: { state: MapState | null; lat: number; lon: number; hub: Hub; recs: Seizure[] }[] = [];
     const labs = [...kinds].filter(([, k]) => k === 'lab').map(([s]) => s).sort((a, b) => b.quantityKg - a.quantityKg);
     for (const s of labs) {
@@ -991,7 +993,7 @@ export class FlatMap {
     if (!h || h.recs.length < 2) return;
     const kinds = new Map<Seizure, ClusterKind>();
     for (const c of h.clusters) for (const r of c.recs) kinds.set(r, c.kind);
-    h.el.appendChild(this.bustList(h.recs, h.kg, (r) => { const k = kinds.get(r); return k ? kindLabel(r, k) : ''; }, false));
+    h.el.appendChild(this.bustList(h.recs, h.kg, (r) => { const k = kinds.get(r) ?? (this.mode === 'main' ? supplyKind(r) : null); return k ? kindLabel(r, k) : ''; }, false));
   }
 
   /** One row per bust, each a click away; a merged model's rows name their city. */
