@@ -209,3 +209,6 @@ export function inRings(rings: number[][][], x: number, y: number) {
   }
   return inside;
 }
+
+/** Is the point inside a [west, south, east, north] box? A cheap check before a polygon test. */
+export const inBounds = ([w, s, e, n]: [number, number, number, number], x: number, y: number) => x >= w && x <= e && y >= s && y <= n;

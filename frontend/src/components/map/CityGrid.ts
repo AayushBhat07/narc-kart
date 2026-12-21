@@ -28,28 +28,31 @@ const grown = (l: number) => (l <= 0 ? 0 : easeOutBack(l));
 const VS = `
 attribute float aH; attribute float aHot; attribute float aDelay;
 uniform float uP; uniform float uCell;
-varying vec2 vUv; varying float vTop; varying float vY; varying float vHot;
+varying vec2 vUv; varying float vTop; varying float vSide; varying float vY; varying float vHot;
 float eob(float t){ float c1 = 1.70158 * 0.6; return 1.0 + (c1 + 1.0) * pow(t - 1.0, 3.0) + c1 * pow(t - 1.0, 2.0); }
 void main(){
   float l = clamp((uP - aDelay * 0.45) / 0.55, 0.0, 1.0);
   float g = l <= 0.0 ? 0.0 : eob(l);
-  float foot = mix(0.2, 0.84, smoothstep(0.0, 0.35, l)) * uCell;
+  // Tall towers are slimmer than flat tiles, so the gaps between them still show from a low camera.
+  float foot = mix(0.2, mix(0.84, 0.6, aHot), smoothstep(0.0, 0.35, l)) * uCell;
   vec3 p = position;
   p.xz *= foot;
   p.y *= max(0.004, aH * g);
-  vUv = uv; vTop = normal.y; vY = position.y; vHot = aHot;
+  vUv = uv; vTop = normal.y; vSide = abs(normal.x); vY = position.y; vHot = aHot;
   gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p, 1.0);
 }`;
 
 const FS = `
 uniform vec3 uHot; uniform float uA;
-varying vec2 vUv; varying float vTop; varying float vY; varying float vHot;
+varying vec2 vUv; varying float vTop; varying float vSide; varying float vY; varying float vHot;
 void main(){
   vec2 e2 = min(vUv, 1.0 - vUv);
   float d = min(e2.x, e2.y);
   float edge = 1.0 - smoothstep(0.0, fwidth(d) * 1.5, d);
   vec3 c = mix(vec3(1.0), uHot, vHot);
   vec3 face = vTop > 0.5 ? c * mix(0.05, 0.45, vHot) : c * (0.015 + mix(0.2, 0.55, vHot) * pow(vY, 2.0));
+  // The sides facing east and west are in shade, so each tower reads as its own block.
+  face *= 1.0 - 0.6 * vSide;
   vec3 rim = c * mix(0.45, 1.0, vHot);
   gl_FragColor = vec4(mix(face, rim, edge * (vTop > 0.5 ? 1.0 : 0.75)), uA);
 }`;

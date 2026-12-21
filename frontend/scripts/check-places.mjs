@@ -13,7 +13,7 @@ import { geoContains } from 'd3-geo';
 const root = new URL('..', import.meta.url);
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, root)));
 
-const india = read('public/india-districts.topojson');
+const india = read('src/components/map/india-districts.topojson');
 const obj = india.objects['india-districts'];
 const byState = new Map();
 for (const g of obj.geometries) {
