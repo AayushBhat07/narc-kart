@@ -23,6 +23,10 @@ jobs:
           npm ci
           npm run build
 
+      - name: Check every bust sits in its own state
+        working-directory: frontend
+        run: node scripts/check-places.mjs
+
       - name: Validate data.json
         run: |
           python3 - <<'PY'
