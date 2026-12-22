@@ -34,6 +34,8 @@ const DRUG_TYPES: { value: DrugType; label: string }[] = [
   { value: 'mdma', label: 'MDMA' },
   { value: 'opium', label: 'OPIUM' },
   { value: 'methaqualone', label: 'METHOLONE' },
+  { value: 'pharma', label: 'PHARMA (SYRUP, TABLETS)' },
+  { value: 'precursor', label: 'PRECURSOR CHEMICALS' },
   { value: 'other', label: 'OTHER' },
 ];
 

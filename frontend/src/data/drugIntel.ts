@@ -272,6 +272,41 @@ export const DRUG_INTEL: Record<DrugType, DrugIntel> = {
     ],
   },
 
+  pharma: {
+    name: 'PHARMA DRUGS',
+    drugClass: 'CODEINE SYRUP · TRAMADOL · ALPRAZOLAM · NDPS',
+    streetNames: [],
+    thresholds: [
+      { substance: 'Codeine', entry: '28', small: '10 g', commercial: '1 kg', src: S_SO, alsoSrc: S_DOR },
+    ],
+    routes: [
+      { text: 'Tramadol was notified as a psychotropic substance under the NDPS Act in 2018', src: 2 },
+      { text: 'Codeine cough syrup moves in bulk: 42,960 bottles seized in one Odisha racket (Dec 2026)', src: 3 },
+      { text: 'CBN Operation Vajra seized about 1.2 crore tramadol tablets (Jul 2026)', src: 4 },
+    ],
+    sources: [
+      SO_1055,
+      DOR_QTY,
+      { label: 'NCB — Tramadol notification under the NDPS Act (2018)', url: 'https://narcoticsindia.nic.in/Notifications/Tramadol%20Notification-%20185016.pdf' },
+      { label: 'OrissaPOST, Dec 2026 — Cough syrup racket busted, 42,960 bottles seized', url: 'https://www.orissapost.com/cough-syrup-racket-busted-42960-bottles-seized/' },
+      { label: 'AIR News, 20 Jul 2026 — Operation Vajra: CBN seizes 1.2 crore tramadol tablets', url: 'https://newsonair.gov.in/operation-vajra-central-bureau-of-narcotics-seizes-12-crore-tramadol-tablets/' },
+    ],
+  },
+
+  precursor: {
+    name: 'PRECURSOR CHEMICALS',
+    drugClass: 'CONTROLLED SUBSTANCES · NDPS (RCS) ORDER 2013',
+    streetNames: [],
+    thresholds: [],
+    routes: [
+      { text: 'Ephedrine, pseudoephedrine and acetic anhydride are Schedule A controlled substances: making, selling, buying and storing them is regulated', src: 0 },
+      { text: 'The same chemicals need export and import authorisation (Schedules B and C)', src: 0 },
+    ],
+    sources: [
+      { label: 'CBN — Controlled substances in India, NDPS (Regulation of Controlled Substances) Order 2013', url: 'https://www.cbn.gov.in/pdf/exim/Substances/7.Controlled_Substances_in_India_RCSOrder_2013).pdf' },
+    ],
+  },
+
   other: {
     name: 'UNCLASSIFIED NARCOTICS',
     drugClass: 'MIXED / UNSPECIFIED · NDPS SCHEDULE',

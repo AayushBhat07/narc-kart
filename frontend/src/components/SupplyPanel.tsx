@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import type { Seizure } from '../types';
 import { supplyKind, supplyLabel, type SupplyKind } from '../utils/supply';
 import { PRODUCERS } from './map/geo';
+import { formatHaul, haulWeight } from '../utils/haul';
 import styles from './SupplyPanel.module.css';
 
 interface Props {
@@ -31,7 +32,7 @@ export function SupplyPanel({ seizures, onClose, onSelect, onProducer }: Props) 
       byKind.get(k)!.push(s);
     }
     return GROUPS.map((g) => {
-      const rows = (byKind.get(g.kind) ?? []).sort((a, b) => (b.quantityKg || 0) - (a.quantityKg || 0));
+      const rows = (byKind.get(g.kind) ?? []).sort((a, b) => haulWeight(b) - haulWeight(a));
       return { ...g, rows, kg: rows.reduce((t, r) => t + (r.quantityKg || 0), 0) };
     }).filter((g) => g.rows.length);
   }, [seizures]);
@@ -68,7 +69,7 @@ export function SupplyPanel({ seizures, onClose, onSelect, onProducer }: Props) 
                   {s.location.city}
                   <small>{s.date} · {s.drugType} · {supplyLabel(s, g.kind).toLowerCase()}</small>
                 </span>
-                <b className={sevClass(s.quantityKg || 0)}>{formatKg(s.quantityKg || 0)}</b>
+                <b className={sevClass(haulWeight(s))}>{formatHaul(s)}</b>
               </button>
             ))}
           </section>

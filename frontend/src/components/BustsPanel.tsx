@@ -1,6 +1,8 @@
 /* Hallmark · genre: tactical · panel: busts (most wanted leaderboard) */
 import { useMemo, useState } from 'react';
 import { ApiStats, Seizure } from '../types';
+import { formatHaul, formatHaulShort, haulWeight, drugLabel } from '../utils/haul';
+
 import styles from './BustsPanel.module.css';
 
 interface Props {
@@ -26,7 +28,7 @@ function formatDate(iso: string) {
 
 /** Largest first; ties go to the most recent date. */
 function compareBusts(a: Seizure, b: Seizure) {
-  return (b.quantityKg || 0) - (a.quantityKg || 0) || (b.date || '').localeCompare(a.date || '');
+  return haulWeight(b) - haulWeight(a) || (b.date || '').localeCompare(a.date || '');
 }
 
 export function BustsPanel({ seizures, onClose, onSelect }: Props) {
@@ -85,7 +87,8 @@ export function BustsPanel({ seizures, onClose, onSelect }: Props) {
         ) : (
           <ol className={styles.list} aria-label="Biggest busts, largest first">
             {busts.map((sz, idx) => {
-              const kg = sz.quantityKg || 0;
+              const kg = haulWeight(sz);
+              const haul = formatHaul(sz);
               const loc = [sz.location?.city, sz.location?.state].filter(Boolean).join(', ');
               return (
                 <li key={sz.id || idx}>
@@ -93,15 +96,15 @@ export function BustsPanel({ seizures, onClose, onSelect }: Props) {
                     type="button"
                     className={styles.row}
                     onClick={() => onSelect(sz)}
-                    aria-label={`Rank ${idx + 1}: ${kg.toFixed(1)} kilograms of ${sz.drugType}, ${loc}, ${formatDate(sz.date)}, ${sz.agency || 'unknown agency'}. Open case file`}
+                    aria-label={`Rank ${idx + 1}: ${haul.toLowerCase()} of ${sz.drugName || sz.drugType}, ${loc}, ${formatDate(sz.date)}, ${sz.agency || 'unknown agency'}. Open case file`}
                   >
                     <span className={`${styles.rank} ${idx === 0 ? styles.rankTop : ''}`}>
                       {String(idx + 1).padStart(2, '0')}
                     </span>
-                    <span className={`${styles.qty} ${sevClass(kg)}`}>{kg.toFixed(1)} KG</span>
+                    <span className={`${styles.qty} ${sevClass(kg)}`}>{formatHaulShort(sz)}</span>
                     <span className={styles.detail}>
                       <span className={styles.lineMain}>
-                        <span className={styles.drugName}>{sz.drugType.toUpperCase()}</span>
+                        <span className={styles.drugName}>{drugLabel(sz)}</span>
                         <span className={styles.loc}>{loc.toUpperCase() || '—'}</span>
                       </span>
                       <span className={styles.lineMeta}>

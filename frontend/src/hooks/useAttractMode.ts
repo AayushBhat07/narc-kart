@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Seizure } from '../types';
 import { supplyKind } from '../utils/supply';
+import { haulWeight } from '../utils/haul';
 
 /* Attract mode: when nobody has touched the page for a while, the map
    tours a handful of the biggest recent busts on its own, opening each
@@ -16,7 +17,7 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 /** The biggest recent busts, at most one per drug and state, so the tour moves around. */
 export function tourStops(seizures: readonly Seizure[], now = Date.now()): Seizure[] {
   const since = new Date(now - RECENT_DAYS * 86_400_000).toISOString().slice(0, 10);
-  const ranked = [...seizures].sort((a, b) => (b.quantityKg || 0) - (a.quantityKg || 0));
+  const ranked = [...seizures].sort((a, b) => haulWeight(b) - haulWeight(a));
   const recent = ranked.filter((s) => s.date >= since);
   const pool = recent.length >= STOPS ? recent : ranked;
   const out: Seizure[] = [];

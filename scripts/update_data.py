@@ -46,8 +46,14 @@ QUERIES = [
     "MD drugs factory busted",
     "drug manufacturing unit busted kg",
     "codeine syrup seized",
-    "tramadol tablets seized kg",
-    "alprazolam seized kg",
+    "cough syrup bottles seized",
+    "CBCS bottles seized",
+    "tramadol tablets seized",
+    "alprazolam tablets seized",
+    "Operation Vajra seized",
+    "ephedrine seized",
+    "pseudoephedrine seized",
+    "acetic anhydride seized",
     "precursor chemicals seized drugs kg",
 ]
 RSS_URL = "https://news.google.com/rss/search?q={q}+when:7d&hl=en-IN&gl=IN&ceid=IN:en"
@@ -64,7 +70,11 @@ DRUG_PATTERNS = [
     (r"\bmdma\b|\becstasy\b", "mdma"),
     (r"\bganja\b|\bcannabis\b|\bmarijuana\b|\bcharas\b|\bhashish\b|\bhash oil\b|\bbhang\b|\bweed\b", "cannabis"),
     (r"\bopium\b|\bpoppy husk\b|\bpoppy straw\b|\bdoda post\b|\bafeem\b", "opium"),
-    (r"\bcodeine\b|\btramadol\b|\balprazolam\b|\bamphetamine\b|\bnarcotic tablets?\b|\bdrugs?\b|\bnarcotics?\b|\bcontraband\b", "other"),
+    (r"\bpseudo-?ephedrine\b|\bephedrine\b|\bacetic anhydride\b|\bprecursors?\b", "precursor"),
+    (r"\bcodeine\b|\bcough syrups?\b|\bCBCS\b|\btramadol\b|\balprazolam\b|\bnitrazepam\b|\bpregabalin\b|"
+     r"\btapentadol\b|\bbuprenorphine\b|\bpentazocine\b|\bpharma(ceutical)? drugs?\b|"
+     r"\bnarcotic (tablets?|capsules?|injections?|syrups?)\b|\bintoxicant (tablets?|capsules?)\b", "pharma"),
+    (r"\bamphetamine\b|\bnarcotic tablets?\b|\bdrugs?\b|\bnarcotics?\b|\bcontraband\b", "other"),
 ]
 
 # Not a seizure: drugs destroyed after earlier cases, court or ED filings,
@@ -123,8 +133,39 @@ QTY = re.compile(
     re.I,
 )
 
+# Pharma hauls are counted, not weighed: "42,960 bottles", "1.2 crore tablets",
+# "12240 tramadol tablets". Up to three words may sit between number and unit.
+COUNT = re.compile(
+    r"(?<![\w.])(\d{1,3}(?:,\d{2,3})+|\d+(?:\.\d+)?)\s*(lakh|lac|crore|million)?\s+"
+    r"((?:(?!worth\b|rs\b|rupees\b|lakh\b|crore\b)[a-z-]+,?\s+){0,3}?)"
+    r"(bottles?|tablets?|pills?|capsules?|strips?|injections?|vials?|ampoules?|litres?|liters?|ltrs?)\b",
+    re.I,
+)
+COUNT_UNIT = {"bottle": "bottles", "tablet": "tablets", "pill": "tablets", "capsule": "capsules",
+              "strip": "strips", "injection": "injections", "vial": "injections", "ampoule": "injections",
+              "litre": "litres", "liter": "litres", "ltr": "litres"}
+MULTIPLIER = {"lakh": 1e5, "lac": 1e5, "crore": 1e7, "million": 1e6}
+COUNTED_DRUGS = {"pharma", "precursor"}
+
+# The specific drug a pharma/precursor card names.
+DRUG_NAMES = [
+    (r"\bpseudo-?ephedrine\b", "pseudoephedrine"),
+    (r"\bephedrine\b", "ephedrine"),
+    (r"\bacetic anhydride\b", "acetic anhydride"),
+    (r"\bcodeine\b|\bcough syrups?\b|\bCBCS\b", "codeine syrup"),
+    (r"\btramadol\b", "tramadol"),
+    (r"\balprazolam\b", "alprazolam"),
+    (r"\bnitrazepam\b", "nitrazepam"),
+    (r"\bpregabalin\b", "pregabalin"),
+    (r"\btapentadol\b", "tapentadol"),
+    (r"\bbuprenorphine\b", "buprenorphine"),
+    (r"\bpentazocine\b", "pentazocine"),
+]
+
 INDIA_BBOX = (6.0, 37.5, 68.0, 97.5)  # lat_min, lat_max, lon_min, lon_max
-VALID_DRUGS = {"heroin", "cocaine", "meth", "mephedrone", "ketamine", "mdma", "cannabis", "opium", "other"}
+VALID_DRUGS = {"heroin", "cocaine", "meth", "mephedrone", "ketamine", "mdma", "cannabis", "opium",
+               "pharma", "precursor", "other"}
+VALID_UNITS = set(COUNT_UNIT.values())
 
 
 # Other names headlines use for cities in cities.json (new name -> listed name).
@@ -175,6 +216,24 @@ def parse_quantity(text: str):
     return round(best, 3) if best else None
 
 
+def parse_count(text: str):
+    """Largest counted haul in the text, as (count, unit); None if there isn't one."""
+    best = None
+    for num, mult, _between, unit in COUNT.findall(text):
+        n = float(num.replace(",", "")) * MULTIPLIER.get(mult.lower(), 1)
+        u = COUNT_UNIT[re.sub(r"s$", "", unit.lower())]
+        if n >= 1 and (best is None or n > best[0]):
+            best = (int(round(n)), u)
+    return best
+
+
+def parse_drug_name(text: str):
+    for pattern, name in DRUG_NAMES:
+        if re.search(pattern, text, re.I):
+            return name
+    return None
+
+
 def parse_drug(text: str):
     for pattern, drug in DRUG_PATTERNS:
         if re.search(pattern, text, re.I):
@@ -202,8 +261,10 @@ def item_to_record(item, cities):
 
     drug = parse_drug(title)
     qty = parse_quantity(title)
+    # Weight wins; a pharma or precursor haul may be counted instead.
+    counted = None if qty or drug not in COUNTED_DRUGS else parse_count(title)
     city = parse_city(title, cities)
-    if not (drug and qty and city):
+    if not (drug and (qty or counted) and city):
         return None
 
     pub = item.findtext("pubDate")
@@ -221,7 +282,7 @@ def item_to_record(item, cities):
         "lat": city["lat"],
         "lon": city["lon"],
         "drugType": drug,
-        "quantityKg": qty,
+        "quantityKg": qty or 0,
         "date": date,
         "sourceName": source_name.strip(),
         "sourceUrl": item.findtext("link") or "",
@@ -229,10 +290,30 @@ def item_to_record(item, cities):
         "description": title[:300],
         "images": [],
     }
-    key = f"{record['date']}|{record['city']}|{record['drugType']}|{record['quantityKg']}"
+    if drug in COUNTED_DRUGS:
+        record["drugName"] = parse_drug_name(title) or drug
+    if counted:
+        record["count"], record["unit"] = counted
+    key = f"{record['date']}|{record['city']}|{record['drugType']}|{haul_key(record)}"
     record["id"] = "sz-" + hashlib.md5(key.encode()).hexdigest()[:8]
     record["caseNo"] = f"NK-{date[:4]}-{record['id'][3:9].upper()}"
     return record
+
+
+def haul_key(r) -> str:
+    return f"{r['count']} {r['unit']}" if r.get("count") else str(r["quantityKg"])
+
+
+def has_haul(r) -> bool:
+    """Weighed (quantityKg > 0) or, for pharma and precursors, counted."""
+    if isinstance(r.get("quantityKg"), (int, float)) and r["quantityKg"] > 0:
+        return "count" not in r and "unit" not in r
+    return (
+        r.get("drugType") in COUNTED_DRUGS
+        and isinstance(r.get("count"), int) and not isinstance(r["count"], bool) and r["count"] > 0
+        and r.get("unit") in VALID_UNITS
+        and r.get("quantityKg") == 0
+    )
 
 
 def is_http_url(u) -> bool:
@@ -258,7 +339,8 @@ def is_valid(r) -> bool:
     try:
         return (
             r["drugType"] in VALID_DRUGS
-            and isinstance(r["quantityKg"], (int, float)) and r["quantityKg"] > 0
+            and has_haul(r)
+            and (r.get("drugName") is None or (isinstance(r["drugName"], str) and len(r["drugName"]) <= 40))
             and lat_min <= float(r["lat"]) <= lat_max
             and lon_min <= float(r["lon"]) <= lon_max
             and re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["date"]) is not None
@@ -282,6 +364,12 @@ def same_story(a, b) -> bool:
     return bool(a) and a == b and len(urllib.parse.urlsplit(a).path.strip("/")) > 0
 
 
+def same_haul(a, b) -> bool:
+    if a.get("count") or b.get("count"):
+        return a.get("unit") == b.get("unit") and same_qty(a.get("count") or 0, b.get("count") or 0)
+    return same_qty(a.get("quantityKg") or 0, b.get("quantityKg") or 0)
+
+
 def same_drug(a: str, b: str) -> bool:
     # Outlets name the same haul differently: "100 kg MD" vs "100 kg of drugs".
     return a == b or "other" in (a, b) or {a, b} == {"meth", "mephedrone"}
@@ -297,7 +385,7 @@ def is_duplicate(r, existing) -> bool:
         if (
             e["city"] == r["city"]
             and same_drug(e["drugType"], r["drugType"])
-            and same_qty(e.get("quantityKg") or 0, r["quantityKg"])
+            and same_haul(e, r)
             and abs((datetime.fromisoformat(e["date"]) - d).days) <= 4
         ):
             return True
@@ -333,6 +421,8 @@ def reclean(records):
         ):
             print(f"~ {x['drugType']:>9} -> {drug:<10} {x['id']}  {text[:80]}")
             x["drugType"] = drug
+        if x["drugType"] in COUNTED_DRUGS and not x.get("drugName"):
+            x["drugName"] = parse_drug_name(text) or x["drugType"]
         # Older records carry the outlet's name as the agency; real ones stay.
         if not x.get("agency") or x["agency"] == x.get("sourceName"):
             x["agency"] = parse_agency(text, x.get("state", ""))
@@ -402,7 +492,8 @@ def main():
         sys.exit("All feeds failed; leaving data.json untouched.")
 
     for r in added:
-        print(f"+ {r['date']} {r['city']:<15} {r['drugType']:<9} {r['quantityKg']:>9} kg  {r['description'][:70]}")
+        haul = f"{r['count']:>9} {r['unit']}" if r.get("count") else f"{r['quantityKg']:>9} kg"
+        print(f"+ {r['date']} {r['city']:<15} {r['drugType']:<9} {haul}  {r['description'][:70]}")
     print(f"{len(added)} new, {before} existing")
 
     # The site marks records from the latest sweep as NEW.

@@ -1,5 +1,6 @@
 /* Hallmark · genre: tactical · panel: trending */
 import { ApiStats, Seizure } from '../types';
+import { haulWeight } from '../utils/haul';
 import styles from './TrendingPanel.module.css';
 
 interface Props {
@@ -67,8 +68,8 @@ export function TrendingPanel({ seizures, onClose }: Props) {
                     <span className={styles.rankDate}>{formatDate(sz.date)}</span>
                   </div>
                 </div>
-                <span className={`${styles.rankSeverity} ${getSeverityClass(sz.quantityKg || 0)}`}>
-                  {getSeverity(sz.quantityKg || 0).toUpperCase()}
+                <span className={`${styles.rankSeverity} ${getSeverityClass(haulWeight(sz))}`}>
+                  {getSeverity(haulWeight(sz)).toUpperCase()}
                 </span>
               </div>
             ))}

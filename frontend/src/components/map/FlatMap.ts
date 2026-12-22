@@ -16,6 +16,7 @@ import { cargoShip, pillFactory, heroinRefinery, cannabisFarm } from './models/r
 import { festivalStage, nightclub, villaParty, beachParty, cruiseShip, darknetParcel, cocaPlantation, poppyValley } from './models/real3.js';
 import { hudify } from './models/hud.js';
 import { CityGrid } from './CityGrid';
+import { formatHaul, formatGroupHaul, haulWeight } from '../../utils/haul';
 
 /* ════════════════════════════════════════════════════════════════════
    THE FLAT MAP
@@ -1012,7 +1013,7 @@ export class FlatMap {
     const kinds = new Map<Seizure, ClusterKind>();
     if (HAS_MODELS[this.mode]) for (const s of recs) { const k = this.kindOf(s); if (k) kinds.set(s, k); }
     const labAnchors: { state: MapState | null; lat: number; lon: number; hub: Hub; recs: Seizure[] }[] = [];
-    const labs = [...kinds].filter(([, k]) => k === 'lab').map(([s]) => s).sort((a, b) => b.quantityKg - a.quantityKg);
+    const labs = [...kinds].filter(([, k]) => k === 'lab').map(([s]) => s).sort((a, b) => haulWeight(b) - haulWeight(a));
     for (const s of labs) {
       const st = this.stateAt(s.location.lat, s.location.lon);
       const p = { lat: s.location.lat, lon: s.location.lon };
@@ -1048,7 +1049,7 @@ export class FlatMap {
         keep.kg += c.kg;
         c.hub.clusters.splice(c.hub.clusters.indexOf(c), 1);
       }
-      keep.recs.sort((a, b) => b.quantityKg - a.quantityKg);
+      keep.recs.sort((a, b) => haulWeight(b) - haulWeight(a));
     }
 
     this.hubs = [...byKey.values()];
@@ -1097,7 +1098,7 @@ export class FlatMap {
   }
 
   private addCluster(hub: Hub, kind: ClusterKind, recs: Seizure[]) {
-    recs.sort((a, b) => b.quantityKg - a.quantityKg);
+    recs.sort((a, b) => haulWeight(b) - haulWeight(a));
     const c: Cluster = {
       kind, recs, kg: recs.reduce((t, r) => t + (r.quantityKg || 0), 0), hub,
       group: new THREE.Group(), hit: new THREE.Mesh(), offset: new THREE.Vector3(), fade: 0,
@@ -1117,10 +1118,10 @@ export class FlatMap {
   }
 
   private finishHub(h: Hub) {
-    h.recs.sort((a, b) => b.quantityKg - a.quantityKg);
+    h.recs.sort((a, b) => haulWeight(b) - haulWeight(a));
     h.kg = h.recs.reduce((t, r) => t + (r.quantityKg || 0), 0);
     h.fresh = h.recs.some((r) => this.freshIds.has(r.id));
-    h.dot.color.set(this.severity(h.recs[0]?.quantityKg || 0));
+    h.dot.color.set(this.severity(h.recs[0] ? haulWeight(h.recs[0]) : 0));
     if (h.recs.length > 1) {
       const outer = new THREE.Mesh(new THREE.RingGeometry(0.15, 0.158, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false }));
       outer.userData.own = true;
@@ -1159,7 +1160,7 @@ export class FlatMap {
         tag.setAttribute('role', 'button');
         tag.tabIndex = 0;
         tag.textContent = `${kindLabel(c.recs[0], c.kind)}${c.recs.length > 1 ? ' ×' + c.recs.length : ''}`;
-        tag.setAttribute('aria-label', `${kindLabel(c.recs[0], c.kind)}: ${c.recs.length} ${c.recs.length > 1 ? 'busts' : 'bust'}, ${formatKg(c.kg)}`);
+        tag.setAttribute('aria-label', `${kindLabel(c.recs[0], c.kind)}: ${c.recs.length} ${c.recs.length > 1 ? 'busts' : 'bust'}, ${formatGroupHaul(c.kg, c.recs)}`);
         const open = () => this.openCluster(c);
         tag.addEventListener('click', open);
         tag.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
@@ -1179,7 +1180,7 @@ export class FlatMap {
     // Callout: leader + label, as on the site's globe.
     const el = h.el;
     el.className = this.cls.callout;
-    el.style.setProperty('--c', this.severity(h.recs[0]?.quantityKg || 0));
+    el.style.setProperty('--c', this.severity(h.recs[0] ? haulWeight(h.recs[0]) : 0));
     // Counted from the city's own busts: its models may have merged into a neighbour's.
     const counts = (['sea', 'air', 'lab'] as const).map((k) => (this.mode === 'main' ? h.recs.filter((r) => supplyKind(r) === k).length : 0));
     const tag = h.atSea ? 'AT SEA' : this.mode === 'rave' ? '' : [['SEA', counts[0]], ['AIR', counts[1]], ['LAB', counts[2]]]
@@ -1191,9 +1192,9 @@ export class FlatMap {
     if (tag) { const i = document.createElement('i'); i.textContent = tag + ' '; label.appendChild(i); }
     if (h.fresh) { const n = document.createElement('em'); n.textContent = 'NEW'; label.appendChild(n); label.append(' '); }
     const b = document.createElement('b');
-    b.textContent = formatKg(h.kg);
+    b.textContent = formatGroupHaul(h.kg, h.recs);
     label.appendChild(b);
-    label.setAttribute('aria-label', `${h.fresh ? 'New. ' : ''}${h.city}, ${h.recs.length} ${h.recs.length > 1 ? 'seizures' : 'seizure'}, ${formatKg(h.kg)}`);
+    label.setAttribute('aria-label', `${h.fresh ? 'New. ' : ''}${h.city}, ${h.recs.length} ${h.recs.length > 1 ? 'seizures' : 'seizure'}, ${formatGroupHaul(h.kg, h.recs)}`);
     const choose = () => { this.selCluster = null; this.cb.onSelect(h.recs[0]); };
     label.addEventListener('click', choose);
     label.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } });
@@ -1234,19 +1235,19 @@ export class FlatMap {
       const row = document.createElement('button');
       row.type = 'button';
       if (r === this.selected) row.dataset.on = '';
-      row.style.setProperty('--c', this.severity(r.quantityKg || 0));
+      row.style.setProperty('--c', this.severity(haulWeight(r)));
       const k = withCity ? '' : label(r);
-      const what = (this.mode === 'rave' ? r.caseNo || r.drugType : r.drugType).toUpperCase().slice(0, 34);
+      const what = (this.mode === 'rave' ? r.caseNo || r.drugType : r.drugName || r.drugType).toUpperCase().slice(0, 34);
       row.textContent = `${r.date} · ${withCity ? r.location.city.toUpperCase() + ' · ' : ''}${what}${k ? ' · ' + k : ''} `;
       const b = document.createElement('b');
-      b.textContent = formatKg(r.quantityKg || 0);
+      b.textContent = formatHaul(r);
       row.appendChild(b);
       row.addEventListener('click', () => this.cb.onSelect(r));
       list.appendChild(row);
     }
     if (recs.length > 8) {
       const more = document.createElement('small');
-      more.textContent = `+${recs.length - 8} more · ${formatKg(kg)} in all`;
+      more.textContent = `+${recs.length - 8} more${kg > 0 ? ` · ${formatKg(kg)} in all` : ''}`;
       list.appendChild(more);
     }
     return list;
@@ -1502,16 +1503,16 @@ export class FlatMap {
       const c = p.cluster;
       this.tip.append(
         line(['b', [...new Set(c.recs.map((r) => r.location.city))].slice(0, 3).join(', ')], ' ', ['span', c.kind === 'lab' ? 'LABS' : kindLabel(c.recs[0], c.kind)]),
-        line(`${c.recs.length} ${c.recs.length > 1 ? 'busts' : 'bust'} · ${formatKg(c.kg)}`),
+        line(`${c.recs.length} ${c.recs.length > 1 ? 'busts' : 'bust'} · ${formatGroupHaul(c.kg, c.recs)}`),
       );
     } else if ('hub' in p) {
       const h = p.hub;
-      this.tip.append(line(['b', h.city]), line(`${h.recs.length} ${h.recs.length > 1 ? 'seizures' : 'seizure'} · ${formatKg(h.kg)}`));
+      this.tip.append(line(['b', h.city]), line(`${h.recs.length} ${h.recs.length > 1 ? 'seizures' : 'seizure'} · ${formatGroupHaul(h.kg, h.recs)}`));
     } else {
       const s = p.state;
       this.tip.append(
         line(['b', s.name]),
-        line(s.count ? `${formatKg(s.kg)} seized · ${s.count} ${s.count > 1 ? 'busts' : 'bust'}` : 'No seizures in the records'),
+        line(s.count ? `${s.kg > 0 ? formatKg(s.kg) + ' seized · ' : ''}${s.count} ${s.count > 1 ? 'busts' : 'bust'}` : 'No seizures in the records'),
         ...(this.mode === 'main' ? [line(['span', s.supply ? `${s.supply} sea / air / lab · click to open` : 'click to open'])] : []),
       );
     }

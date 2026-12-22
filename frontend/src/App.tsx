@@ -23,6 +23,8 @@ import { useRaveData } from './hooks/useRaveData';
 import { useAttractMode } from './hooks/useAttractMode';
 import { Seizure } from './types';
 import { loadSeaBusts } from './utils/supply';
+import { formatHaul, haulWeight, drugLabel } from './utils/haul';
+
 import { sweepOf, shortDay } from './utils/freshness';
 import { parseView, viewHash, type View } from './utils/deepLink';
 import './styles/global.css';
@@ -46,20 +48,16 @@ function severityLabel(kg: number) {
   return 'LOW';
 }
 
-function formatKg(kg: number) {
-  return kg >= 1000 ? `${(kg / 1000).toFixed(1)}T` : `${Math.round(kg * 10) / 10}KG`;
-}
-
 function TickerItem({ seizure, onSelect, fresh }: { seizure: Seizure; onSelect: (s: Seizure) => void; fresh: boolean }) {
-  const kg = seizure.quantityKg || 0;
+  const kg = haulWeight(seizure);
   return (
     <button type="button" className={styles.tickerItem} onClick={() => onSelect(seizure)} tabIndex={-1}>
       {fresh && <span className={styles.newTag}>NEW</span>}
       <span className={`${styles.sev} ${getSeverityClass(kg)}`}>{severityLabel(kg)}</span>
       <span className={styles.loc}>{seizure.location.city.toUpperCase()}</span>
-      <span className={styles.drug}>{seizure.drugType.toUpperCase()}</span>
+      <span className={styles.drug}>{drugLabel(seizure)}</span>
       <span className={styles.sep}>·</span>
-      <span>{formatKg(kg)}</span>
+      <span>{formatHaul(seizure)}</span>
     </button>
   );
 }

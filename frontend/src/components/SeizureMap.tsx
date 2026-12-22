@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Seizure } from '../types';
 import { FlatMap, HAS_MODELS, type MapLayers, type MapScope, type StateSummary } from './map/FlatMap';
 import { traceFor, type Trace } from '../utils/trace';
+import { formatHaul, drugLabel } from '../utils/haul';
 import { ProducerCard } from './ProducerCard';
 import type { Producer } from './map/geo';
 import styles from './SeizureMap.module.css';
@@ -159,7 +160,7 @@ export function SeizureMap({ seizures, selected, onSelect, onDeselect, mode = 'm
       {focus && (
         <div className={styles.chip}>
           <span>{focus.name.toUpperCase()}</span>
-          <b>{formatKg(focus.kg)} seized · {focus.count} {focus.count === 1 ? 'bust' : 'busts'}</b>
+          <b>{focus.kg > 0 ? `${formatKg(focus.kg)} seized · ` : ''}{focus.count} {focus.count === 1 ? 'bust' : 'busts'}</b>
           <button type="button" aria-label="Close state" onClick={() => mapRef.current?.focusStateByName(null)}>×</button>
         </div>
       )}
@@ -179,7 +180,7 @@ export function SeizureMap({ seizures, selected, onSelect, onDeselect, mode = 'm
             <li data-on={trace.step >= 2 ? '' : undefined} data-now={trace.step === 2 ? '' : undefined}>
               <span>03 SEIZED</span>
               <b>{selected.location.city.toUpperCase()}</b>
-              <small>{formatKg(selected.quantityKg || 0)} {selected.drugType.toUpperCase()} · {selected.date}</small>
+              <small>{formatHaul(selected)} {drugLabel(selected)} · {selected.date}</small>
             </li>
           </ol>
           <p>

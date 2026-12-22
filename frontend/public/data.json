@@ -137,6 +137,26 @@
       "addedAt": "2026-12-20"
     },
     {
+      "city": "Khordha",
+      "state": "Odisha",
+      "lat": 20.182,
+      "lon": 85.618,
+      "drugType": "pharma",
+      "quantityKg": 0,
+      "date": "2026-12-18",
+      "sourceName": "OrissaPOST",
+      "sourceUrl": "https://www.orissapost.com/cough-syrup-racket-busted-42960-bottles-seized/",
+      "agency": "Odisha Police",
+      "description": "Cough syrup racket busted; 42,960 bottles seized",
+      "images": [],
+      "drugName": "codeine syrup",
+      "count": 42960,
+      "unit": "bottles",
+      "id": "sz-71103eca",
+      "caseNo": "NK-2026-71103E",
+      "addedAt": "2026-12-22"
+    },
+    {
       "city": "Delhi",
       "state": "Delhi",
       "lat": 28.704,
@@ -426,6 +446,26 @@
       "addedAt": "2026-12-14"
     },
     {
+      "city": "Tharad",
+      "state": "Gujarat",
+      "lat": 24.396,
+      "lon": 71.627,
+      "drugType": "pharma",
+      "quantityKg": 0,
+      "date": "2026-12-12",
+      "sourceName": "DeshGujarat",
+      "sourceUrl": "https://deshgujarat.com/2026/12/12/gujarat-police-seize-37434-banned-pills-worth-rs-5-crore-3-held/",
+      "agency": "Gujarat Police",
+      "description": "Gujarat Police Seize 37,434 Banned Pills Worth Rs 5 Crore; 3 Nabbed",
+      "images": [],
+      "drugName": "tramadol, alprazolam",
+      "count": 37434,
+      "unit": "tablets",
+      "id": "sz-caf577c0",
+      "caseNo": "NK-2026-CAF577",
+      "addedAt": "2026-12-22"
+    },
+    {
       "city": "Agartala",
       "state": "Tripura",
       "lat": 23.841,
@@ -577,6 +617,26 @@
       "id": "sz-6c84da8b",
       "caseNo": "NK-2026-6C84DA",
       "addedAt": "2026-12-14"
+    },
+    {
+      "city": "Delhi",
+      "state": "Delhi",
+      "lat": 28.704,
+      "lon": 77.102,
+      "drugType": "pharma",
+      "quantityKg": 0,
+      "date": "2026-12-10",
+      "sourceName": "The NewsMill",
+      "sourceUrl": "https://thenewsmill.com/2026/12/indias-ncb-seizes-over-41-lakh-tablets-from-five-drug-rings/",
+      "agency": "NCB",
+      "description": "NCB seizes over 40 lakh tramadol, alprazolam and zolpidem tablets and capsules in Delhi as it busts five drug rings",
+      "images": [],
+      "drugName": "tramadol",
+      "count": 4082100,
+      "unit": "tablets",
+      "id": "sz-45953bb0",
+      "caseNo": "NK-2026-45953B",
+      "addedAt": "2026-12-22"
     },
     {
       "city": "Ahmedabad",
@@ -1053,6 +1113,26 @@
       "id": "sz-943bf89f",
       "caseNo": "NK-2026-943BF8",
       "addedAt": "2026-12-06"
+    },
+    {
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "lat": 23.022,
+      "lon": 72.571,
+      "drugType": "pharma",
+      "quantityKg": 0,
+      "date": "2026-11-30",
+      "sourceName": "Social News XYZ",
+      "sourceUrl": "https://www.socialnews.xyz/2026/11/30/gujarat-679-bottles-of-codeine-based-cough-syrup-seized-from-house-in-ahmedabad-two-absconding",
+      "agency": "Gujarat Police",
+      "description": "Gujarat: 679 bottles of codeine-based cough syrup seized from house in Ahmedabad; two absconding",
+      "images": [],
+      "drugName": "codeine syrup",
+      "count": 679,
+      "unit": "bottles",
+      "id": "sz-a353dfac",
+      "caseNo": "NK-2026-A353DF",
+      "addedAt": "2026-12-22"
     },
     {
       "city": "Rajkot",
@@ -1620,7 +1700,7 @@
       "state": "Delhi",
       "lat": 28.704,
       "lon": 77.102,
-      "drugType": "other",
+      "drugType": "pharma",
       "quantityKg": 1046.0,
       "date": "2026-11-18",
       "sourceName": "www.pib.gov.in",
@@ -1630,7 +1710,8 @@
       "images": [],
       "id": "sz-f94b1c53",
       "caseNo": "NK-2026-F94B1C",
-      "addedAt": "2026-11-22"
+      "addedAt": "2026-11-22",
+      "drugName": "alprazolam"
     },
     {
       "city": "Jabalpur",
@@ -1852,6 +1933,44 @@
       "id": "sz-d259a2d0",
       "caseNo": "NK-2026-D259A2",
       "addedAt": "2026-11-15"
+    },
+    {
+      "city": "Chennai",
+      "state": "Tamil Nadu",
+      "lat": 13.082,
+      "lon": 80.27,
+      "drugType": "precursor",
+      "quantityKg": 50.0,
+      "date": "2026-11-13",
+      "sourceName": "DT Next",
+      "sourceUrl": "https://www.dtnext.in/news/chennai/ncb-seizes-50-kg-of-pseudoephedrine-worth-rs-1-crore-in-chennai-three-arrested",
+      "agency": "NCB",
+      "description": "NCB seizes 50 kg of pseudoephedrine worth Rs 1 crore in Chennai, three arrested",
+      "images": [],
+      "drugName": "pseudoephedrine",
+      "id": "sz-7638823b",
+      "caseNo": "NK-2026-763882",
+      "addedAt": "2026-12-22"
+    },
+    {
+      "city": "Imphal",
+      "state": "Manipur",
+      "lat": 24.817,
+      "lon": 93.938,
+      "drugType": "pharma",
+      "quantityKg": 0,
+      "date": "2026-11-13",
+      "sourceName": "The Sentinel",
+      "sourceUrl": "https://www.sentinelassam.com/north-east-india-news/manipur/manipur-police-arrest-three-seize-745-bottles-of-codeine-syrup-in-three-operations",
+      "agency": "Manipur Police",
+      "description": "Manipur Police Arrest Three, Seize 745 Bottles of Codeine Syrup in Three Operations",
+      "images": [],
+      "drugName": "codeine syrup",
+      "count": 745,
+      "unit": "bottles",
+      "id": "sz-5285f38d",
+      "caseNo": "NK-2026-5285F3",
+      "addedAt": "2026-12-22"
     },
     {
       "city": "Delhi",
@@ -2209,6 +2328,26 @@
       "id": "sz-b843ad15",
       "caseNo": "NK-2026-B843AD",
       "addedAt": "2026-11-08"
+    },
+    {
+      "city": "Siliguri",
+      "state": "West Bengal",
+      "lat": 26.71,
+      "lon": 88.43,
+      "drugType": "pharma",
+      "quantityKg": 0,
+      "date": "2026-11-03",
+      "sourceName": "Siliguri Times",
+      "sourceUrl": "https://siliguritimes.com/4000-bottles-of-codeine-based-cough-syrup-and-72000-narcotic-tablets-seized-in-siliguri-three-arrested/",
+      "agency": "West Bengal Police",
+      "description": "4,000 bottles of codeine-based cough syrup and 72,000 narcotic tablets seized in Siliguri, three arrested",
+      "images": [],
+      "drugName": "codeine syrup",
+      "count": 4000,
+      "unit": "bottles",
+      "id": "sz-f74bd69d",
+      "caseNo": "NK-2026-F74BD6",
+      "addedAt": "2026-12-22"
     },
     {
       "city": "Barnala",
@@ -3929,61 +4068,65 @@
     }
   ],
   "stats": {
-    "total_seizures": 231,
-    "total_quantity_kg": 19027.85,
-    "raids_this_week": 21,
+    "total_seizures": 238,
+    "total_quantity_kg": 19077.85,
+    "raids_this_week": 19,
     "by_state": {
       "Punjab": 44,
       "Maharashtra": 30,
-      "Delhi": 26,
-      "Gujarat": 19,
+      "Delhi": 27,
+      "Gujarat": 21,
       "Jammu and Kashmir": 19,
       "Assam": 15,
       "Telangana": 14,
       "Tripura": 13,
       "Uttar Pradesh": 10,
-      "Tamil Nadu": 8,
+      "Tamil Nadu": 9,
       "Madhya Pradesh": 7,
       "Bihar": 6,
       "Rajasthan": 5,
+      "West Bengal": 4,
       "Haryana": 4,
       "Kerala": 4,
-      "West Bengal": 3,
       "Andhra Pradesh": 2,
+      "Odisha": 1,
       "Chhattisgarh": 1,
-      "Mizoram": 1
+      "Mizoram": 1,
+      "Manipur": 1
     },
     "by_drug_type": {
       "cannabis": 117,
       "heroin": 62,
-      "other": 12,
+      "other": 11,
       "opium": 11,
       "mephedrone": 9,
       "meth": 8,
+      "pharma": 7,
       "cocaine": 5,
       "mdma": 4,
-      "ketamine": 3
+      "ketamine": 3,
+      "precursor": 1
     },
     "by_month": {
       "2026-09": 9,
       "2026-10": 84,
-      "2026-11": 81,
-      "2026-12": 57
+      "2026-11": 85,
+      "2026-12": 60
     },
     "top_locations": [
+      {
+        "location": "Delhi, Delhi",
+        "city": "Delhi",
+        "state": "Delhi",
+        "count": 27,
+        "kg": 2705.65
+      },
       {
         "location": "Amritsar, Punjab",
         "city": "Amritsar",
         "state": "Punjab",
         "count": 27,
         "kg": 350.83
-      },
-      {
-        "location": "Delhi, Delhi",
-        "city": "Delhi",
-        "state": "Delhi",
-        "count": 26,
-        "kg": 2705.65
       },
       {
         "location": "Hyderabad, Telangana",
@@ -4010,15 +4153,15 @@
         "location": "Ahmedabad, Gujarat",
         "city": "Ahmedabad",
         "state": "Gujarat",
-        "count": 9,
+        "count": 10,
         "kg": 713.69
       },
       {
         "location": "Chennai, Tamil Nadu",
         "city": "Chennai",
         "state": "Tamil Nadu",
-        "count": 8,
-        "kg": 87.91
+        "count": 9,
+        "kg": 137.91
       },
       {
         "location": "Guwahati, Assam",

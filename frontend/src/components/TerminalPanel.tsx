@@ -1,6 +1,7 @@
 /* Hallmark · genre: tactical · panel: terminal */
 import { useState, useRef, useEffect } from 'react';
 import { Seizure } from '../types';
+import { formatHaul, haulWeight } from '../utils/haul';
 import styles from './TerminalPanel.module.css';
 import { agencyName, UNKNOWN_AGENCY } from '../utils/agency';
 
@@ -40,7 +41,6 @@ function parseCount(arg: string | undefined): number | null {
   return n < 1 ? null : Math.min(n, MAX_ROWS);
 }
 
-function formatKg(kg: number) { return `${kg.toFixed(1)}KG`; }
 function formatDate(d: string) {
   try { return new Date(d).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }); }
   catch { return d; }
@@ -104,11 +104,11 @@ export function TerminalPanel({ seizures, onClose }: Props) {
     } else if (cmd === 'top') {
       const n = parseCount(args[0]);
       if (n === null) { addLine('error', `Usage: top <n>  (n = 1-${MAX_ROWS})`); return; }
-      const sorted = [...seizures].sort((a, b) => (b.quantityKg || 0) - (a.quantityKg || 0)).slice(0, n);
+      const sorted = [...seizures].sort((a, b) => haulWeight(b) - haulWeight(a)).slice(0, n);
       addLine('output', `TOP ${n} SEIZURES BY VOLUME`);
       sorted.forEach((sz, i) => {
-        const sev = getSeverity(sz.quantityKg || 0);
-        addLine('output', `[${String(i+1).padStart(2,'0')}] ${sev} ${sz.location?.city}, ${sz.location?.state} — ${sz.drugType} ${formatKg(sz.quantityKg || 0)}`);
+        const sev = getSeverity(haulWeight(sz));
+        addLine('output', `[${String(i+1).padStart(2,'0')}] ${sev} ${sz.location?.city}, ${sz.location?.state} — ${sz.drugName || sz.drugType} ${formatHaul(sz)}`);
       });
     } else if (cmd === 'find') {
       const drug = args.join(' ').toUpperCase();
@@ -116,7 +116,7 @@ export function TerminalPanel({ seizures, onClose }: Props) {
       const results = seizures.filter(s => s.drugType.toUpperCase().includes(drug));
       addLine('output', `${results.length} RESULTS FOR "${drug}"`);
       results.slice(0, 10).forEach(sz => {
-        addLine('output', `  ${sz.location?.city}, ${sz.location?.state} — ${formatKg(sz.quantityKg || 0)} [${formatDate(sz.date)}]`);
+        addLine('output', `  ${sz.location?.city}, ${sz.location?.state} — ${formatHaul(sz)} [${formatDate(sz.date)}]`);
       });
     } else if (cmd === 'states') {
       const m: Record<string, number> = {};
@@ -136,7 +136,7 @@ export function TerminalPanel({ seizures, onClose }: Props) {
       const sorted = [...seizures].filter(s => s.date).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, n);
       addLine('output', `${sorted.length} MOST RECENT SEIZURES`);
       sorted.forEach((sz, i) => {
-        addLine('output', `[${String(i+1).padStart(2,'0')}] ${sz.location?.city}, ${sz.location?.state} — ${sz.drugType} ${formatKg(sz.quantityKg || 0)} [${formatDate(sz.date)}]`);
+        addLine('output', `[${String(i+1).padStart(2,'0')}] ${sz.location?.city}, ${sz.location?.state} — ${sz.drugName || sz.drugType} ${formatHaul(sz)} [${formatDate(sz.date)}]`);
       });
     } else if (cmd === '') {
       // just prompt

@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import type { DrugType, Seizure } from '../types';
 import { DRUG_INTEL, type IntelSource } from '../data/drugIntel';
 import { computeDrugStats } from '../data/drugStats';
+import { formatHaul, haulWeight } from '../utils/haul';
 import styles from './DrugIntelCard.module.css';
 
 function formatKg(kg: number): string {
@@ -101,14 +102,14 @@ export function DrugIntelCard({ drugType, seizures, variant = 'section', onClose
                 </div>
                 <div className={styles.kvRow}>
                   <dt>TOTAL QTY</dt>
-                  <dd>{formatKg(stats.totalKg)}</dd>
+                  <dd>{stats.totalKg > 0 ? formatKg(stats.totalKg) : 'COUNTED, NOT WEIGHED'}</dd>
                 </div>
                 {stats.biggest && (
                   <div className={styles.kvRow}>
                     <dt>MAX BUST</dt>
                     <dd>
-                      <span className={sevClass(stats.biggest.quantityKg || 0)}>
-                        {formatKg(stats.biggest.quantityKg || 0)}
+                      <span className={sevClass(haulWeight(stats.biggest))}>
+                        {formatHaul(stats.biggest)}
                       </span>
                       <span className={styles.sub}>
                         {' '}· {stats.biggest.location.city.toUpperCase()} · {stats.biggest.date}
@@ -147,6 +148,9 @@ export function DrugIntelCard({ drugType, seizures, variant = 'section', onClose
 
         <div className={styles.block}>
           <div className={styles.blockLabel}>NDPS THRESHOLDS · S.O. 1055(E)</div>
+          {intel.thresholds.length === 0 ? (
+            <div className={styles.empty}>NOT IN THE QUANTITIES TABLE · CONTROLLED SUBSTANCE</div>
+          ) : (
           <table className={styles.table}>
             <thead>
               <tr>
@@ -170,6 +174,7 @@ export function DrugIntelCard({ drugType, seizures, variant = 'section', onClose
               ))}
             </tbody>
           </table>
+          )}
         </div>
 
         <div className={styles.block}>
@@ -230,7 +235,7 @@ export function DrugIntelTeaser({ drugType, seizures, onOpen }: TeaserProps) {
         {stats && (
           <div className={styles.kvRow}>
             <dt>SEIZURES</dt>
-            <dd>{stats.count === 0 ? 'NONE' : `${stats.count} · ${formatKg(stats.totalKg)}`}</dd>
+            <dd>{stats.count === 0 ? 'NONE' : stats.totalKg > 0 ? `${stats.count} · ${formatKg(stats.totalKg)}` : `${stats.count}`}</dd>
           </div>
         )}
         {intel.streetNames.length > 0 && (

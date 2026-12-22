@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import DOMPurify from 'dompurify';
 import { Seizure } from '../types';
 import { safeUrl } from '../utils/safeUrl';
+import { formatHaul, haulWeight, drugLabel } from '../utils/haul';
+
 import { DrugIntelModal, DrugIntelTeaser } from './DrugIntelCard';
 import styles from './SeizurePopup.module.css';
 
@@ -27,7 +29,7 @@ function ShareButton({ seizure }: { seizure: Seizure }) {
   }, [state]);
   const share = async () => {
     const url = caseUrl(seizure);
-    const title = `${seizure.drugType.toUpperCase()} · ${formatQuantity(seizure.quantityKg)} · ${seizure.location.city.toUpperCase()}`;
+    const title = `${drugLabel(seizure)} · ${formatHaul(seizure)} · ${seizure.location.city.toUpperCase()}`;
     // Phones get the system share sheet; desktops copy the link.
     if (navigator.share && window.matchMedia('(hover: none)').matches) {
       try { await navigator.share({ title: `NARC KART · ${title}`, url }); } catch { /* dismissed */ }
@@ -54,11 +56,6 @@ function formatDate(iso: string): string {
     month: 'short',
     year: 'numeric',
   });
-}
-
-function formatQuantity(kg: number): string {
-  if (kg >= 1000) return `${(kg / 1000).toFixed(1)} T`;
-  return `${kg.toFixed(1)} KG`;
 }
 
 function getSeverityClass(kg: number): string {
@@ -92,8 +89,8 @@ export function SeizurePopup({ seizure, onClose, seizures, fresh }: Props) {
 
       <div className={styles.body}>
         <div className={styles.drugType}>
-          <span className={`${styles.badge} ${getSeverityClass(seizure.quantityKg)}`}>
-            {seizure.drugType.toUpperCase()}
+          <span className={`${styles.badge} ${getSeverityClass(haulWeight(seizure))}`}>
+            {drugLabel(seizure)}
           </span>
           {fresh && <span className={styles.newTag} title="Added in the last 7 days">NEW</span>}
         </div>
@@ -118,8 +115,8 @@ export function SeizurePopup({ seizure, onClose, seizures, fresh }: Props) {
           </div>
           <div className={styles.dataRow}>
             <span className={styles.label}>QUANTITY</span>
-            <span className={`${styles.value} ${styles.quantity} ${getSeverityClass(seizure.quantityKg)}`}>
-              {formatQuantity(seizure.quantityKg)}
+            <span className={`${styles.value} ${styles.quantity} ${getSeverityClass(haulWeight(seizure))}`}>
+              {formatHaul(seizure)}
             </span>
           </div>
           <div className={styles.dataRow}>

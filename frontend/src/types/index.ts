@@ -1,4 +1,7 @@
-export type DrugType = 'heroin' | 'cocaine' | 'meth' | 'mephedrone' | 'ketamine' | 'mdma' | 'cannabis' | 'opium' | 'methaqualone' | 'other';
+export type DrugType = 'heroin' | 'cocaine' | 'meth' | 'mephedrone' | 'ketamine' | 'mdma' | 'cannabis' | 'opium' | 'methaqualone' | 'pharma' | 'precursor' | 'other';
+
+/** How a counted (not weighed) pharma or precursor haul is measured. */
+export type HaulUnit = 'bottles' | 'tablets' | 'capsules' | 'strips' | 'injections' | 'litres';
 
 export interface SeizureLocation {
   city: string;
@@ -16,7 +19,13 @@ export interface Seizure {
   id: string;
   location: SeizureLocation;
   drugType: DrugType;
+  /** Weight in kg; 0 for a haul that was counted instead (see count/unit). */
   quantityKg: number;
+  /** Pharma and precursor hauls reported as a count, e.g. 42,960 bottles. */
+  count?: number;
+  unit?: HaulUnit;
+  /** The specific pharma or precursor drug, e.g. "codeine syrup". */
+  drugName?: string;
   date: string;
   source: SeizureSource;
   agency: string;

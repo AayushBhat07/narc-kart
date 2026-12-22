@@ -1,4 +1,6 @@
 import { Seizure } from '../types';
+import { formatHaul, haulWeight, drugLabel } from '../utils/haul';
+
 import styles from './LiveFeed.module.css';
 
 interface Props {
@@ -46,8 +48,8 @@ export function LiveFeed({ seizures }: Props) {
           seizures.slice(0, 12).map((seizure, idx) => (
             <div key={`${seizure.id}-${idx}`} className={styles.item}>
               <div className={styles.itemHeader}>
-                <span className={`${styles.severity} ${getSeverityClass(seizure.quantityKg)}`}>
-                  {getSeverityLabel(seizure.quantityKg)}
+                <span className={`${styles.severity} ${getSeverityClass(haulWeight(seizure))}`}>
+                  {getSeverityLabel(haulWeight(seizure))}
                 </span>
                 <span className={styles.time}>{formatTime(seizure.date)}</span>
               </div>
@@ -55,7 +57,7 @@ export function LiveFeed({ seizures }: Props) {
                 {seizure.location.city}, {seizure.location.state}
               </div>
               <div className={styles.details}>
-                {seizure.drugType.toUpperCase()} · {seizure.quantityKg}KG
+                {drugLabel(seizure)} · {formatHaul(seizure)}
               </div>
               <div className={styles.agency}>{seizure.agency}</div>
             </div>

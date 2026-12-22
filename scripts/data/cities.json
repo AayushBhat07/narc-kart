@@ -569,6 +569,8 @@
     {"name": "Mahar", "state": "Uttarakhand", "lat": 29.818, "lon": 79.467},
     {"name": "Gangotri", "state": "Uttarakhand", "lat": 31.007, "lon": 79.006},
     {"name": "Yamunotri", "state": "Uttarakhand", "lat": 31.013, "lon": 78.469},
-    {"name": "Kashmir", "state": "Jammu and Kashmir", "lat": 34.083, "lon": 74.797}
+    {"name": "Kashmir", "state": "Jammu and Kashmir", "lat": 34.083, "lon": 74.797},
+    {"name": "Khordha", "state": "Odisha", "lat": 20.182, "lon": 85.618},
+    {"name": "Tharad", "state": "Gujarat", "lat": 24.396, "lon": 71.627}
   ]
 }

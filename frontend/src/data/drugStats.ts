@@ -1,9 +1,10 @@
 import type { DrugType, Seizure } from '../types';
+import { haulWeight } from '../utils/haul';
 
 export interface DrugStats {
   count: number;
   totalKg: number;
-  /** Largest single seizure by quantity, or null when there are none. */
+  /** Largest single seizure (by weight, or count for pharma), or null when there are none. */
   biggest: Seizure | null;
   /** State with the most seizures (ties broken by total kg, then name). */
   topState: { state: string; count: number; totalKg: number } | null;
@@ -21,7 +22,7 @@ export function computeDrugStats(seizures: readonly Seizure[], drugType: DrugTyp
     const kg = s.quantityKg || 0;
     count += 1;
     totalKg += kg;
-    if (!biggest || kg > (biggest.quantityKg || 0)) biggest = s;
+    if (!biggest || haulWeight(s) > haulWeight(biggest)) biggest = s;
     const state = s.location.state || 'UNKNOWN';
     const agg = byState.get(state) ?? { count: 0, totalKg: 0 };
     agg.count += 1;

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Seizure, FilterState, ApiStats } from '../types';
 import { safeUrl } from '../utils/safeUrl';
+import { HAUL_UNITS } from '../utils/haul';
 
 // The site is fully static: everything comes from /data.json, which a
 // daily GitHub Action refreshes. Filters are applied client-side.
@@ -17,7 +18,9 @@ async function fetchStaticData(): Promise<{ seizures: Seizure[]; stats: ApiStats
     id: s.id,
     location: { city: s.city, state: s.state, lat: s.lat, lon: s.lon },
     drugType: s.drugType,
-    quantityKg: s.quantityKg,
+    quantityKg: s.quantityKg || 0,
+    ...(Number.isInteger(s.count) && s.count > 0 && HAUL_UNITS.includes(s.unit) ? { count: s.count, unit: s.unit } : {}),
+    ...(typeof s.drugName === 'string' && s.drugName ? { drugName: s.drugName.slice(0, 40) } : {}),
     date: s.date,
     source: { name: s.sourceName || '', url: safeUrl(s.sourceUrl) ?? '' },
     agency: s.agency || '',
