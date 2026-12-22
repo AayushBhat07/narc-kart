@@ -56,7 +56,8 @@
 .outputLine--output  { color: var(--text-secondary); }
 .outputLine--error   { color: var(--sev-critical); }
 .outputLine--success { color: var(--online); }
-.outputLine--accent   { color: var(--accent); }
+.outputLine--accent   { color: var(--accent); overflow: hidden; }
+.outputLine--accent .outputText { white-space: pre; }
 
 .prompt {
   color: var(--accent);
@@ -118,4 +119,9 @@
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50%       { opacity: 0; }
+}
+
+/* iOS Safari zooms the page when a focused input is under 16px. */
+@media (pointer: coarse) {
+  .inputField { font-size: 16px; }
 }

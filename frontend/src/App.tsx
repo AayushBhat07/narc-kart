@@ -297,7 +297,7 @@ export function App() {
       case 'supply':   return <SupplyPanel seizures={mainMapSeizures} onClose={closePanel} onSelect={selectFromPanel} onProducer={showProducer} />;
       case 'agency':   return <AgencyPanel {...panelProps} />;
       case 'compare':  return <ComparePanel {...panelProps} />;
-      case 'terminal': return <TerminalPanel seizures={seizures} />;
+      case 'terminal': return <TerminalPanel seizures={seizures} onClose={closePanel} />;
       case 'rave':     return <RavePanel onClose={closePanel} />;
       default:         return null;
     }
