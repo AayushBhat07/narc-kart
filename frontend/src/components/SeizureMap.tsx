@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Seizure } from '../types';
 import { FlatMap, HAS_MODELS, type MapLayers, type MapScope, type StateSummary } from './map/FlatMap';
 import { traceFor, type Trace } from '../utils/trace';
 import { formatHaul, drugLabel } from '../utils/haul';
 import { ProducerCard } from './ProducerCard';
+import { NewYearWatch } from './NewYearWatch';
+import type { Watch } from '../utils/newYearWatch';
 import type { Producer } from './map/geo';
 import styles from './SeizureMap.module.css';
 
@@ -33,6 +35,8 @@ interface Props {
   focusState?: { name: string | null; at: number } | null;
   /** The raised state changed (by a click or a request). */
   onFocusChange?: (name: string | null) => void;
+  /** Festival map, Dec 20 to Jan 2: the NEW YEAR WATCH towers and strip. */
+  watch?: Watch | null;
 }
 
 const formatKg = (kg: number) => (kg >= 1000 ? `${(kg / 1000).toFixed(1)}T` : `${Math.round(kg * 10) / 10}KG`);
@@ -43,7 +47,7 @@ const Glyph = ({ d }: { d: string }) => (
   <svg className={styles.glyph} viewBox="0 0 16 12" aria-hidden="true"><path d={d} /></svg>
 );
 
-export function SeizureMap({ seizures, selected, onSelect, onDeselect, mode = 'main', panelOpen = false, pulseIds, freshIds, timeline = false, showProducer, focusState, onFocusChange }: Props) {
+export function SeizureMap({ seizures, selected, onSelect, onDeselect, mode = 'main', panelOpen = false, pulseIds, freshIds, timeline = false, showProducer, focusState, onFocusChange, watch = null }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<FlatMap | null>(null);
   const onSelectRef = useRef(onSelect);
@@ -89,6 +93,13 @@ export function SeizureMap({ seizures, selected, onSelect, onDeselect, mode = 'm
   useEffect(() => { mapRef.current?.setFresh(freshIds); }, [freshIds]);
   useEffect(() => { mapRef.current?.setLayers(layers); }, [layers]);
   useEffect(() => { mapRef.current?.setPanelOpen(panelOpen); }, [panelOpen]);
+  const watchMarks = useMemo(
+    () => (watch && mode === 'rave'
+      ? { now: watch.nowCities, last: watch.lastCities, live: watch.now.filter((s) => watch.live.has(s.id)).map((s) => s.location) }
+      : null),
+    [watch, mode],
+  );
+  useEffect(() => { mapRef.current?.setWatch(watchMarks); }, [watchMarks]);
 
   const playTrace = (s: Seizure, info: Trace) => {
     setTrace({ info, step: 0 });
@@ -156,6 +167,8 @@ export function SeizureMap({ seizures, selected, onSelect, onDeselect, mode = 'm
         )}
         <button type="button" onClick={() => mapRef.current?.reset()}>RESET</button>
       </div>
+
+      {watch && mode === 'rave' && !focus && status === 'ready' && <NewYearWatch watch={watch} onSelect={onSelect} />}
 
       {focus && (
         <div className={styles.chip}>

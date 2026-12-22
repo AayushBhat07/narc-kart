@@ -50,6 +50,7 @@ for (const s of read('public/data_raves.json').seizures) {
   const l = s.location ?? {};
   check(`data_raves.json ${s.id}`, l.city, l.state, l.lat, l.lon);
 }
+for (const s of read('public/data_newyear.json').seizures) check(`data_newyear.json ${s.id}`, s.city, s.state, s.lat, s.lon);
 for (const c of read('../scripts/data/cities.json').cities) check('cities.json', c.name, c.state, c.lat, c.lon);
 
 if (problems.length) {

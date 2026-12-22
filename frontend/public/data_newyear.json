@@ -1,0 +1,85 @@
+{
+  "source": "Hand-checked party-season busts for the festival tab's NEW YEAR WATCH. Each one was read in its source story; quantities are the story's own figures.",
+  "seizures": [
+    {
+      "id": "NY-2025-blr-ccb-mdma",
+      "city": "Bengaluru", "state": "Karnataka", "lat": 12.9716, "lon": 77.5946,
+      "drugType": "mdma", "quantityKg": 10,
+      "date": "2025-12-04",
+      "agency": "Bengaluru CCB",
+      "description": "Bengaluru CCB seizes 10 kg MDMA crystals from two houses ahead of New Year; Rs 28.75 crore haul with hydro ganja",
+      "sourceName": "Deccan Herald",
+      "sourceUrl": "https://www.deccanherald.com/india/karnataka/bengaluru/bengaluru-central-crime-branch-seizes-rs-2875-crore-drugs-ahead-of-new-year-celebrations-3819071"
+    },
+    {
+      "id": "NY-2025-blr-fpo-hydro",
+      "city": "Bengaluru", "state": "Karnataka", "lat": 12.9592, "lon": 77.5737,
+      "drugType": "cannabis", "drugName": "hydroponic ganja", "quantityKg": 8,
+      "date": "2025-12-04",
+      "agency": "Bengaluru CCB",
+      "description": "8 kg hydro ganja caught in parcels at Bengaluru's Foreign Post Office, Chamarajpet, ahead of New Year",
+      "sourceName": "Deccan Herald",
+      "sourceUrl": "https://www.deccanherald.com/india/karnataka/bengaluru/bengaluru-central-crime-branch-seizes-rs-2875-crore-drugs-ahead-of-new-year-celebrations-3819071"
+    },
+    {
+      "id": "NY-2025-blr-airport-hydro-dec4",
+      "city": "Bengaluru", "state": "Karnataka", "lat": 13.1986, "lon": 77.7066,
+      "drugType": "cannabis", "drugName": "hydroponic ganja", "quantityKg": 18.59,
+      "date": "2025-12-04",
+      "agency": "Bengaluru City Police",
+      "description": "18.59 kg hydro ganja flown in from Bangkok for New Year parties seized at Bengaluru airport; two couriers held",
+      "sourceName": "Public TV",
+      "sourceUrl": "https://publictv.in/drugs-seized-worth-rs-18-crore-for-new-years-party-10-accused-arrested/"
+    },
+    {
+      "id": "NY-2025-miyapur-mdma",
+      "city": "Hyderabad", "state": "Telangana", "lat": 17.4969, "lon": 78.3548,
+      "drugType": "mdma", "quantityKg": 0.0105,
+      "date": "2025-12-29",
+      "agency": "Cyberabad Police",
+      "description": "Cyberabad police bust MDMA racket ahead of New Year near Miyapur X Road; 10.5 g MDMA, two arrested",
+      "sourceName": "NewsMeter",
+      "sourceUrl": "https://newsmeter.in/crime/cyberabad-police-bust-mdma-racket-ahead-of-new-year-two-arrested-in-miyapur-760573"
+    },
+    {
+      "id": "NY-2025-blr-soladevanahalli-mdma",
+      "city": "Bengaluru", "state": "Karnataka", "lat": 13.0905, "lon": 77.5103,
+      "drugType": "mdma", "quantityKg": 1.075,
+      "date": "2025-12-30",
+      "agency": "Bengaluru CCB",
+      "description": "Bengaluru CCB seizes 1.07 kg MDMA, 60 ecstasy pills and 5 g cocaine ahead of New Year in Soladevanahalli",
+      "sourceName": "Asianet Newsable",
+      "sourceUrl": "https://newsable.asianetnews.com/karnataka-news/bengaluru-four-drug-peddlers-arrested-new-year-drugs-worth-8-73-crore-seized-articleshow-vmx5c9n"
+    },
+    {
+      "id": "NY-2025-blr-airport-hydro-dec30",
+      "city": "Bengaluru", "state": "Karnataka", "lat": 13.1986, "lon": 77.7066,
+      "drugType": "cannabis", "drugName": "hydroponic ganja", "quantityKg": 17.8,
+      "date": "2025-12-30",
+      "agency": "Customs",
+      "description": "Two passengers from Bangkok caught with 17.8 kg hydro ganja at Bengaluru airport ahead of New Year",
+      "sourceName": "Asianet Newsable",
+      "sourceUrl": "https://newsable.asianetnews.com/karnataka-news/bengaluru-four-drug-peddlers-arrested-new-year-drugs-worth-8-73-crore-seized-articleshow-vmx5c9n"
+    },
+    {
+      "id": "NY-2025-hyd-eagle",
+      "city": "Hyderabad", "state": "Telangana", "lat": 17.385, "lon": 78.4867,
+      "drugType": "cocaine", "drugName": "cocaine, MDMA and LSD", "quantityKg": 0.1205,
+      "date": "2025-12-31",
+      "agency": "TG-EAGLE Force",
+      "description": "Ahead of New Year, TG-EAGLE seizes 68 g cocaine, 50.5 g MDMA and 2 g LSD blots in Hyderabad (plus 381 kg ganja over 10 days)",
+      "sourceName": "NewsMeter",
+      "sourceUrl": "https://newsmeter.in/hyderabad/ahead-of-new-year-eagle-busts-drug-cartels-381-kg-ganja-68-gms-cocaine-seized-50-held-760636"
+    },
+    {
+      "id": "NY-2026-mangaluru-mdma",
+      "city": "Mangaluru", "state": "Karnataka", "lat": 12.9141, "lon": 74.856,
+      "drugType": "mdma", "quantityKg": 3,
+      "date": "2026-12-19",
+      "agency": "Mangaluru CCB",
+      "description": "Mangaluru: New Year drug racket busted near Kuloor; 3 kg MDMA worth Rs 3 crore seized, 25-year-old held",
+      "sourceName": "Daijiworld",
+      "sourceUrl": "https://daijiworld.com/news/newsDisplay?newsID=1338415"
+    }
+  ]
+}

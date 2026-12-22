@@ -16,7 +16,8 @@ import { cargoShip, pillFactory, heroinRefinery, cannabisFarm } from './models/r
 import { festivalStage, nightclub, villaParty, beachParty, cruiseShip, darknetParcel, cocaPlantation, poppyValley } from './models/real3.js';
 import { hudify } from './models/hud.js';
 import { CityGrid } from './CityGrid';
-import { formatHaul, formatGroupHaul, haulWeight } from '../../utils/haul';
+import { formatHaul, formatGroupHaul, haulWeight, drugLabel } from '../../utils/haul';
+import type { CityTotal } from '../../utils/newYearWatch';
 
 /* ════════════════════════════════════════════════════════════════════
    THE FLAT MAP
@@ -42,6 +43,14 @@ export interface StateSummary {
   kg: number;
   count: number;
   supply: number;
+}
+
+/** The festival tab's NEW YEAR WATCH: party busts as towers, last season as ghosts. */
+export interface WatchMarks {
+  now: CityTotal[];
+  last: CityTotal[];
+  /** Cities with a bust that just came in: they flash. */
+  live: { lat: number; lon: number }[];
 }
 
 export interface MapCallbacks {
@@ -100,6 +109,8 @@ const isVenue = (k: ClusterKind): k is VenueKind => k in VENUE_LABEL;
  *  to bring back its models (main: boat, ship, jet, labs; festival: stage, club, villa…). */
 export const HAS_MODELS: Record<MapMode, boolean> = { main: false, rave: false };
 const kindLabel = (r: Seizure, k: ClusterKind) => (isVenue(k) ? VENUE_LABEL[k] : supplyLabel(r, k));
+/** A bust from the festival file (public/data_raves.json), which knows its venue. */
+const isFestivalRecord = (r: Seizure) => r.id.startsWith('IN-RAVE');
 /** A lab shows what it made most of: chemistry rig (meth, mephedrone), heroin refinery, cannabis farm, or a pill factory for the rest. */
 const LAB_MODEL: Partial<Record<Seizure['drugType'], ModelKey>> = { meth: 'meth', mephedrone: 'meth', heroin: 'heroin', opium: 'heroin', cannabis: 'weed' };
 
@@ -132,6 +143,11 @@ function fill(holder: THREE.Group, key: ModelKey) {
 
 const SIDE_VS = 'varying float vY; void main(){ vY = position.z; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }';
 const SIDE_FS = 'uniform vec3 color; uniform float glow; varying float vY; void main(){ gl_FragColor = vec4(color * (0.015 + 0.26 * pow(vY, 2.2)) * glow, 1.0); }';
+/* A watch tower: a hollow beam of light, faint at the foot and bright at the top. */
+const BEAM_VS = 'varying float vY; void main(){ vY = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }';
+const BEAM_FS = 'uniform vec3 color; varying float vY; void main(){ gl_FragColor = vec4(color, 0.12 + 0.78 * pow(vY, 1.6)); }';
+/** Watch tower height for the drugs seized in a city this party season. */
+const beamHeight = (kg: number) => 0.7 + 1.15 * Math.log10(1 + kg);
 
 /* ── Internal records ───────────────────────────────────────────────── */
 
@@ -260,6 +276,13 @@ export class FlatMap {
   private grids = new Map<MapState, CityGrid>();
   private staleGrids = new Set<MapState>();
 
+  private watchRoot = new THREE.Group();
+  private watch: WatchMarks | null = null;
+  /** Towers rise one after another: `t0` is when each starts, `h` its full height. */
+  private watchCols: { obj: THREE.Object3D; st: MapState | null; h: number; t0: number }[] = [];
+  private watchLive: { st: MapState | null; at: THREE.Vector3 }[] = [];
+  private watchFlashAt = 0;
+
   private seizures: Seizure[] = [];
   private mode: MapMode = 'main';
   private pulseIds: ReadonlySet<string> = new Set();
@@ -309,7 +332,7 @@ export class FlatMap {
     this.tip.hidden = true;
     host.appendChild(this.tip);
 
-    this.scene.add(this.hubRoot, this.routeRoot, this.supplyRoot);
+    this.scene.add(this.hubRoot, this.routeRoot, this.supplyRoot, this.watchRoot);
     this.buildStatic();
 
     const el = this.renderer.domElement;
@@ -340,6 +363,12 @@ export class FlatMap {
       if (mode === 'rave') this.scope = 'india';
       this.setScope(this.scope);
     }
+  }
+
+  /** Raise the NEW YEAR WATCH towers (festival map), or take them down with null. */
+  setWatch(w: WatchMarks | null) {
+    this.watch = w;
+    if (this.loaded) this.buildWatch();
   }
 
   setPulse(ids: ReadonlySet<string> | undefined) {
@@ -567,8 +596,7 @@ export class FlatMap {
   private fx: ((now: number) => boolean)[] = [];
 
   /** Rings that spread out from a point on the ground and fade. */
-  private burst(at: THREE.Vector3, radius: number, rings: number, t0: number) {
-    const root = this.traceRoot;
+  private burst(at: THREE.Vector3, radius: number, rings: number, t0: number, root: THREE.Group | null = this.traceRoot) {
     if (!root) return;
     for (let i = 0; i < rings; i++) {
       const m = new THREE.Mesh(
@@ -768,6 +796,7 @@ export class FlatMap {
       this.buildIndia(india);
       this.loaded = true;
       this.rebuild();
+      this.buildWatch();
       this.cb.onLoad();
     } catch (e) {
       if (!this.disposed) this.cb.onError(e instanceof Error ? e.message : String(e));
@@ -954,6 +983,93 @@ export class FlatMap {
       this.staleGrids.delete(st);
     }
     return g;
+  }
+
+  /* ── New Year watch ───────────────────────────────────────────────── */
+
+  private clearWatch() {
+    for (const o of [...this.watchRoot.children]) {
+      o.traverse((x) => {
+        const m = x as THREE.Mesh;
+        m.geometry?.dispose();
+        (m.material as THREE.Material | undefined)?.dispose();
+      });
+      this.watchRoot.remove(o);
+    }
+    this.watchCols = [];
+    this.watchLive = [];
+  }
+
+  /** This season's party busts stand as beams of light over their cities; last
+   *  season's stand beside them as faint wireframe ghosts, to compare. */
+  private buildWatch() {
+    this.clearWatch();
+    const w = this.watch;
+    if (!w) return;
+    const start = performance.now() + 250;
+    const color = new THREE.Color(PALETTE.rave.high);
+    const placed: THREE.Vector3[] = [];
+    w.now.forEach((c, i) => {
+      const at = toWorld(c.lon, c.lat);
+      const h = beamHeight(c.kg);
+      const g = new THREE.Group();
+      const beam = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.11, 1, 28, 1, true).translate(0, 0.5, 0),
+        new THREE.ShaderMaterial({
+          uniforms: { color: { value: color } }, vertexShader: BEAM_VS, fragmentShader: BEAM_FS,
+          transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+        }),
+      );
+      const core = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.026, 0.026, 1, 8).translate(0, 0.5, 0),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75, depthWrite: false }),
+      );
+      const cap = new THREE.Mesh(
+        new THREE.RingGeometry(0.11, 0.16, 32).rotateX(-Math.PI / 2).translate(0, 1, 0),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }),
+      );
+      g.add(beam, core, cap);
+      g.renderOrder = 4;
+      g.position.copy(at);
+      g.scale.y = 0.001;
+      this.watchRoot.add(g);
+      const st = this.stateAt(c.lat, c.lon);
+      this.watchCols.push({ obj: g, st, h, t0: start + i * 110 });
+      placed.push(at);
+    });
+    w.last.forEach((c, i) => {
+      let at = toWorld(c.lon, c.lat);
+      // Standing on the same city as a beam: step aside so both read.
+      if (placed.some((p) => p.distanceTo(at) < 0.22)) at = at.add(new THREE.Vector3(0.26, 0, 0.08));
+      const ghost = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.CylinderGeometry(0.09, 0.09, 1, 6).translate(0, 0.5, 0)),
+        new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false }),
+      );
+      ghost.position.copy(at);
+      ghost.scale.y = 0.001;
+      this.watchRoot.add(ghost);
+      const st = this.stateAt(c.lat, c.lon);
+      this.watchCols.push({ obj: ghost, st, h: beamHeight(c.kg), t0: start + 600 + i * 110 });
+    });
+    for (const p of w.live) this.watchLive.push({ st: this.stateAt(p.lat, p.lon), at: toWorld(p.lon, p.lat) });
+    this.watchFlashAt = start + 900;
+  }
+
+  /** Towers rise (a little overshoot), stand on their state, and step aside while a state is open. */
+  private updateWatch(now: number, reduced: boolean) {
+    if (!this.watchCols.length) return;
+    this.watchRoot.visible = !this.focus;
+    for (const c of this.watchCols) {
+      const k = reduced ? 1 : Math.min(1, Math.max(0, (now - c.t0) / 900));
+      const e = k === 1 ? 1 : 1 - Math.pow(1 - k, 3) + 0.08 * Math.sin(k * Math.PI);
+      c.obj.scale.y = Math.max(0.001, c.h * e);
+      c.obj.position.y = this.stateTop(c.st) + 0.004;
+    }
+    // A bust that just came in flashes: rings spread from the foot of its tower.
+    if (!reduced && this.watchLive.length && !this.focus && now >= this.watchFlashAt) {
+      for (const l of this.watchLive) this.burst(new THREE.Vector3(l.at.x, this.stateTop(l.st) + 0.01, l.at.z), 0.35, 2, now, this.watchRoot);
+      this.watchFlashAt = now + 3200;
+    }
   }
 
   /* ── Data → hubs ──────────────────────────────────────────────────── */
@@ -1220,7 +1336,12 @@ export class FlatMap {
     }
     const h = this.selHub;
     if (!h || h.recs.length < 2) return;
-    h.el.appendChild(this.bustList(h.recs, h.kg, (r) => { const k = this.kindOf(r); return k ? kindLabel(r, k) : ''; }, false));
+    h.el.appendChild(this.bustList(h.recs, h.kg, (r) => {
+      // Party-season busts from the daily feed share the festival map: they have no venue, so show the drug.
+      if (this.mode === 'rave' && !isFestivalRecord(r)) return drugLabel(r);
+      const k = this.kindOf(r);
+      return k ? kindLabel(r, k) : '';
+    }, false));
   }
 
   /** One row per bust, each a click away; a merged model's rows name their city. */
@@ -1609,6 +1730,7 @@ export class FlatMap {
     fog.far = dist * 2.0;
     this.controls.update();
     this.clampPan();
+    this.updateWatch(now, reduced);
     this.runFx(now);
     this.place();
     this.renderer.render(this.scene, this.camera);

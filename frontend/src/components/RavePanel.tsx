@@ -5,9 +5,15 @@ import { useMemo } from 'react';
 import { useRaveData, RaveSeizure } from '../hooks/useRaveData';
 import styles from './RavePanel.module.css';
 import { safeUrl } from '../utils/safeUrl';
+import { NewYearWatch } from './NewYearWatch';
+import type { Watch } from '../utils/newYearWatch';
+import type { Seizure } from '../types';
 
 interface Props {
   onClose: () => void;
+  /** Dec 20 to Jan 2: the NEW YEAR WATCH sits at the top of the panel. */
+  watch?: Watch | null;
+  onSelect?: (s: Seizure) => void;
 }
 
 function sev(kg: number): 'critical' | 'high' | 'low' {
@@ -36,7 +42,7 @@ function eventShortName(name: string): string {
     .slice(0, 22) || '—';
 }
 
-export function RavePanel({ onClose }: Props) {
+export function RavePanel({ onClose, watch, onSelect }: Props) {
   const { data, loading, error } = useRaveData();
 
   const seizures = data?.seizures ?? [];
@@ -73,6 +79,8 @@ export function RavePanel({ onClose }: Props) {
           ✕
         </button>
       </div>
+
+      {watch && onSelect && <NewYearWatch watch={watch} onSelect={onSelect} inline />}
 
       {loading && <div className={styles.empty}>LOADING INTEL…</div>}
       {error && <div className={styles.empty}>DATA UNAVAILABLE · {error}</div>}

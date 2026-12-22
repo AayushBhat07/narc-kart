@@ -1,0 +1,188 @@
+/* NEW YEAR WATCH strip on the festival map, under the map tools. */
+
+.watch {
+  position: absolute;
+  top: calc(52px + var(--sp-4) + 40px);
+  left: calc(56px + var(--sp-4));
+  z-index: 5;
+  width: min(340px, calc(100% - 56px - 2 * var(--sp-4)));
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--text-secondary);
+  background: var(--bg-void);
+  border: 1px solid var(--rave-secondary-dim, var(--border-dim));
+  border-left: 2px solid var(--rave-secondary, var(--border-bright));
+  border-radius: 4px;
+  pointer-events: auto;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  color: var(--rave-secondary, var(--text-primary));
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+
+.clock {
+  color: var(--text-primary);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.clock small {
+  font-size: 9px;
+  color: var(--text-muted);
+  letter-spacing: 0.12em;
+}
+
+.seasons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.seasons > div {
+  display: grid;
+  grid-template-columns: 10px 1fr;
+  column-gap: 8px;
+  align-items: center;
+}
+
+.seasons span {
+  color: var(--text-muted);
+}
+
+.seasons b {
+  grid-column: 2;
+  font-weight: normal;
+  color: var(--text-primary);
+  font-size: 10px;
+}
+
+.beam,
+.ghost {
+  grid-row: span 2;
+  width: 6px;
+  height: 22px;
+  justify-self: center;
+}
+
+.beam {
+  background: linear-gradient(to top, rgba(0, 229, 255, 0.12), var(--rave-secondary, #00e5ff));
+}
+
+.ghost {
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.latest {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 30px;
+  margin-top: 10px;
+  padding: 0 8px;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-dim);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.latest:hover {
+  border-color: var(--border-bright);
+}
+
+.latest:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.latestText {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tag,
+.live {
+  flex: none;
+  padding: 1px 5px;
+  font-size: 8px;
+  border-radius: 2px;
+}
+
+.tag {
+  color: var(--text-muted);
+  border: 1px solid var(--border-dim);
+}
+
+.live {
+  color: #000;
+  background: var(--rave-tertiary, #b6ff00);
+  animation: blink 1.2s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  to { opacity: 0.35; }
+}
+
+.note {
+  margin: 8px 0 0;
+  font-size: 8px;
+  color: var(--text-muted);
+}
+
+/* In the festival panel: part of the panel's flow. The panel covers the map on
+   phones, so phones get this copy and desktops the one floating over the map. */
+.inline {
+  position: static;
+  width: auto;
+  margin: 12px 16px 0;
+}
+
+@media (min-width: 761px) {
+  .inline {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .watch:not(.inline) {
+    display: none;
+  }
+  .watch {
+    padding: 8px 10px;
+  }
+  .clock {
+    font-size: 13px;
+  }
+  .note {
+    display: none;
+  }
+  .inline {
+    width: auto;
+    margin: 10px 12px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live {
+    animation: none;
+  }
+}

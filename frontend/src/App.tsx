@@ -23,6 +23,7 @@ import { useRaveData } from './hooks/useRaveData';
 import { useAttractMode } from './hooks/useAttractMode';
 import { Seizure } from './types';
 import { loadSeaBusts } from './utils/supply';
+import { buildWatch, isPartyBust, loadNewYearBusts, watchForced, watchWindow } from './utils/newYearWatch';
 import { formatHaul, haulWeight, drugLabel } from './utils/haul';
 
 import { sweepOf, shortDay } from './utils/freshness';
@@ -84,6 +85,16 @@ export function App() {
     () => [...seizures, ...applyFilterState(seaBusts, filters)],
     [seizures, seaBusts, filters]
   );
+  // NEW YEAR WATCH (festival tab, Dec 20 to Jan 2; ?nyw shows it any day).
+  const [watchWin] = useState(() => watchWindow(Date.now(), watchForced()));
+  const [newYearBusts, setNewYearBusts] = useState<Seizure[]>([]);
+  useEffect(() => {
+    if (!watchWin.active) return;
+    loadNewYearBusts()
+      .then(setNewYearBusts)
+      .catch((err) => console.warn('[watch] party-season busts failed to load', err));
+  }, [watchWin.active]);
+
   /** Set by the supply panel: the map flies to where a crop is grown. */
   const [producer, setProducer] = useState<{ country: string; at: number } | null>(null);
 
@@ -126,9 +137,21 @@ export function App() {
   const timeline = useTimeline(timelineSeizures);
   const { open: timelineOpen, close: closeTimeline, pause: pauseTimeline } = timeline;
 
+  // Every party bust the site knows of: the daily feed's, the festival file's and the hand-checked ones.
+  const watch = useMemo(
+    () => (watchWin.active ? buildWatch([...allSeizures.filter(isPartyBust), ...raveSeizures, ...newYearBusts], watchWin) : null),
+    [watchWin, allSeizures, raveSeizures, newYearBusts]
+  );
+  // During the watch the festival map also shows this season's party busts, so each tower has its case files.
+  const festivalSeizures = useMemo(() => {
+    if (!watch) return raveSeizures;
+    const have = new Set(raveSeizures.map((s) => s.id));
+    return [...raveSeizures, ...watch.now.filter((s) => !have.has(s.id))];
+  }, [watch, raveSeizures]);
+
   const isRave = activeTab === 'rave';
   const showTimeline = timelineOpen && !isRave;
-  const mapSeizures = isRave ? raveSeizures : showTimeline ? timeline.visible : mainMapSeizures;
+  const mapSeizures = isRave ? festivalSeizures : showTimeline ? timeline.visible : mainMapSeizures;
 
   // The festival map has its own data: leaving the main map ends playback.
   useEffect(() => {
@@ -202,7 +225,7 @@ export function App() {
   const applyView = useCallback((v: View) => {
     if (v.kind === 'case') {
       const main = [...allSeizures, ...seaBusts].find((s) => s.id === v.id);
-      const rave = main ? undefined : raveSeizures.find((s) => s.id === v.id);
+      const rave = main ? undefined : [...raveSeizures, ...newYearBusts].find((s) => s.id === v.id);
       const hit = main ?? rave;
       if (!hit) return;
       setActiveTab(rave ? 'rave' : 'radar');
@@ -221,7 +244,7 @@ export function App() {
       setActiveTab('radar');
       setFocusRequest({ name: null, at: Date.now() });
     }
-  }, [allSeizures, seaBusts, raveSeizures, mainMapSeizures, resetFilters, selectSeizure]);
+  }, [allSeizures, seaBusts, raveSeizures, newYearBusts, mainMapSeizures, resetFilters, selectSeizure]);
 
   // Open the linked view once every dataset a link can point into has loaded.
   useEffect(() => {
@@ -296,7 +319,7 @@ export function App() {
       case 'agency':   return <AgencyPanel {...panelProps} />;
       case 'compare':  return <ComparePanel {...panelProps} />;
       case 'terminal': return <TerminalPanel seizures={seizures} onClose={closePanel} />;
-      case 'rave':     return <RavePanel onClose={closePanel} />;
+      case 'rave':     return <RavePanel onClose={closePanel} watch={watch} onSelect={selectSeizure} />;
       default:         return null;
     }
   }, [activeTab, panelProps, seizures, mainMapSeizures, closePanel, selectFromPanel, showProducer]);
@@ -352,6 +375,7 @@ export function App() {
               showProducer={producer}
               focusState={focusRequest}
               onFocusChange={setFocusName}
+              watch={isRave ? watch : null}
             />
           </Suspense>
         </ErrorBoundary>
