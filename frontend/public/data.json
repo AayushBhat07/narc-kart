@@ -1,6 +1,165 @@
 {
   "seizures": [
     {
+      "city": "Guwahati",
+      "state": "Assam",
+      "lat": 26.144,
+      "lon": 91.736,
+      "drugType": "pharma",
+      "quantityKg": 0,
+      "date": "2026-12-22",
+      "sourceName": "Pratidin Time",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxON2RxNm1FalZaQjVQMklRTVhEQkY3VEo2cUZZT2k4bnQydGpMMlFnUUNvdmNnd0FRcS1vSnU1OGFONDFzc3Y2T3pZbWg5NXo5bG94bzN4Z2I0TmNia1NwcTZNS3lhM2VnNDAwOWVFTWxGaE9oOHpRbkc0bXVtenBZMFVZb1FfazBMVHo2ZEZKXzdqYkZBTHJwNzAwRnBfY05LTmpGWTMzTmNvZTJrNkF1cWMteEFsM1djVnIwbTU5ZndlcHFQRFl0a2NYVnAwVld0Vnl0emlmeEkyYTBCdGpteGdKSnFlQdIB5gFBVV95cUxON2RxNm1FalZaQjVQMklRTVhEQkY3VEo2cUZZT2k4bnQydGpMMlFnUUNvdmNnd0FRcS1vSnU1OGFONDFzc3Y2T3pZbWg5NXo5bG94bzN4Z2I0TmNia1NwcTZNS3lhM2VnNDAwOWVFTWxGaE9oOHpRbkc0bXVtenBZMFVZb1FfazBMVHo2ZEZKXzdqYkZBTHJwNzAwRnBfY05LTmpGWTMzTmNvZTJrNkF1cWMteEFsM1djVnIwbTU5ZndlcHFQRFl0a2NYVnAwVld0Vnl0emlmeEkyYTBCdGpteGdKSnFlQQ?oc=5",
+      "agency": "Assam Police",
+      "description": "Guwahati: 12,450 Bottles Of Suspected Codeine-Based Cough Syrup Seized in Police Raid",
+      "images": [],
+      "drugName": "codeine syrup",
+      "count": 12450,
+      "unit": "bottles",
+      "id": "sz-ecd4b501",
+      "caseNo": "NK-2026-ECD4B5",
+      "addedAt": "2026-12-22"
+    },
+    {
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "lat": 19.076,
+      "lon": 72.877,
+      "drugType": "cocaine",
+      "quantityKg": 4.5,
+      "date": "2026-12-21",
+      "sourceName": "Hindustan Times",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxQUEcyMGpFcWtOckdJUGhGbTVfWkRfNHVqcTdWSGdaOWtod2oxNGFWcVdzUUM4VTlxMVI3b1I0ZEZ0enlmekZpZVlnLTAtbUZsUXUyMW5pM21JTllHTXdESG5ETE1IU21zbVNoN1A1Zll0X0dtTk54M0lCelpKVlZQaGM3Q1BsdFRMaXE3MU56Z3V4RlBpMXBoZkVMYzRyTS1GTnJZczRXQjFKWngwN2pfR1Y2aGh0UDM4Tjctak5vaXk4R0d5eFhBa3NqNEZxWkFaQ0JNRC03X0Naa3NDZzA40gHkAUFVX3lxTE51WEhKUDNSdTd0VFgtM2tvZzdXTWd5a05MZEN4RzJYTTFhYVZla0x0bXJMMngxNDVieHZ5ei1SVEpuWFJwd3ZyWFgxUW8wQlRPX3NnSHJmMUJEeFoyTlhuY2o3RnhraUpQaEVhalN4d19oeHE4Z2V6R25xazN2amdfYWxZX2N1VG1CN0xDdWJrOHpuRTVDazgwcWlLRkVxRjkwd2xybTlyT2FOSGdfclFzNW5jeU1KNHhCeUZaNV9CMUV2MjREbE9OTlhfMkxteE1Jd0NVMXhzWlRPQ1hUZ3RrSUVEQg?oc=5",
+      "agency": "DRI",
+      "description": "DRI seizes 4.5kg cocaine; arrest two Kenyan national at Mumbai international airport | India News",
+      "images": [],
+      "id": "sz-41592903",
+      "caseNo": "NK-2026-415929",
+      "addedAt": "2026-12-22"
+    },
+    {
+      "city": "Amritsar",
+      "state": "Punjab",
+      "lat": 31.634,
+      "lon": 74.874,
+      "drugType": "heroin",
+      "quantityKg": 15.0,
+      "date": "2026-12-21",
+      "sourceName": "The Tribune",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQYjdFc3ltZWljTzZOTGNVQ195QWcwenpUUVVpd3NmVzBZbVBwaktFaTEwOU1FN0JKZ2ROaXFFaW1nd3R1RHFseUlKdGk4QXVqZ21YVlJSRVp6MzlhS0I2OU9EZHB3VVgwdF9nZFJ5Q0Jtek9OdXlyVWplVjZLZ1NFRmpOdlYtZGJ2TEZwaFdmTUhueW9hSjhic2tSTk04R1B3TlJDS2hLZWVDSVBkMUtFQWlRZ2FXNnJNbTkw0gG7AUFVX3lxTFBiN0VzeW1laWNPNk5MY1VDX3lBZzB6elRRVWl3c2ZXMFltUHBqS0VpMTA5TUU3QkpnZE5pcUVpbWd3dHVEcWx5SUp0aThBdWpnbVhWUlJFWnozOWFLQjY5T0RkcHdVWDB0X2dkUnlDQm16T051eXJVamVWNktnU0VGak52Vi1kYnZMRnBoV2ZNSG55b2FKOGJza1JOTThHUHdOUkNLaEtlZUNJUGQxS0VBaVFnYVc2ck1tOTA?oc=5",
+      "agency": "Not stated",
+      "description": "15 kg heroin, 3 drones seized along border in Amritsar",
+      "images": [],
+      "id": "sz-66c55147",
+      "caseNo": "NK-2026-66C551",
+      "addedAt": "2026-12-22"
+    },
+    {
+      "city": "Delhi",
+      "state": "Delhi",
+      "lat": 28.704,
+      "lon": 77.102,
+      "drugType": "heroin",
+      "quantityKg": 1.0,
+      "date": "2026-12-21",
+      "sourceName": "ThePrint",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNOFBlektnSkNRbnhlTndEZVRpZEFSTVFUbUNEdm9fLTFkVWxJNGdnSUlDRGxySzhPTk9iV3dSeXlhcEtMelZTS3dJTF95bzFyLUZfdGZ3OFhLU0JiV0FuanhaUy1NX0pjUE91RW9qTi1lYjZtdGFQVmhLWjF0aE55Z2RJcmFIMTQ4UUNDajhtSDJsa2dzb1M5ajVHbjFpbzNLQTRYdUdPUV85LUZ3a2p1dF9VRnljNnZHb29DZ1RRUUVFbC1zMTBJ0gHMAUFVX3lxTE5NSnFzVnBTNGcwc0VYdjljdUlsYzREMmVOckEwSjltcUhCZHZhOWpSTzJfTVVKUFpYVkZhUWpndG85SjNxdWU5bFpiM3QzRlh0WmlucDVraUVQOG1FekY1SEZwSFJkSHdKazI1Q1FjUWpmSXZTRkRjSHBpRFJWanNrY2tGUWtUMllMOGdvVnhWTFhXMDhjZU01a0lDa2RaTGpiRUpUbE05eWFXV1RwZkpPUWU3S2dnZE9aRUFXUW1nUktuYlM0a0NtUjU5cA?oc=5",
+      "agency": "Delhi Police",
+      "description": "5 held, 1 kg heroin seized as Delhi Police busted 3 inter-state drug networks from May to July",
+      "images": [],
+      "id": "sz-e7081069",
+      "caseNo": "NK-2026-E70810",
+      "addedAt": "2026-12-22"
+    },
+    {
+      "city": "Kathua",
+      "state": "Jammu and Kashmir",
+      "lat": 32.34,
+      "lon": 75.526,
+      "drugType": "heroin",
+      "quantityKg": 1.0,
+      "date": "2026-12-21",
+      "sourceName": "Rediff.com",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOMGYwS3BNZGJZRjVJTlIta1d5MHl6LWZlNHl6YUlBMFhaZ192ZzhocVVlOVpIazg2alVfRnRGdjl5S1RyemxvQnp4anFxSkVVWGhZYnZzNl8tbXJuZ0NnU1lsZVdGRjY5aXJFYXZHYkdpSUpVSHZSSFZVZGN3NmRvbnU1UHhQZmFvZW5QU0FsVGlrNEltY21YZko5Ym5LMncyRGw0dlRmTXJvcVBhOEHSAbABQVVfeXFMTmlZc2FCeWFFRll0TkpCdUdaWUlzYkpHV3VKMkJ6M05wOFJENlZMYzlmclhBSFJyRExsVzFLWFViMUNhTFVjbFA4ME1GeGp1RkN6NU93Z0N4TlNNNXZWWjBEenpmUG9pWjFfdDlac3FfSGZhR0syQWlPR05sb0tnU3lxVFR6VWcxUllIbEZBZUxKczBKRHluSVlUZkg5aG1oUGY3SnRQQlNXVmF0bUozSjM?oc=5",
+      "agency": "Jammu and Kashmir Police",
+      "description": "Kathua Police Nab Drug Smuggler With Over 1 Kg Heroin",
+      "images": [],
+      "id": "sz-cbe76e92",
+      "caseNo": "NK-2026-CBE76E",
+      "addedAt": "2026-12-22"
+    },
+    {
+      "city": "Kashmir",
+      "state": "Jammu and Kashmir",
+      "lat": 34.083,
+      "lon": 74.797,
+      "drugType": "heroin",
+      "quantityKg": 1.0,
+      "date": "2026-12-21",
+      "sourceName": "Kashmir Independent Media Service",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNbDd1VlA5dk9RbmJvYUh2RkR4LXpUZVNMb2FvZ0RsRWRpdExZZUh3ZW5mcmY4c2tVbHZ2MEw0ek54VWU3LTFlaTZRRmFYVjFScTZ6clQ0VnFRVkVZeG5ETmF2cVc1cHFGZkUzZXZLS3pFZDZFYUpKNFhPME5NUWh0c09VNVcxM0czTW4zMWRYX0tSLUF0X1E?oc=5",
+      "agency": "Not stated",
+      "description": "Samba resident held with over 1 kg heroin-like substance in Kathua | Kashmir Independent Media Service",
+      "images": [],
+      "id": "sz-4ccab2ec",
+      "caseNo": "NK-2026-4CCAB2",
+      "addedAt": "2026-12-22"
+    },
+    {
+      "city": "Kathua",
+      "state": "Jammu and Kashmir",
+      "lat": 32.34,
+      "lon": 75.526,
+      "drugType": "heroin",
+      "quantityKg": 1.121,
+      "date": "2026-12-21",
+      "sourceName": "Daily Excelsior",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNRkM1dHdkTU5UaXRrcVZ3ZDZ5SlM3WWRsdmZsU2Q3NkdDam80X2dMei15ZWg5Uk1odGZCdGN3cW9pNXItMHM2ZWtzaExhNktzSGZMVG9TcTlGR1NtU2tvaGJSZlVkeDB4OV96SGhxLVotN3pYWjVBX3EtSWU2Y0tKQ2lmZDhwQ2t1aVdWZmFkVFBReTDSAZcBQVVfeXFMTnBZcHZqazJuUzFyNmpKMW95ekRtNWFEbjlOemtWTkpGRENPTFVoMHRtaUFibE9yY0NKM0JEZ1BxdlRsYlo4ci0xYUJPcFhIT0hCWWZOM0dndWZyQkVZSndUa0dCT28tTWNyQmhBT2llekVHSTRHd3NMSmhFNTlJdURWSG5JMjVZZVExa2xSd0lzR3ZSQ3MyTQ?oc=5",
+      "agency": "Jammu and Kashmir Police",
+      "description": "Kathua police seizes 1.121 kgs of heroin, arrests smuggler",
+      "images": [],
+      "id": "sz-c668325f",
+      "caseNo": "NK-2026-C66832",
+      "addedAt": "2026-12-22"
+    },
+    {
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "lat": 23.022,
+      "lon": 72.571,
+      "drugType": "cannabis",
+      "quantityKg": 1.872,
+      "date": "2026-12-21",
+      "sourceName": "Gujarat Samachar",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxQemJCLTdZNW1vVGJVMVVhSVg2NDJNcEZmclZXekdieHlyblZVR0FJdU5fLUl1M0ttVFZkRzZxa2VOSXR6Vm1UcDZnWVlsZ0ZOMFNwbnR3Sy1vUmhYcnhWc2RMYTlDOHNOODBVY19yX3JOeVVJOFctTkliS3NxSVg2c2x3Y202cmRKRXpOY2ludEFld3BOeGk0LThDYmJ1SUdSaTRLY1JsZmZlejd2bmZtS3YxUXdfM2QtMm1pXzNCQWhIYTZOd2dWU2dqWXpjekViVk1iZEVoTWFyY1A0NEE?oc=5",
+      "agency": "Not stated",
+      "description": "Ahmedabad Railway LCB Seizes 1.872 Kg of Ganja From Passenger on Howrah Express",
+      "images": [],
+      "id": "sz-48aacc57",
+      "caseNo": "NK-2026-48AACC",
+      "addedAt": "2026-12-22"
+    },
+    {
+      "city": "Hisar",
+      "state": "Haryana",
+      "lat": 29.169,
+      "lon": 75.744,
+      "drugType": "pharma",
+      "quantityKg": 0,
+      "date": "2026-12-21",
+      "sourceName": "The Tribune",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNdkFaQklyTVpuclI1OVNKNEZFQjJnUzVKWVFZbjM5YXRXbENVZVpXMVV5M0pWbUxNbTRwWnVkRGdMMnF4RWZFRmVmaGJKVFo5QXBOV0FlV0xwblNybFJoRVJ1ZmV6R19KWk9qZ051S2pIa25uTjlaek92cl9wREpZWnQ0MEI4dzlNZnkzaHRqMWZzZ2l3T09tc2IwUDFQa0hSekgtVWZ2NNIBqwFBVV95cUxPTkxoSVFWejJQaVRFYXl5NnpJczJBeE96SDh6XzM4SzdTT0Y2b25OT2Y5d2FCMWF1ZWdZNGF1Vi0yVDNDUm5kbHRwREZoc0pGYWVBSTVFWUV4XzVhTllUYmVYMkJCWU5nOWNjVVhQSkpRNkNfQ2V0aTBUQUxkZFFsb0pNUWVFeGVqVkttYVg0d1BNT2VTWDF3OUE3YjBoSlAwanlnMjdBLWM1MFE?oc=5",
+      "agency": "Not stated",
+      "description": "Youth held with 1,620 banned tramadol tablets in Hisar village",
+      "images": [],
+      "drugName": "tramadol",
+      "count": 1620,
+      "unit": "tablets",
+      "id": "sz-0d2c1859",
+      "caseNo": "NK-2026-0D2C18",
+      "addedAt": "2026-12-22"
+    },
+    {
       "city": "Visakhapatnam",
       "state": "Andhra Pradesh",
       "lat": 17.686,
@@ -33,6 +192,43 @@
       "id": "sz-babdde4b",
       "caseNo": "NK-2026-BABDDE",
       "addedAt": "2026-12-20"
+    },
+    {
+      "city": "Bangalore",
+      "state": "Karnataka",
+      "lat": 12.972,
+      "lon": 77.594,
+      "drugType": "cannabis",
+      "quantityKg": 101.4,
+      "date": "2026-12-20",
+      "sourceName": "Country and Politics",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMizAFBVV95cUxOaWV5UjRqRUcyOG10NDZvYl9BOFZQeEZFbkhGTVJUZDU4Qm1tVi1oUEgwNlRfa1A1TjgzUk43eVZpNGl6UW5SNjNQWVZ4cndJZVFUeEFieU9wOURNX2VsQ2JsODREMG1DcEFZVFpYZU1keldjVUVadnd5NlRVcGplZHlubTdWemlqbGE5OVBfMF9hZWhGLXlXMW5EVWk0c2Q5RGo4bk83bmREb0tET1B3eHg0b3BjOUtPbGRzYUNDTEtDLXhBTVlRcDIzSUU?oc=5",
+      "agency": "NCB",
+      "description": "NCB Seizes 101.4 Kg of Hybrid Ganja Worth Rs.36 Crore at Bengaluru Airport; 10 Arrested",
+      "images": [],
+      "id": "sz-caabbcb3",
+      "caseNo": "NK-2026-CAABBC",
+      "addedAt": "2026-12-22"
+    },
+    {
+      "city": "Guwahati",
+      "state": "Assam",
+      "lat": 26.144,
+      "lon": 91.736,
+      "drugType": "pharma",
+      "quantityKg": 0,
+      "date": "2026-12-20",
+      "sourceName": "The Sentinel - of this Land, for its People",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQSERPb3I4bFM5b1Y5RmxpcXJqVTk0R0E2Q0U3bkFfZmV6R011SnZkSU1Ma3NidThkSXgtcXUtc09aOXp4SklXUkVJb0tWUHY1SFdhcGlzM0pJM0ljNzA2NlgxLXd0TFRGajRtQTdDR0FvQlFjUThGU0FuVFEwNHlpUjdQc3VnOFp6cFIxUWtmbmZYTnZsS3FpZTJKYVBFNmJCOVVhSHB4aWNVMmpPXzZsXzhn0gG_AUFVX3lxTE1SY2lCdGh3OUVuclA3amtuWVBseDFGdEhRbDEzZ1RzV1pRSjdmRy1JLUR0NThtd3BxdFl5cVhsUUJTMExFbWNjaE5YZFVINmc0RWxGdnhkRk5xdmZ6S3Rxc2dxODU2YzEtbGZVdTMzR1Z1b29wUnVzaVc0cjJkYlIwUjZtajFPQUxTOGFwOFAtRXR3ejR0QS1GZUR6ZTFTd2dlOGVyc2ZPMUUzc0EtNEY5c3dCcHFwQlY4LUdWTm9j?oc=5",
+      "agency": "Not stated",
+      "description": "1,500 Bottles of Codeine Syrup Seized in Guwahati, Two Arrested - The Sentinel",
+      "images": [],
+      "drugName": "codeine syrup",
+      "count": 1500,
+      "unit": "bottles",
+      "id": "sz-42e99265",
+      "caseNo": "NK-2026-42E992",
+      "addedAt": "2026-12-22"
     },
     {
       "city": "Delhi",
@@ -84,6 +280,23 @@
       "id": "sz-e03a99b9",
       "caseNo": "NK-2026-E03A99",
       "addedAt": "2026-12-20"
+    },
+    {
+      "city": "Gurgaon",
+      "state": "Haryana",
+      "lat": 28.45,
+      "lon": 77.026,
+      "drugType": "heroin",
+      "quantityKg": 2.25,
+      "date": "2026-12-19",
+      "sourceName": "Hindustan Times",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPMy1WendQZndodnUtLWtzRlF4NEpmWjZQdGoyOWg0RnM1TkQyYnFqa1c3dVdyQXlOUlFUQndTc0JSLUljazgtZ0N6elBVN0VaMU5zQmszU1pUQkxQTmNZUWI4Z1EteTIyTmMzU3RjSEtUZWFZejNkazRaVndJSUhFbDRiUDYzeUp3Q1c3VTdPVUJYLXNuVkJQamJDXzMzajFRMGVUU296dk5JQV9fa00wMXFQVmhIb09LWl9yUHlLYWtJYTBoUjRmenFidnMxY3BxUm9tX2NUdU1GZ9IB3wFBVV95cUxQRzBGaXhPdXd4Q2I4Q0RFeHNUNWhWVmZWb1F1WmtrYXk5eEV4X1NCcGdyejRGbTFVOGphYVp1ZllONi1rQlNuVm1zcDlNZjZUN2NSdmpqS1k1WUo3UkhqeUtUSl93VUZxemxBMDNuZlpwNHVHQi1WNlRzZTcyZFJBVzc3M3dicy1OaXNhX05iTGRGeFJ5eWlUbzRoTnZ0RTlHcGUzTHlxbUR1cXdob0I4ZmlXd1dwWFdqV0NDdTBsdEItalp4YW9EREpHLVZXS3I2cXhUdXF0YlFMRHg4aGNJ?oc=5",
+      "agency": "Not stated",
+      "description": "Woman held with 2.25kg ganja, two men arrested with heroin in Gurugram | Hindustan Times",
+      "images": [],
+      "id": "sz-91bb9e4a",
+      "caseNo": "NK-2026-91BB9E",
+      "addedAt": "2026-12-22"
     },
     {
       "city": "Surat",
@@ -157,6 +370,23 @@
       "addedAt": "2026-12-22"
     },
     {
+      "city": "Indore",
+      "state": "Madhya Pradesh",
+      "lat": 22.72,
+      "lon": 75.868,
+      "drugType": "other",
+      "quantityKg": 16.214,
+      "date": "2026-12-18",
+      "sourceName": "Howl.link",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiO0FVX3lxTE9QdDZFMzFISWZzYW9sZnVSMG5qbmFnRG8yWXNJcUJaYmlYTVZjTmtDYWNLNFlNZ3dCU2x3?oc=5",
+      "agency": "DRI",
+      "description": "Indore: DRI seizes 16.214 kg amphetamine, arrests two",
+      "images": [],
+      "id": "sz-37c999ab",
+      "caseNo": "NK-2026-37C999",
+      "addedAt": "2026-12-22"
+    },
+    {
       "city": "Delhi",
       "state": "Delhi",
       "lat": 28.704,
@@ -206,6 +436,23 @@
       "id": "sz-c6512ab4",
       "caseNo": "NK-2026-C6512A",
       "addedAt": "2026-12-20"
+    },
+    {
+      "city": "Bellary",
+      "state": "Karnataka",
+      "lat": 15.139,
+      "lon": 76.921,
+      "drugType": "cannabis",
+      "quantityKg": 10.0,
+      "date": "2026-12-17",
+      "sourceName": "First India",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxQak1vd01Mb2RIdGp5d2xURXJHZTJtd19yRC1Bdk9uZkhnRDViLUpMelhydnVKck55WUR0MHFuVU1abmlNcDFjbnotcGhsMC1UZ1N0dmFROWxaNFVycVhXU2VMODdkbkExWDZuX0pMM25ZZHlXaThwT0dmektRRFJVOWpGaDlwVHRRcE1OV29oakhDR1d0bzRVUjZOZVg3S093STJOYVIyM3ZFcEVTQkNsZHBwN1I0QTlDRjFnblpnRWFVVnJReTE4bUtVTlJhaERWWWRkaTYxejNzUQ?oc=5",
+      "agency": "Not stated",
+      "description": "Ganja-Laced Chocolates Seized in Karnataka's Ballari; 1,961 Pieces Weighing Nearly 10 Kg Recovered",
+      "images": [],
+      "id": "sz-569a3e4c",
+      "caseNo": "NK-2026-569A3E",
+      "addedAt": "2026-12-22"
     },
     {
       "city": "Patna",
@@ -4068,41 +4315,42 @@
     }
   ],
   "stats": {
-    "total_seizures": 238,
-    "total_quantity_kg": 19077.85,
-    "raids_this_week": 19,
+    "total_seizures": 252,
+    "total_quantity_kg": 19233.21,
+    "raids_this_week": 33,
     "by_state": {
-      "Punjab": 44,
-      "Maharashtra": 30,
-      "Delhi": 27,
-      "Gujarat": 21,
-      "Jammu and Kashmir": 19,
-      "Assam": 15,
+      "Punjab": 45,
+      "Maharashtra": 31,
+      "Delhi": 28,
+      "Jammu and Kashmir": 22,
+      "Gujarat": 22,
+      "Assam": 17,
       "Telangana": 14,
       "Tripura": 13,
       "Uttar Pradesh": 10,
       "Tamil Nadu": 9,
-      "Madhya Pradesh": 7,
+      "Madhya Pradesh": 8,
+      "Haryana": 6,
       "Bihar": 6,
       "Rajasthan": 5,
       "West Bengal": 4,
-      "Haryana": 4,
       "Kerala": 4,
       "Andhra Pradesh": 2,
+      "Karnataka": 2,
       "Odisha": 1,
       "Chhattisgarh": 1,
       "Mizoram": 1,
       "Manipur": 1
     },
     "by_drug_type": {
-      "cannabis": 117,
-      "heroin": 62,
-      "other": 11,
+      "cannabis": 120,
+      "heroin": 68,
+      "other": 12,
       "opium": 11,
+      "pharma": 10,
       "mephedrone": 9,
       "meth": 8,
-      "pharma": 7,
-      "cocaine": 5,
+      "cocaine": 6,
       "mdma": 4,
       "ketamine": 3,
       "precursor": 1
@@ -4111,22 +4359,22 @@
       "2026-09": 9,
       "2026-10": 84,
       "2026-11": 85,
-      "2026-12": 60
+      "2026-12": 74
     },
     "top_locations": [
       {
         "location": "Delhi, Delhi",
         "city": "Delhi",
         "state": "Delhi",
-        "count": 27,
-        "kg": 2705.65
+        "count": 28,
+        "kg": 2706.65
       },
       {
         "location": "Amritsar, Punjab",
         "city": "Amritsar",
         "state": "Punjab",
-        "count": 27,
-        "kg": 350.83
+        "count": 28,
+        "kg": 365.83
       },
       {
         "location": "Hyderabad, Telangana",
@@ -4139,8 +4387,15 @@
         "location": "Mumbai, Maharashtra",
         "city": "Mumbai",
         "state": "Maharashtra",
-        "count": 12,
-        "kg": 585.12
+        "count": 13,
+        "kg": 589.62
+      },
+      {
+        "location": "Ahmedabad, Gujarat",
+        "city": "Ahmedabad",
+        "state": "Gujarat",
+        "count": 11,
+        "kg": 715.56
       },
       {
         "location": "Agartala, Tripura",
@@ -4150,11 +4405,11 @@
         "kg": 308.99
       },
       {
-        "location": "Ahmedabad, Gujarat",
-        "city": "Ahmedabad",
-        "state": "Gujarat",
-        "count": 10,
-        "kg": 713.69
+        "location": "Guwahati, Assam",
+        "city": "Guwahati",
+        "state": "Assam",
+        "count": 9,
+        "kg": 194.04
       },
       {
         "location": "Chennai, Tamil Nadu",
@@ -4162,13 +4417,6 @@
         "state": "Tamil Nadu",
         "count": 9,
         "kg": 137.91
-      },
-      {
-        "location": "Guwahati, Assam",
-        "city": "Guwahati",
-        "state": "Assam",
-        "count": 7,
-        "kg": 194.04
       },
       {
         "location": "Anantnag, Jammu and Kashmir",
@@ -4186,5 +4434,5 @@
       }
     ]
   },
-  "lastUpdated": "2026-12-20T17:27:03+00:00"
+  "lastUpdated": "2026-12-22T19:34:36+00:00"
 }
