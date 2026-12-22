@@ -82,6 +82,8 @@ Read `DESIGN.md` and `PRODUCT.md` first. Highlights that must be respected:
 
 When working on frontend code, the `impeccable` design skill at `.github/skills/impeccable/SKILL.md` is available — invoke it for craft/audit/polish work, or for any new component that needs design judgment.
 
+For any visual work (UI, the map, 3D models, screenshots or demo media): Make visuals look better.
+
 ---
 
 ## Deployment
