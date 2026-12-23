@@ -294,7 +294,7 @@ def build(rows, geo: Geocoder, since: str):
     if outliers:
         print(f"left out {len(outliers)} rows over {MAX_KG:,} kg (unit mix-ups?):\n  " + "\n  ".join(outliers[:20]))
     countries = {
-        k: {"name": v["name"], "years": {y: {"seizures": s["seizures"], "kg": round(s["kg"], 1)} for y, s in sorted(v["years"].items())}}
+        k: {"name": v["name"], "n3": geo.countries.get(k, {}).get("n3", ""), "years": {y: {"seizures": s["seizures"], "kg": round(s["kg"], 1)} for y, s in sorted(v["years"].items())}}
         for k, v in sorted(totals.items())
     }
     return seizures, countries

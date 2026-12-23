@@ -43,6 +43,19 @@ export interface StateSummary {
   kg: number;
   count: number;
   supply: number;
+  /** A country from the UNODC data: kg and count are its yearly totals for this year. */
+  year?: string;
+}
+
+/** A country's government-reported seizures for one year (UNODC): its block rises by the kg. */
+export interface CountryTotal {
+  /** ISO numeric code, matched to the world outline's id. */
+  n3: string;
+  iso3: string;
+  name: string;
+  kg: number;
+  seizures: number;
+  year: string;
 }
 
 /** The festival tab's NEW YEAR WATCH: party busts as towers, last season as ghosts. */
@@ -168,6 +181,8 @@ interface MapState {
   kg: number;
   count: number;
   supply: number;
+  /** Set on a country block (UNODC data), not an Indian state. */
+  country?: CountryTotal;
 }
 
 interface Cluster {
@@ -237,6 +252,8 @@ type Pick =
 /** How high an open state's floor stands, under its towers. */
 const FLOOR = 0.14;
 const heightOf = (kg: number) => (kg > 0 ? 0.25 + 0.62 * Math.log10(1 + kg) : 0.12);
+/** Countries are big and report whole years, so their blocks rise more gently than a state's. */
+const countryHeight = (kg: number) => (kg > 0 ? 0.15 + 0.38 * Math.log10(1 + kg) : 0.12);
 const ORDER: Record<ClusterKind, number> = { lab: 0, sea: 1, air: 2, stage: 3, club: 4, villa: 5, beach: 6, cruise: 7, ring: 8 };
 
 export class FlatMap {
@@ -275,6 +292,10 @@ export class FlatMap {
   /** Each opened state's tower grid, built the first time it is opened. */
   private grids = new Map<MapState, CityGrid>();
   private staleGrids = new Set<MapState>();
+
+  private worldTopo: Topology | null = null;
+  private countryList: CountryTotal[] = [];
+  private countryStates: MapState[] = [];
 
   private watchRoot = new THREE.Group();
   private watch: WatchMarks | null = null;
@@ -365,6 +386,15 @@ export class FlatMap {
     }
   }
 
+  /** Countries with government-reported seizures (UNODC): each rises as a block by its kg. */
+  setCountries(list: CountryTotal[]) {
+    this.countryList = list;
+    if (this.loaded) {
+      this.buildCountries();
+      this.rebuild();
+    }
+  }
+
   /** Raise the NEW YEAR WATCH towers (festival map), or take them down with null. */
   setWatch(w: WatchMarks | null) {
     this.watch = w;
@@ -403,7 +433,8 @@ export class FlatMap {
     this.markSelected();
     if (!s || !hub) return;
     this.setOpenProducer(null);
-    if (this.scope === 'world') this.setScope('india', false);
+    if (this.scope === 'world' && !hub.state?.country) this.setScope('india', false);
+    if (this.scope === 'india' && hub.state?.country) this.setScope('world', false);
     if (hub.state !== this.focus) this.focusState(hub.state, false);
     const cluster = hub.clusters.find((c) => c.recs.includes(s));
     if (cluster && !this.layerOn(cluster.kind)) {
@@ -661,8 +692,9 @@ export class FlatMap {
   }
 
   focusStateByName(name: string | null) {
-    if (name && this.scope === 'world') this.setScope('india', false);
     const st = name ? this.states.find((s) => s.name === name) ?? null : null;
+    if (st && !st.country && this.scope === 'world') this.setScope('india', false);
+    if (st?.country && this.scope === 'india') this.setScope('world', false);
     this.dropCaseOutside(st);
     this.focusState(st);
     if (!name) this.goHome();
@@ -794,6 +826,7 @@ export class FlatMap {
       if (this.disposed) return;
       this.buildWorld(world);
       this.buildIndia(india);
+      this.buildCountries();
       this.loaded = true;
       this.rebuild();
       this.buildWatch();
@@ -804,6 +837,7 @@ export class FlatMap {
   }
 
   private buildWorld(world: Topology) {
+    this.worldTopo = world;
     const wobj = world.objects.countries as GeometryCollection;
     const name = (g: GeometryObject) => (g.properties as { name?: string } | undefined)?.name;
     const notIndia = (g: GeometryObject) => name(g) !== 'India';
@@ -906,7 +940,7 @@ export class FlatMap {
   }
 
   /** A state block of unit depth; its height is set by scaling, so it can grow with the data. */
-  private buildState(name: string, feature: GeoJSON.Feature): MapState {
+  private buildState(name: string, feature: GeoJSON.Feature, withDistricts = true): MapState {
     // Merging districts leaves hairline gaps as tiny holes and islets; drop them.
     const polys = polygonsOf(feature.geometry)
       .filter((p) => ringArea(p[0]) > 0.004)
@@ -920,14 +954,47 @@ export class FlatMap {
     const block = new THREE.Mesh(geo, [top, side]);
     block.rotation.x = -Math.PI / 2; // extrude runs along +z in shape space
     const outline = new THREE.LineSegments(lineGeometry(polys.flat(), 0), lineMat(0xffffff, 0.85));
-    const districts = new THREE.LineSegments(lineGeometry(this.districtLines(name), 0), lineMat(0xffffff, 0.1));
+    const districts = new THREE.LineSegments(lineGeometry(withDistricts ? this.districtLines(name) : [], 0), lineMat(0xffffff, 0.1));
     const group = new THREE.Group();
     group.add(block, outline, districts);
-    const [[w, s], [e, n]] = geoBounds(feature);
+    const [[w, s], [e0, n]] = geoBounds(feature);
+    const e = e0 < w ? 180 : e0; // Russia crosses the antimeridian: frame the part on this side of it
     const h = heightOf(0);
     const st: MapState = { name, feature, bounds: [w, s, e, n], group, block, outline, districts, top, side, h, hTo: h, lift: 0, liftTo: 0, kg: 0, count: 0, supply: 0 };
     block.userData.state = st;
     return st;
+  }
+
+  /** One block per country in the UNODC data (India keeps its states; crop countries keep their red blocks). */
+  private buildCountries() {
+    for (const st of this.countryStates) {
+      this.scene.remove(st.group);
+      st.group.traverse((o) => {
+        const m = o as THREE.Mesh;
+        m.geometry?.dispose();
+        (Array.isArray(m.material) ? m.material : m.material ? [m.material] : []).forEach((x) => x.dispose());
+      });
+      const g = this.grids.get(st);
+      if (g) { this.scene.remove(g.mesh); g.mesh.geometry.dispose(); (g.mesh.material as THREE.Material).dispose(); this.grids.delete(st); }
+    }
+    this.states = this.states.filter((st) => !st.country);
+    if (this.focus?.country) this.focus = null;
+    this.countryStates = [];
+    this.stateCache.clear();
+    const world = this.worldTopo;
+    if (!world) return;
+    const wobj = world.objects.countries as GeometryCollection;
+    const crops = new Set(PRODUCERS.map((p) => p.country));
+    for (const c of this.countryList) {
+      const g = wobj.geometries.find((x) => String(x.id) === c.n3);
+      const outlineName = (g?.properties as { name?: string } | undefined)?.name ?? '';
+      if (!g || c.n3 === '356' || crops.has(outlineName)) continue;
+      const st = this.buildState(c.name, topoFeature(world, g) as GeoJSON.Feature, false);
+      st.country = c;
+      this.scene.add(st.group);
+      this.states.push(st);
+      this.countryStates.push(st);
+    }
   }
 
   private stateAt(lat: number, lon: number) {
@@ -1109,7 +1176,7 @@ export class FlatMap {
       const st = s.atSea ? null : this.stateAt(s.location.lat, s.location.lon);
       if (st) { st.kg += s.quantityKg || 0; st.count += 1; }
     }
-    for (const st of this.states) st.hTo = heightOf(st.kg);
+    for (const st of this.states) st.hTo = st.country ? countryHeight(Math.max(st.kg, st.country.kg)) : heightOf(st.kg);
 
     // One hub per city (or per bust at sea).
     const byKey = new Map<string, Hub>();
@@ -1427,7 +1494,9 @@ export class FlatMap {
     this.focus = st;
     if (st && this.loaded) this.gridFor(st);
     this.applyFocus();
-    this.cb.onFocus(st ? { name: st.name, kg: st.kg, count: st.count, supply: st.supply } : null);
+    this.cb.onFocus(st ? (st.country
+      ? { name: st.name, kg: st.country.kg, count: st.country.seizures, supply: 0, year: st.country.year }
+      : { name: st.name, kg: st.kg, count: st.count, supply: st.supply }) : null);
     if (st && flyTo) {
       // Swoop in low over the state, so its towers rise in front of the camera, framing all its markers.
       const v = this.stateView(st, false);
@@ -1589,7 +1658,8 @@ export class FlatMap {
     else if ('producer' in p) this.showProducer(p.producer.country);
     else if (p.state) {
       this.setOpenProducer(null);
-      if (this.scope === 'world') this.setScope('india', false);
+      if (this.scope === 'world' && !p.state.country) this.setScope('india', false);
+      if (this.scope === 'india' && p.state.country) this.setScope('world', false);
       const next = p.state === this.focus ? null : p.state;
       this.dropCaseOutside(next);
       this.focusState(next);

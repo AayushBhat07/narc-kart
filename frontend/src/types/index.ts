@@ -36,6 +36,8 @@ export interface Seizure {
   atSea?: boolean;
   /** Day the daily updater added the record (YYYY-MM-DD). */
   addedAt?: string;
+  /** Outside India: a government-reported seizure from UNODC (public/data_world.json). */
+  country?: string;
 }
 
 export interface FilterState {

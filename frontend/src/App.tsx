@@ -24,6 +24,7 @@ import { useAttractMode } from './hooks/useAttractMode';
 import { Seizure } from './types';
 import { loadSeaBusts } from './utils/supply';
 import { buildWatch, isPartyBust, loadNewYearBusts, watchForced, watchWindow } from './utils/newYearWatch';
+import { loadWorld, type WorldData } from './utils/world';
 import { formatHaul, haulWeight, drugLabel } from './utils/haul';
 
 import { sweepOf, shortDay } from './utils/freshness';
@@ -81,9 +82,21 @@ export function App() {
       .catch((err) => console.warn('[map] sea busts failed to load', err))
       .finally(() => setSeaReady(true));
   }, []);
+  // The world layer (UNODC): every country's totals raise its block; a country's busts load when it is opened.
+  const [world, setWorld] = useState<WorldData | null>(null);
+  useEffect(() => {
+    loadWorld()
+      .then(setWorld)
+      .catch((err) => console.warn('[map] world seizures failed to load', err));
+  }, []);
+  const [focusName, setFocusName] = useState<string | null>(null);
+  const countryBusts = useMemo(
+    () => (world && focusName ? applyFilterState(world.busts.filter((s) => s.country === focusName), filters) : []),
+    [world, focusName, filters]
+  );
   const mainMapSeizures = useMemo(
-    () => [...seizures, ...applyFilterState(seaBusts, filters)],
-    [seizures, seaBusts, filters]
+    () => [...seizures, ...applyFilterState(seaBusts, filters), ...countryBusts],
+    [seizures, seaBusts, filters, countryBusts]
   );
   // NEW YEAR WATCH (festival tab, Dec 20 to Jan 2; ?nyw shows it any day).
   const [watchWin] = useState(() => watchWindow(Date.now(), watchForced()));
@@ -218,7 +231,6 @@ export function App() {
   const closePanel = useCallback(() => setActiveTab('radar'), []);
 
   // ── Shareable links: the URL hash mirrors what is open (utils/deepLink.ts) ──
-  const [focusName, setFocusName] = useState<string | null>(null);
   const [focusRequest, setFocusRequest] = useState<{ name: string | null; at: number } | null>(null);
   const routed = useRef(false);
 
@@ -376,6 +388,7 @@ export function App() {
               focusState={focusRequest}
               onFocusChange={setFocusName}
               watch={isRave ? watch : null}
+              countries={world?.countries}
             />
           </Suspense>
         </ErrorBoundary>

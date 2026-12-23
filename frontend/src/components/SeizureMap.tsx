@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Seizure } from '../types';
-import { FlatMap, HAS_MODELS, type MapLayers, type MapScope, type StateSummary } from './map/FlatMap';
+import { FlatMap, HAS_MODELS, type CountryTotal, type MapLayers, type MapScope, type StateSummary } from './map/FlatMap';
 import { traceFor, type Trace } from '../utils/trace';
 import { formatHaul, drugLabel } from '../utils/haul';
 import { ProducerCard } from './ProducerCard';
@@ -37,6 +37,8 @@ interface Props {
   onFocusChange?: (name: string | null) => void;
   /** Festival map, Dec 20 to Jan 2: the NEW YEAR WATCH towers and strip. */
   watch?: Watch | null;
+  /** Countries with UNODC seizure totals: their blocks rise on the main map. */
+  countries?: CountryTotal[];
 }
 
 const formatKg = (kg: number) => (kg >= 1000 ? `${(kg / 1000).toFixed(1)}T` : `${Math.round(kg * 10) / 10}KG`);
@@ -47,7 +49,7 @@ const Glyph = ({ d }: { d: string }) => (
   <svg className={styles.glyph} viewBox="0 0 16 12" aria-hidden="true"><path d={d} /></svg>
 );
 
-export function SeizureMap({ seizures, selected, onSelect, onDeselect, mode = 'main', panelOpen = false, pulseIds, freshIds, timeline = false, showProducer, focusState, onFocusChange, watch = null }: Props) {
+export function SeizureMap({ seizures, selected, onSelect, onDeselect, mode = 'main', panelOpen = false, pulseIds, freshIds, timeline = false, showProducer, focusState, onFocusChange, watch = null, countries }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<FlatMap | null>(null);
   const onSelectRef = useRef(onSelect);
@@ -100,6 +102,7 @@ export function SeizureMap({ seizures, selected, onSelect, onDeselect, mode = 'm
     [watch, mode],
   );
   useEffect(() => { mapRef.current?.setWatch(watchMarks); }, [watchMarks]);
+  useEffect(() => { mapRef.current?.setCountries(mode === 'main' ? countries ?? [] : []); }, [countries, mode]);
 
   const playTrace = (s: Seizure, info: Trace) => {
     setTrace({ info, step: 0 });
@@ -173,7 +176,7 @@ export function SeizureMap({ seizures, selected, onSelect, onDeselect, mode = 'm
       {focus && (
         <div className={styles.chip}>
           <span>{focus.name.toUpperCase()}</span>
-          <b>{focus.kg > 0 ? `${formatKg(focus.kg)} seized · ` : ''}{focus.count} {focus.count === 1 ? 'bust' : 'busts'}</b>
+          <b>{focus.kg > 0 ? `${formatKg(focus.kg)} seized · ` : ''}{focus.count.toLocaleString('en-IN')} {focus.count === 1 ? 'bust' : 'busts'}{focus.year ? ` in ${focus.year} · UNODC` : ''}</b>
           <button type="button" aria-label="Close state" onClick={() => mapRef.current?.focusStateByName(null)}>×</button>
         </div>
       )}
@@ -213,6 +216,7 @@ export function SeizureMap({ seizures, selected, onSelect, onDeselect, mode = 'm
           <i><span className={styles.dot} />CITY · DOT COLOUR = BIGGEST BUST</i>
           {HAS_MODELS[mode] && <i><Glyph d={GLYPH_SEA} />CLICK A STATE TO OPEN ITS {isMain ? 'BOATS · SHIPS · JETS · LABS' : 'STAGES · CLUBS · VILLAS · BEACHES'}</i>}
           {isMain && <i><span className={styles.hatch} />RED = WHERE COCA AND OPIUM ARE GROWN · CLICK ONE TO SEE ITS CROP</i>}
+          {isMain && !!countries?.length && <i><span className={styles.wall} />OTHER COUNTRIES = SEIZURES GOVERNMENTS REPORTED TO UNODC · CLICK ONE FOR ITS 10 KG+ BUSTS</i>}
           <i>DRAG TO MOVE · SCROLL TO ZOOM · RIGHT-DRAG TO TILT</i>
         </div>
       )}

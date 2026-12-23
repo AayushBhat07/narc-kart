@@ -3,1500 +3,1750 @@
 "countries": {
 "ABW": {
 "iso2": "AW",
+"n3": "533",
 "name": "Aruba",
 "lat": 12.5,
 "lon": -69.967
 },
 "AFG": {
 "iso2": "AF",
+"n3": "004",
 "name": "Afghanistan",
 "lat": 33,
 "lon": 65
 },
 "AGO": {
 "iso2": "AO",
+"n3": "024",
 "name": "Angola",
 "lat": -12.5,
 "lon": 18.5
 },
 "AIA": {
 "iso2": "AI",
+"n3": "660",
 "name": "Anguilla",
 "lat": 18.25,
 "lon": -63.167
 },
 "ALA": {
 "iso2": "AX",
+"n3": "248",
 "name": "Åland Islands",
 "lat": 60.117,
 "lon": 19.9
 },
 "ALB": {
 "iso2": "AL",
+"n3": "008",
 "name": "Albania",
 "lat": 41,
 "lon": 20
 },
 "AND": {
 "iso2": "AD",
+"n3": "020",
 "name": "Andorra",
 "lat": 42.5,
 "lon": 1.5
 },
 "ARE": {
 "iso2": "AE",
+"n3": "784",
 "name": "United Arab Emirates",
 "lat": 24,
 "lon": 54
 },
 "ARG": {
 "iso2": "AR",
+"n3": "032",
 "name": "Argentina",
 "lat": -34,
 "lon": -64
 },
 "ARM": {
 "iso2": "AM",
+"n3": "051",
 "name": "Armenia",
 "lat": 40,
 "lon": 45
 },
 "ASM": {
 "iso2": "AS",
+"n3": "016",
 "name": "American Samoa",
 "lat": -14.333,
 "lon": -170
 },
 "ATA": {
 "iso2": "AQ",
+"n3": "010",
 "name": "Antarctica",
 "lat": -90,
 "lon": 0
 },
 "ATF": {
 "iso2": "TF",
+"n3": "260",
 "name": "French Southern and Antarctic Lands",
 "lat": -49.25,
 "lon": 69.167
 },
 "ATG": {
 "iso2": "AG",
+"n3": "028",
 "name": "Antigua and Barbuda",
 "lat": 17.05,
 "lon": -61.8
 },
 "AUS": {
 "iso2": "AU",
+"n3": "036",
 "name": "Australia",
 "lat": -27,
 "lon": 133
 },
 "AUT": {
 "iso2": "AT",
+"n3": "040",
 "name": "Austria",
 "lat": 47.333,
 "lon": 13.333
 },
 "AZE": {
 "iso2": "AZ",
+"n3": "031",
 "name": "Azerbaijan",
 "lat": 40.5,
 "lon": 47.5
 },
 "BDI": {
 "iso2": "BI",
+"n3": "108",
 "name": "Burundi",
 "lat": -3.5,
 "lon": 30
 },
 "BEL": {
 "iso2": "BE",
+"n3": "056",
 "name": "Belgium",
 "lat": 50.833,
 "lon": 4
 },
 "BEN": {
 "iso2": "BJ",
+"n3": "204",
 "name": "Benin",
 "lat": 9.5,
 "lon": 2.25
 },
 "BFA": {
 "iso2": "BF",
+"n3": "854",
 "name": "Burkina Faso",
 "lat": 13,
 "lon": -2
 },
 "BGD": {
 "iso2": "BD",
+"n3": "050",
 "name": "Bangladesh",
 "lat": 24,
 "lon": 90
 },
 "BGR": {
 "iso2": "BG",
+"n3": "100",
 "name": "Bulgaria",
 "lat": 43,
 "lon": 25
 },
 "BHR": {
 "iso2": "BH",
+"n3": "048",
 "name": "Bahrain",
 "lat": 26,
 "lon": 50.55
 },
 "BHS": {
 "iso2": "BS",
+"n3": "044",
 "name": "Bahamas",
 "lat": 24.25,
 "lon": -76
 },
 "BIH": {
 "iso2": "BA",
+"n3": "070",
 "name": "Bosnia and Herzegovina",
 "lat": 44,
 "lon": 18
 },
 "BLM": {
 "iso2": "BL",
+"n3": "652",
 "name": "Saint Barthélemy",
 "lat": 18.5,
 "lon": -63.417
 },
 "SHN": {
 "iso2": "SH",
+"n3": "654",
 "name": "Saint Helena, Ascension and Tristan da Cunha",
 "lat": -15.95,
 "lon": -5.72
 },
 "BLR": {
 "iso2": "BY",
+"n3": "112",
 "name": "Belarus",
 "lat": 53,
 "lon": 28
 },
 "BLZ": {
 "iso2": "BZ",
+"n3": "084",
 "name": "Belize",
 "lat": 17.25,
 "lon": -88.75
 },
 "BMU": {
 "iso2": "BM",
+"n3": "060",
 "name": "Bermuda",
 "lat": 32.333,
 "lon": -64.75
 },
 "BOL": {
 "iso2": "BO",
+"n3": "068",
 "name": "Bolivia",
 "lat": -17,
 "lon": -65
 },
 "BES": {
 "iso2": "BQ",
+"n3": "535",
 "name": "Caribbean Netherlands",
 "lat": 12.18,
 "lon": -68.25
 },
 "BRA": {
 "iso2": "BR",
+"n3": "076",
 "name": "Brazil",
 "lat": -10,
 "lon": -55
 },
 "BRB": {
 "iso2": "BB",
+"n3": "052",
 "name": "Barbados",
 "lat": 13.167,
 "lon": -59.533
 },
 "BRN": {
 "iso2": "BN",
+"n3": "096",
 "name": "Brunei",
 "lat": 4.5,
 "lon": 114.667
 },
 "BTN": {
 "iso2": "BT",
+"n3": "064",
 "name": "Bhutan",
 "lat": 27.5,
 "lon": 90.5
 },
 "BVT": {
 "iso2": "BV",
+"n3": "074",
 "name": "Bouvet Island",
 "lat": -54.433,
 "lon": 3.4
 },
 "BWA": {
 "iso2": "BW",
+"n3": "072",
 "name": "Botswana",
 "lat": -22,
 "lon": 24
 },
 "CAF": {
 "iso2": "CF",
+"n3": "140",
 "name": "Central African Republic",
 "lat": 7,
 "lon": 21
 },
 "CAN": {
 "iso2": "CA",
+"n3": "124",
 "name": "Canada",
 "lat": 60,
 "lon": -95
 },
 "CCK": {
 "iso2": "CC",
+"n3": "166",
 "name": "Cocos (Keeling) Islands",
 "lat": -12.5,
 "lon": 96.833
 },
 "CHE": {
 "iso2": "CH",
+"n3": "756",
 "name": "Switzerland",
 "lat": 47,
 "lon": 8
 },
 "CHL": {
 "iso2": "CL",
+"n3": "152",
 "name": "Chile",
 "lat": -30,
 "lon": -71
 },
 "CHN": {
 "iso2": "CN",
+"n3": "156",
 "name": "China",
 "lat": 35,
 "lon": 105
 },
 "CIV": {
 "iso2": "CI",
+"n3": "384",
 "name": "Ivory Coast",
 "lat": 8,
 "lon": -5
 },
 "CMR": {
 "iso2": "CM",
+"n3": "120",
 "name": "Cameroon",
 "lat": 6,
 "lon": 12
 },
 "COD": {
 "iso2": "CD",
+"n3": "180",
 "name": "DR Congo",
 "lat": 0,
 "lon": 25
 },
 "COG": {
 "iso2": "CG",
+"n3": "178",
 "name": "Republic of the Congo",
 "lat": -1,
 "lon": 15
 },
 "COK": {
 "iso2": "CK",
+"n3": "184",
 "name": "Cook Islands",
 "lat": -21.233,
 "lon": -159.767
 },
 "COL": {
 "iso2": "CO",
+"n3": "170",
 "name": "Colombia",
 "lat": 4,
 "lon": -72
 },
 "COM": {
 "iso2": "KM",
+"n3": "174",
 "name": "Comoros",
 "lat": -12.167,
 "lon": 44.25
 },
 "CPV": {
 "iso2": "CV",
+"n3": "132",
 "name": "Cape Verde",
 "lat": 16,
 "lon": -24
 },
 "CRI": {
 "iso2": "CR",
+"n3": "188",
 "name": "Costa Rica",
 "lat": 10,
 "lon": -84
 },
 "CUB": {
 "iso2": "CU",
+"n3": "192",
 "name": "Cuba",
 "lat": 21.5,
 "lon": -80
 },
 "CUW": {
 "iso2": "CW",
+"n3": "531",
 "name": "Curaçao",
 "lat": 12.117,
 "lon": -68.933
 },
 "CXR": {
 "iso2": "CX",
+"n3": "162",
 "name": "Christmas Island",
 "lat": -10.5,
 "lon": 105.667
 },
 "CYM": {
 "iso2": "KY",
+"n3": "136",
 "name": "Cayman Islands",
 "lat": 19.5,
 "lon": -80.5
 },
 "CYP": {
 "iso2": "CY",
+"n3": "196",
 "name": "Cyprus",
 "lat": 35,
 "lon": 33
 },
 "CZE": {
 "iso2": "CZ",
+"n3": "203",
 "name": "Czechia",
 "lat": 49.75,
 "lon": 15.5
 },
 "DEU": {
 "iso2": "DE",
+"n3": "276",
 "name": "Germany",
 "lat": 51,
 "lon": 9
 },
 "DJI": {
 "iso2": "DJ",
+"n3": "262",
 "name": "Djibouti",
 "lat": 11.5,
 "lon": 43
 },
 "DMA": {
 "iso2": "DM",
+"n3": "212",
 "name": "Dominica",
 "lat": 15.417,
 "lon": -61.333
 },
 "DNK": {
 "iso2": "DK",
+"n3": "208",
 "name": "Denmark",
 "lat": 56,
 "lon": 10
 },
 "DOM": {
 "iso2": "DO",
+"n3": "214",
 "name": "Dominican Republic",
 "lat": 19,
 "lon": -70.667
 },
 "DZA": {
 "iso2": "DZ",
+"n3": "012",
 "name": "Algeria",
 "lat": 28,
 "lon": 3
 },
 "ECU": {
 "iso2": "EC",
+"n3": "218",
 "name": "Ecuador",
 "lat": -2,
 "lon": -77.5
 },
 "EGY": {
 "iso2": "EG",
+"n3": "818",
 "name": "Egypt",
 "lat": 27,
 "lon": 30
 },
 "ERI": {
 "iso2": "ER",
+"n3": "232",
 "name": "Eritrea",
 "lat": 15,
 "lon": 39
 },
 "ESH": {
 "iso2": "EH",
+"n3": "732",
 "name": "Western Sahara",
 "lat": 24.5,
 "lon": -13
 },
 "ESP": {
 "iso2": "ES",
+"n3": "724",
 "name": "Spain",
 "lat": 40,
 "lon": -4
 },
 "EST": {
 "iso2": "EE",
+"n3": "233",
 "name": "Estonia",
 "lat": 59,
 "lon": 26
 },
 "ETH": {
 "iso2": "ET",
+"n3": "231",
 "name": "Ethiopia",
 "lat": 8,
 "lon": 38
 },
 "FIN": {
 "iso2": "FI",
+"n3": "246",
 "name": "Finland",
 "lat": 64,
 "lon": 26
 },
 "FJI": {
 "iso2": "FJ",
+"n3": "242",
 "name": "Fiji",
 "lat": -18,
 "lon": 175
 },
 "FLK": {
 "iso2": "FK",
+"n3": "238",
 "name": "Falkland Islands",
 "lat": -51.75,
 "lon": -59
 },
 "FRA": {
 "iso2": "FR",
+"n3": "250",
 "name": "France",
 "lat": 46,
 "lon": 2
 },
 "FRO": {
 "iso2": "FO",
+"n3": "234",
 "name": "Faroe Islands",
 "lat": 62,
 "lon": -7
 },
 "FSM": {
 "iso2": "FM",
+"n3": "583",
 "name": "Micronesia",
 "lat": 6.917,
 "lon": 158.25
 },
 "GAB": {
 "iso2": "GA",
+"n3": "266",
 "name": "Gabon",
 "lat": -1,
 "lon": 11.75
 },
 "GBR": {
 "iso2": "GB",
+"n3": "826",
 "name": "United Kingdom",
 "lat": 54,
 "lon": -2
 },
 "GEO": {
 "iso2": "GE",
+"n3": "268",
 "name": "Georgia",
 "lat": 42,
 "lon": 43.5
 },
 "GGY": {
 "iso2": "GG",
+"n3": "831",
 "name": "Guernsey",
 "lat": 49.467,
 "lon": -2.583
 },
 "GHA": {
 "iso2": "GH",
+"n3": "288",
 "name": "Ghana",
 "lat": 8,
 "lon": -2
 },
 "GIB": {
 "iso2": "GI",
+"n3": "292",
 "name": "Gibraltar",
 "lat": 36.133,
 "lon": -5.35
 },
 "GIN": {
 "iso2": "GN",
+"n3": "324",
 "name": "Guinea",
 "lat": 11,
 "lon": -10
 },
 "GLP": {
 "iso2": "GP",
+"n3": "312",
 "name": "Guadeloupe",
 "lat": 16.25,
 "lon": -61.583
 },
 "GMB": {
 "iso2": "GM",
+"n3": "270",
 "name": "Gambia",
 "lat": 13.467,
 "lon": -16.567
 },
 "GNB": {
 "iso2": "GW",
+"n3": "624",
 "name": "Guinea-Bissau",
 "lat": 12,
 "lon": -15
 },
 "GNQ": {
 "iso2": "GQ",
+"n3": "226",
 "name": "Equatorial Guinea",
 "lat": 2,
 "lon": 10
 },
 "GRC": {
 "iso2": "GR",
+"n3": "300",
 "name": "Greece",
 "lat": 39,
 "lon": 22
 },
 "GRD": {
 "iso2": "GD",
+"n3": "308",
 "name": "Grenada",
 "lat": 12.117,
 "lon": -61.667
 },
 "GRL": {
 "iso2": "GL",
+"n3": "304",
 "name": "Greenland",
 "lat": 72,
 "lon": -40
 },
 "GTM": {
 "iso2": "GT",
+"n3": "320",
 "name": "Guatemala",
 "lat": 15.5,
 "lon": -90.25
 },
 "GUF": {
 "iso2": "GF",
+"n3": "254",
 "name": "French Guiana",
 "lat": 4,
 "lon": -53
 },
 "GUM": {
 "iso2": "GU",
+"n3": "316",
 "name": "Guam",
 "lat": 13.467,
 "lon": 144.783
 },
 "GUY": {
 "iso2": "GY",
+"n3": "328",
 "name": "Guyana",
 "lat": 5,
 "lon": -59
 },
 "HKG": {
 "iso2": "HK",
+"n3": "344",
 "name": "Hong Kong",
 "lat": 22.267,
 "lon": 114.188
 },
 "HMD": {
 "iso2": "HM",
+"n3": "334",
 "name": "Heard Island and McDonald Islands",
 "lat": -53.1,
 "lon": 72.517
 },
 "HND": {
 "iso2": "HN",
+"n3": "340",
 "name": "Honduras",
 "lat": 15,
 "lon": -86.5
 },
 "HRV": {
 "iso2": "HR",
+"n3": "191",
 "name": "Croatia",
 "lat": 45.167,
 "lon": 15.5
 },
 "HTI": {
 "iso2": "HT",
+"n3": "332",
 "name": "Haiti",
 "lat": 19,
 "lon": -72.417
 },
 "HUN": {
 "iso2": "HU",
+"n3": "348",
 "name": "Hungary",
 "lat": 47,
 "lon": 20
 },
 "IDN": {
 "iso2": "ID",
+"n3": "360",
 "name": "Indonesia",
 "lat": -5,
 "lon": 120
 },
 "IMN": {
 "iso2": "IM",
+"n3": "833",
 "name": "Isle of Man",
 "lat": 54.25,
 "lon": -4.5
 },
 "IND": {
 "iso2": "IN",
+"n3": "356",
 "name": "India",
 "lat": 20,
 "lon": 77
 },
 "IOT": {
 "iso2": "IO",
+"n3": "086",
 "name": "British Indian Ocean Territory",
 "lat": -6,
 "lon": 71.5
 },
 "IRL": {
 "iso2": "IE",
+"n3": "372",
 "name": "Ireland",
 "lat": 53,
 "lon": -8
 },
 "IRN": {
 "iso2": "IR",
+"n3": "364",
 "name": "Iran",
 "lat": 32,
 "lon": 53
 },
 "IRQ": {
 "iso2": "IQ",
+"n3": "368",
 "name": "Iraq",
 "lat": 33,
 "lon": 44
 },
 "ISL": {
 "iso2": "IS",
+"n3": "352",
 "name": "Iceland",
 "lat": 65,
 "lon": -18
 },
 "ISR": {
 "iso2": "IL",
+"n3": "376",
 "name": "Israel",
 "lat": 31.47,
 "lon": 35.13
 },
 "ITA": {
 "iso2": "IT",
+"n3": "380",
 "name": "Italy",
 "lat": 42.833,
 "lon": 12.833
 },
 "JAM": {
 "iso2": "JM",
+"n3": "388",
 "name": "Jamaica",
 "lat": 18.25,
 "lon": -77.5
 },
 "JEY": {
 "iso2": "JE",
+"n3": "832",
 "name": "Jersey",
 "lat": 49.25,
 "lon": -2.167
 },
 "JOR": {
 "iso2": "JO",
+"n3": "400",
 "name": "Jordan",
 "lat": 31,
 "lon": 36
 },
 "JPN": {
 "iso2": "JP",
+"n3": "392",
 "name": "Japan",
 "lat": 36,
 "lon": 138
 },
 "KAZ": {
 "iso2": "KZ",
+"n3": "398",
 "name": "Kazakhstan",
 "lat": 48,
 "lon": 68
 },
 "KEN": {
 "iso2": "KE",
+"n3": "404",
 "name": "Kenya",
 "lat": 1,
 "lon": 38
 },
 "KGZ": {
 "iso2": "KG",
+"n3": "417",
 "name": "Kyrgyzstan",
 "lat": 41,
 "lon": 75
 },
 "KHM": {
 "iso2": "KH",
+"n3": "116",
 "name": "Cambodia",
 "lat": 13,
 "lon": 105
 },
 "KIR": {
 "iso2": "KI",
+"n3": "296",
 "name": "Kiribati",
 "lat": 1.417,
 "lon": 173
 },
 "KNA": {
 "iso2": "KN",
+"n3": "659",
 "name": "Saint Kitts and Nevis",
 "lat": 17.333,
 "lon": -62.75
 },
 "KOR": {
 "iso2": "KR",
+"n3": "410",
 "name": "South Korea",
 "lat": 37,
 "lon": 127.5
 },
 "UNK": {
 "iso2": "XK",
+"n3": "",
 "name": "Kosovo",
 "lat": 42.667,
 "lon": 21.167
 },
 "KWT": {
 "iso2": "KW",
+"n3": "414",
 "name": "Kuwait",
 "lat": 29.5,
 "lon": 45.75
 },
 "LAO": {
 "iso2": "LA",
+"n3": "418",
 "name": "Laos",
 "lat": 18,
 "lon": 105
 },
 "LBN": {
 "iso2": "LB",
+"n3": "422",
 "name": "Lebanon",
 "lat": 33.833,
 "lon": 35.833
 },
 "LBR": {
 "iso2": "LR",
+"n3": "430",
 "name": "Liberia",
 "lat": 6.5,
 "lon": -9.5
 },
 "LBY": {
 "iso2": "LY",
+"n3": "434",
 "name": "Libya",
 "lat": 25,
 "lon": 17
 },
 "LCA": {
 "iso2": "LC",
+"n3": "662",
 "name": "Saint Lucia",
 "lat": 13.883,
 "lon": -60.967
 },
 "LIE": {
 "iso2": "LI",
+"n3": "438",
 "name": "Liechtenstein",
 "lat": 47.267,
 "lon": 9.533
 },
 "LKA": {
 "iso2": "LK",
+"n3": "144",
 "name": "Sri Lanka",
 "lat": 7,
 "lon": 81
 },
 "LSO": {
 "iso2": "LS",
+"n3": "426",
 "name": "Lesotho",
 "lat": -29.5,
 "lon": 28.5
 },
 "LTU": {
 "iso2": "LT",
+"n3": "440",
 "name": "Lithuania",
 "lat": 56,
 "lon": 24
 },
 "LUX": {
 "iso2": "LU",
+"n3": "442",
 "name": "Luxembourg",
 "lat": 49.75,
 "lon": 6.167
 },
 "LVA": {
 "iso2": "LV",
+"n3": "428",
 "name": "Latvia",
 "lat": 57,
 "lon": 25
 },
 "MAC": {
 "iso2": "MO",
+"n3": "446",
 "name": "Macau",
 "lat": 22.167,
 "lon": 113.55
 },
 "MAF": {
 "iso2": "MF",
+"n3": "663",
 "name": "Saint Martin",
 "lat": 18.083,
 "lon": -63.95
 },
 "MAR": {
 "iso2": "MA",
+"n3": "504",
 "name": "Morocco",
 "lat": 32,
 "lon": -5
 },
 "MCO": {
 "iso2": "MC",
+"n3": "492",
 "name": "Monaco",
 "lat": 43.733,
 "lon": 7.4
 },
 "MDA": {
 "iso2": "MD",
+"n3": "498",
 "name": "Moldova",
 "lat": 47,
 "lon": 29
 },
 "MDG": {
 "iso2": "MG",
+"n3": "450",
 "name": "Madagascar",
 "lat": -20,
 "lon": 47
 },
 "MDV": {
 "iso2": "MV",
+"n3": "462",
 "name": "Maldives",
 "lat": 3.25,
 "lon": 73
 },
 "MEX": {
 "iso2": "MX",
+"n3": "484",
 "name": "Mexico",
 "lat": 23,
 "lon": -102
 },
 "MHL": {
 "iso2": "MH",
+"n3": "584",
 "name": "Marshall Islands",
 "lat": 9,
 "lon": 168
 },
 "MKD": {
 "iso2": "MK",
+"n3": "807",
 "name": "North Macedonia",
 "lat": 41.833,
 "lon": 22
 },
 "MLI": {
 "iso2": "ML",
+"n3": "466",
 "name": "Mali",
 "lat": 17,
 "lon": -4
 },
 "MLT": {
 "iso2": "MT",
+"n3": "470",
 "name": "Malta",
 "lat": 35.833,
 "lon": 14.583
 },
 "MMR": {
 "iso2": "MM",
+"n3": "104",
 "name": "Myanmar",
 "lat": 22,
 "lon": 98
 },
 "MNE": {
 "iso2": "ME",
+"n3": "499",
 "name": "Montenegro",
 "lat": 42.5,
 "lon": 19.3
 },
 "MNG": {
 "iso2": "MN",
+"n3": "496",
 "name": "Mongolia",
 "lat": 46,
 "lon": 105
 },
 "MNP": {
 "iso2": "MP",
+"n3": "580",
 "name": "Northern Mariana Islands",
 "lat": 15.2,
 "lon": 145.75
 },
 "MOZ": {
 "iso2": "MZ",
+"n3": "508",
 "name": "Mozambique",
 "lat": -18.25,
 "lon": 35
 },
 "MRT": {
 "iso2": "MR",
+"n3": "478",
 "name": "Mauritania",
 "lat": 20,
 "lon": -12
 },
 "MSR": {
 "iso2": "MS",
+"n3": "500",
 "name": "Montserrat",
 "lat": 16.75,
 "lon": -62.2
 },
 "MTQ": {
 "iso2": "MQ",
+"n3": "474",
 "name": "Martinique",
 "lat": 14.667,
 "lon": -61
 },
 "MUS": {
 "iso2": "MU",
+"n3": "480",
 "name": "Mauritius",
 "lat": -20.283,
 "lon": 57.55
 },
 "MWI": {
 "iso2": "MW",
+"n3": "454",
 "name": "Malawi",
 "lat": -13.5,
 "lon": 34
 },
 "MYS": {
 "iso2": "MY",
+"n3": "458",
 "name": "Malaysia",
 "lat": 2.5,
 "lon": 112.5
 },
 "MYT": {
 "iso2": "YT",
+"n3": "175",
 "name": "Mayotte",
 "lat": -12.833,
 "lon": 45.167
 },
 "NAM": {
 "iso2": "NA",
+"n3": "516",
 "name": "Namibia",
 "lat": -22,
 "lon": 17
 },
 "NCL": {
 "iso2": "NC",
+"n3": "540",
 "name": "New Caledonia",
 "lat": -21.5,
 "lon": 165.5
 },
 "NER": {
 "iso2": "NE",
+"n3": "562",
 "name": "Niger",
 "lat": 16,
 "lon": 8
 },
 "NFK": {
 "iso2": "NF",
+"n3": "574",
 "name": "Norfolk Island",
 "lat": -29.033,
 "lon": 167.95
 },
 "NGA": {
 "iso2": "NG",
+"n3": "566",
 "name": "Nigeria",
 "lat": 10,
 "lon": 8
 },
 "NIC": {
 "iso2": "NI",
+"n3": "558",
 "name": "Nicaragua",
 "lat": 13,
 "lon": -85
 },
 "NIU": {
 "iso2": "NU",
+"n3": "570",
 "name": "Niue",
 "lat": -19.033,
 "lon": -169.867
 },
 "NLD": {
 "iso2": "NL",
+"n3": "528",
 "name": "Netherlands",
 "lat": 52.5,
 "lon": 5.75
 },
 "NOR": {
 "iso2": "NO",
+"n3": "578",
 "name": "Norway",
 "lat": 62,
 "lon": 10
 },
 "NPL": {
 "iso2": "NP",
+"n3": "524",
 "name": "Nepal",
 "lat": 28,
 "lon": 84
 },
 "NRU": {
 "iso2": "NR",
+"n3": "520",
 "name": "Nauru",
 "lat": -0.533,
 "lon": 166.917
 },
 "NZL": {
 "iso2": "NZ",
+"n3": "554",
 "name": "New Zealand",
 "lat": -41,
 "lon": 174
 },
 "OMN": {
 "iso2": "OM",
+"n3": "512",
 "name": "Oman",
 "lat": 21,
 "lon": 57
 },
 "PAK": {
 "iso2": "PK",
+"n3": "586",
 "name": "Pakistan",
 "lat": 30,
 "lon": 70
 },
 "PAN": {
 "iso2": "PA",
+"n3": "591",
 "name": "Panama",
 "lat": 9,
 "lon": -80
 },
 "PCN": {
 "iso2": "PN",
+"n3": "612",
 "name": "Pitcairn Islands",
 "lat": -25.067,
 "lon": -130.1
 },
 "PER": {
 "iso2": "PE",
+"n3": "604",
 "name": "Peru",
 "lat": -10,
 "lon": -76
 },
 "PHL": {
 "iso2": "PH",
+"n3": "608",
 "name": "Philippines",
 "lat": 13,
 "lon": 122
 },
 "PLW": {
 "iso2": "PW",
+"n3": "585",
 "name": "Palau",
 "lat": 7.5,
 "lon": 134.5
 },
 "PNG": {
 "iso2": "PG",
+"n3": "598",
 "name": "Papua New Guinea",
 "lat": -6,
 "lon": 147
 },
 "POL": {
 "iso2": "PL",
+"n3": "616",
 "name": "Poland",
 "lat": 52,
 "lon": 20
 },
 "PRI": {
 "iso2": "PR",
+"n3": "630",
 "name": "Puerto Rico",
 "lat": 18.25,
 "lon": -66.5
 },
 "PRK": {
 "iso2": "KP",
+"n3": "408",
 "name": "North Korea",
 "lat": 40,
 "lon": 127
 },
 "PRT": {
 "iso2": "PT",
+"n3": "620",
 "name": "Portugal",
 "lat": 39.5,
 "lon": -8
 },
 "PRY": {
 "iso2": "PY",
+"n3": "600",
 "name": "Paraguay",
 "lat": -23,
 "lon": -58
 },
 "PSE": {
 "iso2": "PS",
+"n3": "275",
 "name": "Palestine",
 "lat": 31.9,
 "lon": 35.2
 },
 "PYF": {
 "iso2": "PF",
+"n3": "258",
 "name": "French Polynesia",
 "lat": -15,
 "lon": -140
 },
 "QAT": {
 "iso2": "QA",
+"n3": "634",
 "name": "Qatar",
 "lat": 25.5,
 "lon": 51.25
 },
 "REU": {
 "iso2": "RE",
+"n3": "638",
 "name": "Réunion",
 "lat": -21.15,
 "lon": 55.5
 },
 "ROU": {
 "iso2": "RO",
+"n3": "642",
 "name": "Romania",
 "lat": 46,
 "lon": 25
 },
 "RUS": {
 "iso2": "RU",
+"n3": "643",
 "name": "Russia",
 "lat": 60,
 "lon": 100
 },
 "RWA": {
 "iso2": "RW",
+"n3": "646",
 "name": "Rwanda",
 "lat": -2,
 "lon": 30
 },
 "SAU": {
 "iso2": "SA",
+"n3": "682",
 "name": "Saudi Arabia",
 "lat": 25,
 "lon": 45
 },
 "SDN": {
 "iso2": "SD",
+"n3": "729",
 "name": "Sudan",
 "lat": 15,
 "lon": 30
 },
 "SEN": {
 "iso2": "SN",
+"n3": "686",
 "name": "Senegal",
 "lat": 14,
 "lon": -14
 },
 "SGP": {
 "iso2": "SG",
+"n3": "702",
 "name": "Singapore",
 "lat": 1.367,
 "lon": 103.8
 },
 "SGS": {
 "iso2": "GS",
+"n3": "239",
 "name": "South Georgia",
 "lat": -54.5,
 "lon": -37
 },
 "SJM": {
 "iso2": "SJ",
+"n3": "744",
 "name": "Svalbard and Jan Mayen",
 "lat": 78,
 "lon": 20
 },
 "SLB": {
 "iso2": "SB",
+"n3": "090",
 "name": "Solomon Islands",
 "lat": -8,
 "lon": 159
 },
 "SLE": {
 "iso2": "SL",
+"n3": "694",
 "name": "Sierra Leone",
 "lat": 8.5,
 "lon": -11.5
 },
 "SLV": {
 "iso2": "SV",
+"n3": "222",
 "name": "El Salvador",
 "lat": 13.833,
 "lon": -88.917
 },
 "SMR": {
 "iso2": "SM",
+"n3": "674",
 "name": "San Marino",
 "lat": 43.767,
 "lon": 12.417
 },
 "SOM": {
 "iso2": "SO",
+"n3": "706",
 "name": "Somalia",
 "lat": 10,
 "lon": 49
 },
 "SPM": {
 "iso2": "PM",
+"n3": "666",
 "name": "Saint Pierre and Miquelon",
 "lat": 46.833,
 "lon": -56.333
 },
 "SRB": {
 "iso2": "RS",
+"n3": "688",
 "name": "Serbia",
 "lat": 44,
 "lon": 21
 },
 "SSD": {
 "iso2": "SS",
+"n3": "728",
 "name": "South Sudan",
 "lat": 7,
 "lon": 30
 },
 "STP": {
 "iso2": "ST",
+"n3": "678",
 "name": "São Tomé and Príncipe",
 "lat": 1,
 "lon": 7
 },
 "SUR": {
 "iso2": "SR",
+"n3": "740",
 "name": "Suriname",
 "lat": 4,
 "lon": -56
 },
 "SVK": {
 "iso2": "SK",
+"n3": "703",
 "name": "Slovakia",
 "lat": 48.667,
 "lon": 19.5
 },
 "SVN": {
 "iso2": "SI",
+"n3": "705",
 "name": "Slovenia",
 "lat": 46.117,
 "lon": 14.817
 },
 "SWE": {
 "iso2": "SE",
+"n3": "752",
 "name": "Sweden",
 "lat": 62,
 "lon": 15
 },
 "SWZ": {
 "iso2": "SZ",
+"n3": "748",
 "name": "Eswatini",
 "lat": -26.5,
 "lon": 31.5
 },
 "SXM": {
 "iso2": "SX",
+"n3": "534",
 "name": "Sint Maarten",
 "lat": 18.033,
 "lon": -63.05
 },
 "SYC": {
 "iso2": "SC",
+"n3": "690",
 "name": "Seychelles",
 "lat": -4.583,
 "lon": 55.667
 },
 "SYR": {
 "iso2": "SY",
+"n3": "760",
 "name": "Syria",
 "lat": 35,
 "lon": 38
 },
 "TCA": {
 "iso2": "TC",
+"n3": "796",
 "name": "Turks and Caicos Islands",
 "lat": 21.75,
 "lon": -71.583
 },
 "TCD": {
 "iso2": "TD",
+"n3": "148",
 "name": "Chad",
 "lat": 15,
 "lon": 19
 },
 "TGO": {
 "iso2": "TG",
+"n3": "768",
 "name": "Togo",
 "lat": 8,
 "lon": 1.167
 },
 "THA": {
 "iso2": "TH",
+"n3": "764",
 "name": "Thailand",
 "lat": 15,
 "lon": 100
 },
 "TJK": {
 "iso2": "TJ",
+"n3": "762",
 "name": "Tajikistan",
 "lat": 39,
 "lon": 71
 },
 "TKL": {
 "iso2": "TK",
+"n3": "772",
 "name": "Tokelau",
 "lat": -9,
 "lon": -172
 },
 "TKM": {
 "iso2": "TM",
+"n3": "795",
 "name": "Turkmenistan",
 "lat": 40,
 "lon": 60
 },
 "TLS": {
 "iso2": "TL",
+"n3": "626",
 "name": "Timor-Leste",
 "lat": -8.833,
 "lon": 125.917
 },
 "TON": {
 "iso2": "TO",
+"n3": "776",
 "name": "Tonga",
 "lat": -20,
 "lon": -175
 },
 "TTO": {
 "iso2": "TT",
+"n3": "780",
 "name": "Trinidad and Tobago",
 "lat": 11,
 "lon": -61
 },
 "TUN": {
 "iso2": "TN",
+"n3": "788",
 "name": "Tunisia",
 "lat": 34,
 "lon": 9
 },
 "TUR": {
 "iso2": "TR",
+"n3": "792",
 "name": "Türkiye",
 "lat": 39,
 "lon": 35
 },
 "TUV": {
 "iso2": "TV",
+"n3": "798",
 "name": "Tuvalu",
 "lat": -8,
 "lon": 178
 },
 "TWN": {
 "iso2": "TW",
+"n3": "158",
 "name": "Taiwan",
 "lat": 23.5,
 "lon": 121
 },
 "TZA": {
 "iso2": "TZ",
+"n3": "834",
 "name": "Tanzania",
 "lat": -6,
 "lon": 35
 },
 "UGA": {
 "iso2": "UG",
+"n3": "800",
 "name": "Uganda",
 "lat": 1,
 "lon": 32
 },
 "UKR": {
 "iso2": "UA",
+"n3": "804",
 "name": "Ukraine",
 "lat": 49,
 "lon": 32
 },
 "UMI": {
 "iso2": "UM",
+"n3": "581",
 "name": "United States Minor Outlying Islands",
 "lat": 19.3,
 "lon": 166.633
 },
 "URY": {
 "iso2": "UY",
+"n3": "858",
 "name": "Uruguay",
 "lat": -33,
 "lon": -56
 },
 "USA": {
 "iso2": "US",
+"n3": "840",
 "name": "United States",
 "lat": 38,
 "lon": -97
 },
 "UZB": {
 "iso2": "UZ",
+"n3": "860",
 "name": "Uzbekistan",
 "lat": 41,
 "lon": 64
 },
 "VAT": {
 "iso2": "VA",
+"n3": "336",
 "name": "Vatican City",
 "lat": 41.9,
 "lon": 12.45
 },
 "VCT": {
 "iso2": "VC",
+"n3": "670",
 "name": "Saint Vincent and the Grenadines",
 "lat": 13.25,
 "lon": -61.2
 },
 "VEN": {
 "iso2": "VE",
+"n3": "862",
 "name": "Venezuela",
 "lat": 8,
 "lon": -66
 },
 "VGB": {
 "iso2": "VG",
+"n3": "092",
 "name": "British Virgin Islands",
 "lat": 18.431,
 "lon": -64.623
 },
 "VIR": {
 "iso2": "VI",
+"n3": "850",
 "name": "United States Virgin Islands",
 "lat": 18.35,
 "lon": -64.933
 },
 "VNM": {
 "iso2": "VN",
+"n3": "704",
 "name": "Vietnam",
 "lat": 16.167,
 "lon": 107.833
 },
 "VUT": {
 "iso2": "VU",
+"n3": "548",
 "name": "Vanuatu",
 "lat": -16,
 "lon": 167
 },
 "WLF": {
 "iso2": "WF",
+"n3": "876",
 "name": "Wallis and Futuna",
 "lat": -13.3,
 "lon": -176.2
 },
 "WSM": {
 "iso2": "WS",
+"n3": "882",
 "name": "Samoa",
 "lat": -13.583,
 "lon": -172.333
 },
 "YEM": {
 "iso2": "YE",
+"n3": "887",
 "name": "Yemen",
 "lat": 15,
 "lon": 48
 },
 "ZAF": {
 "iso2": "ZA",
+"n3": "710",
 "name": "South Africa",
 "lat": -29,
 "lon": 24
 },
 "ZMB": {
 "iso2": "ZM",
+"n3": "894",
 "name": "Zambia",
 "lat": -15,
 "lon": 30
 },
 "ZWE": {
 "iso2": "ZW",
+"n3": "716",
 "name": "Zimbabwe",
 "lat": -20,
 "lon": 30
