@@ -44,3 +44,22 @@ jobs:
               assert key in d['stats'], f'stats.{key} missing'
           print(f"{len(d['seizures'])} seizures OK")
           PY
+
+      - name: Validate data_world.json
+        run: |
+          python3 - <<'PY'
+          import json, os
+          p = 'frontend/public/data_world.json'
+          if not os.path.exists(p):
+              print('no data_world.json yet'); raise SystemExit
+          d = json.load(open(p))
+          s = d['seizures']
+          assert s, 'data_world.json has no seizures'
+          need = ('id', 'country', 'iso3', 'city', 'lat', 'lon', 'geo', 'drugType', 'quantityKg', 'date')
+          bad = [r.get('id') for r in s if any(k not in r for k in need)
+                 or not (-90 <= r['lat'] <= 90 and -180 <= r['lon'] <= 180) or r['geo'] not in ('city', 'region', 'country')]
+          assert not bad, f'invalid records: {bad[:10]}'
+          assert len({r['id'] for r in s}) == len(s), 'duplicate ids'
+          assert d['countries'], 'country totals missing'
+          print(f"{len(s)} world seizures OK")
+          PY

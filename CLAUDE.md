@@ -45,7 +45,8 @@ Static only. `useApi` (`frontend/src/hooks/useApi.ts`) fetches `/data.json`, map
 
 1. `.github/workflows/scrape-daily.yml` (daily 18:00 IST) runs `scripts/update_data.py`: Google News RSS → keep headlines with drug + quantity + known city, drop destruction events, filings and running totals (`NOT_A_SEIZURE`) → take the agency from the headline (`"Not stated"` when it names none; the outlet stays in `sourceName`) → **merge** into `data.json`, skipping the same bust reported twice (`is_duplicate`) → recompute `stats`. CI rejects any record whose `sourceUrl` doesn't lead to a story (`is_traceable`: no bare homepages or invented paths). `--reclean` re-applies these rules to existing records and is the only path that removes any; run it by hand and review its printout.
 2. If `data.json` changed, the job commits it. Vercel's GitHub integration deploys every push to `main`, including the bot's.
-3. `ci.yml` builds the frontend and validates every record and the `stats` keys.
+3. **World data** (being built): `.github/workflows/world-data.yml` (monthly, 1st, plus manual) runs `scripts/update_world.py`: downloads UNODC's Individual Drug Seizures file (government-reported, free to copy with credit to the UNODC Drugs Monitoring Platform), keeps busts of 10 kg+ (or 10,000+ tablets) since 2025, maps drugs onto the site's types, places each on its city with the GeoNames list from the `cities.json` npm package (`geo` says city, region or country centre), adds per-country yearly totals, and writes `frontend/public/data_world.json`. Rows over 50 t are left out as unit mix-ups. Needs `openpyxl`; `--file`/`--cities` run it offline. India, the US and the UK aren't in IDS.
+4. `ci.yml` builds the frontend and validates every record and the `stats` keys.
 
 The `stats` block uses snake_case keys (`total_seizures`, `by_state`, ...). `fetchStaticData()` throws if they're missing, so don't hand-edit them; rerun the script.
 

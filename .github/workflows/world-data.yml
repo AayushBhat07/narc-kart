@@ -1,0 +1,49 @@
+name: World Seizure Data Update
+
+# UNODC's Individual Drug Seizures (government reported) → frontend/public/data_world.json.
+# UNODC refreshes the file a few times a year, so monthly is plenty.
+on:
+  schedule:
+    - cron: '0 3 1 * *'   # 1st of each month, 8:30 AM IST
+  workflow_dispatch:
+  push:
+    branches: [world-data]   # test runs while the world map is built; drop before merging
+    paths: [scripts/update_world.py, .github/workflows/world-data.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-update
+  cancel-in-progress: false
+
+jobs:
+  update-world:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install openpyxl
+        run: pip install openpyxl==3.1.5
+
+      # Downloads the newest IDS file and the GeoNames city list, keeps busts of
+      # 10 kg+ since 2025, places them on their cities, and refuses to shrink the file by half.
+      - name: Fetch UNODC seizures
+        run: python scripts/update_world.py
+
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- frontend/public/data_world.json && [ -z "$(git status --porcelain frontend/public/data_world.json)" ]; then
+            echo "No change in the UNODC data."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/public/data_world.json
+          git commit -m "chore: update world seizure data $(date -u +%F)"
+          git push
