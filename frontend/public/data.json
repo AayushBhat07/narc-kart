@@ -1,6 +1,23 @@
 {
   "seizures": [
     {
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "lat": 19.076,
+      "lon": 72.877,
+      "drugType": "cannabis",
+      "quantityKg": 70.0,
+      "date": "2026-12-23",
+      "sourceName": "ThePrint",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMifkFVX3lxTE5TYzl4bG1zVW9tRktIclVfQ2FXNzA0N0d2emRuelJ6b2VsS0U5cExUYlROZTdNRFJLcGE0Sm5mbWRxRnRCZzBoOUlGejcyNkh4VVkwdzRrTDZ5RXRVZnBTX0REeXZUOGRSb1RvZVdxYndRZ25KOU9ieHVtbnlrd9IBgwFBVV95cUxNNnBsbWw4dndMMlZpYWxHTU5ka3otaEp1OGl2aWFFR3F3cm91MEgzMk1BYWlSZ1oxQzFDalBNQ0ZpbGl3Ym9XaHYtendLYm82S3VEd1pTbzM0ZHN2QV92b3dRWkJSTFY0MzRiU1RaenhEN1dtcjRidW1pYlJRZDhUenduQQ?oc=5",
+      "agency": "Not stated",
+      "description": "Two held with 70 kg of ganja in Mumbai",
+      "images": [],
+      "id": "sz-f3308eef",
+      "caseNo": "NK-2026-F3308E",
+      "addedAt": "2026-12-23"
+    },
+    {
       "city": "Guwahati",
       "state": "Assam",
       "lat": 26.144,
@@ -19,6 +36,23 @@
       "id": "sz-ecd4b501",
       "caseNo": "NK-2026-ECD4B5",
       "addedAt": "2026-12-22"
+    },
+    {
+      "city": "Udalguri",
+      "state": "Assam",
+      "lat": 26.728,
+      "lon": 91.878,
+      "drugType": "cannabis",
+      "quantityKg": 135.0,
+      "date": "2026-12-22",
+      "sourceName": "Howl.link",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiO0FVX3lxTE1uTDV5bndzcGZ6Ny1JQ1lzMjlvTTNGOWVBNGxybzV4V0Z2WnljR0MwaS1rdWhaME9XYWJB?oc=5",
+      "agency": "Not stated",
+      "description": "Assam: 135 Kg Ganja Seized in Udalguri's Mazbat, One Held",
+      "images": [],
+      "id": "sz-b9006080",
+      "caseNo": "NK-2026-B90060",
+      "addedAt": "2026-12-23"
     },
     {
       "city": "Mumbai",
@@ -4315,16 +4349,16 @@
     }
   ],
   "stats": {
-    "total_seizures": 252,
-    "total_quantity_kg": 19233.21,
-    "raids_this_week": 33,
+    "total_seizures": 254,
+    "total_quantity_kg": 19438.21,
+    "raids_this_week": 30,
     "by_state": {
       "Punjab": 45,
-      "Maharashtra": 31,
+      "Maharashtra": 32,
       "Delhi": 28,
       "Jammu and Kashmir": 22,
       "Gujarat": 22,
-      "Assam": 17,
+      "Assam": 18,
       "Telangana": 14,
       "Tripura": 13,
       "Uttar Pradesh": 10,
@@ -4343,7 +4377,7 @@
       "Manipur": 1
     },
     "by_drug_type": {
-      "cannabis": 120,
+      "cannabis": 122,
       "heroin": 68,
       "other": 12,
       "opium": 11,
@@ -4359,7 +4393,7 @@
       "2026-09": 9,
       "2026-10": 84,
       "2026-11": 85,
-      "2026-12": 74
+      "2026-12": 76
     },
     "top_locations": [
       {
@@ -4377,18 +4411,18 @@
         "kg": 365.83
       },
       {
+        "location": "Mumbai, Maharashtra",
+        "city": "Mumbai",
+        "state": "Maharashtra",
+        "count": 14,
+        "kg": 659.62
+      },
+      {
         "location": "Hyderabad, Telangana",
         "city": "Hyderabad",
         "state": "Telangana",
         "count": 14,
         "kg": 201.17
-      },
-      {
-        "location": "Mumbai, Maharashtra",
-        "city": "Mumbai",
-        "state": "Maharashtra",
-        "count": 13,
-        "kg": 589.62
       },
       {
         "location": "Ahmedabad, Gujarat",
@@ -4434,5 +4468,5 @@
       }
     ]
   },
-  "lastUpdated": "2026-12-22T19:34:36+00:00"
+  "lastUpdated": "2026-12-23T19:15:01+00:00"
 }
