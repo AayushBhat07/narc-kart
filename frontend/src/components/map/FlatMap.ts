@@ -278,6 +278,7 @@ export class FlatMap {
   private states: MapState[] = [];
   private stateCache = new Map<string, MapState | null>();
   private hubs: Hub[] = [];
+  private rankCache: { hubs: Hub[]; rank: Map<Hub, number> } | null = null;
   private clusters: Cluster[] = [];
   private producers: ProducerView[] = [];
   private openProducer: ProducerView | null = null;
@@ -1806,6 +1807,23 @@ export class FlatMap {
     this.renderer.render(this.scene, this.camera);
   };
 
+  /** Each hub's place among its own country's hubs by kg (India counts as one country), so every country gets its top cities labelled. */
+  private hubRank() {
+    if (this.rankCache?.hubs === this.hubs) return this.rankCache.rank;
+    const groups = new Map<string, Hub[]>();
+    for (const h of this.hubs) {
+      const k = h.state?.country?.iso3 ?? (h.atSea ? 'SEA' : 'IND');
+      groups.set(k, [...(groups.get(k) ?? []), h]);
+    }
+    const rank = new Map<Hub, number>();
+    for (const [k, g] of groups) {
+      // India has the live news feed and dozens of cities: its top four share each tier.
+      g.sort((a, b) => b.kg - a.kg).forEach((h, i) => rank.set(h, k === 'IND' ? Math.floor(i / 4) : i));
+    }
+    this.rankCache = { hubs: this.hubs, rank };
+    return rank;
+  }
+
   /** Source labels on their spots; callouts packed so none overlap, the selected and biggest first. */
   private place() {
     const w = this.host.clientWidth;
@@ -1828,11 +1846,14 @@ export class FlatMap {
       p.el.toggleAttribute('data-on', on);
       if (on) { placed.push([x, y - 26, x + p.width, y]); p.el.style.transform = `translate(${x}px,${y}px)`; }
     }
-    const max = this.compact() ? 5 : 12;
+    const wide = this.scope === 'world' && !this.focus; // the world view labels every region's top cities
+    const max = this.compact() ? (wide ? 7 : 5) : wide ? 30 : 12;
     const sel = this.selHub;
     const focus = this.focus;
+    const rank = this.hubRank();
     const order = [...this.hubs].sort((a, b) =>
-      Number(b === sel) - Number(a === sel) || Number(b.state === focus) - Number(a.state === focus) || b.kg - a.kg);
+      Number(b === sel) - Number(a === sel) || Number(b.state === focus) - Number(a.state === focus) ||
+      (wide ? rank.get(a)! - rank.get(b)! : 0) || b.kg - a.kg);
     // Model labels first: they sit on what the reader is looking at.
     for (const c of this.clusters) {
       const on = c.fade > 0.6;

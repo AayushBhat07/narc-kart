@@ -98,6 +98,12 @@ export function App() {
     () => [...seizures, ...applyFilterState(seaBusts, filters), ...countryBusts],
     [seizures, seaBusts, filters, countryBusts]
   );
+  // The map also shows every country's top 2-3 cities; panels stay on the busts above.
+  const mainMapWithWorld = useMemo(() => {
+    if (!world) return mainMapSeizures;
+    const open = new Set(countryBusts.map((s) => s.id));
+    return [...mainMapSeizures, ...applyFilterState(world.headliners, filters).filter((s) => !open.has(s.id))];
+  }, [world, mainMapSeizures, countryBusts, filters]);
   // NEW YEAR WATCH (festival tab, Dec 20 to Jan 2; ?nyw shows it any day).
   const [watchWin] = useState(() => watchWindow(Date.now(), watchForced()));
   const [newYearBusts, setNewYearBusts] = useState<Seizure[]>([]);
@@ -164,7 +170,7 @@ export function App() {
 
   const isRave = activeTab === 'rave';
   const showTimeline = timelineOpen && !isRave;
-  const mapSeizures = isRave ? festivalSeizures : showTimeline ? timeline.visible : mainMapSeizures;
+  const mapSeizures = isRave ? festivalSeizures : showTimeline ? timeline.visible : mainMapWithWorld;
 
   // The festival map has its own data: leaving the main map ends playback.
   useEffect(() => {

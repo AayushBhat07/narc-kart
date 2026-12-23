@@ -36,11 +36,18 @@ interface WorldFile {
 export interface WorldData {
   busts: Seizure[];
   countries: CountryTotal[];
+  /** Busts in each country's top cities (by kg): shown on the world map before a country is opened. */
+  headliners: Seizure[];
   /** Latest seizure date in the file (UNODC lags about six months). */
   lastSeizure: string;
 }
 
 const lower = (s: string) => s.toLowerCase();
+
+/** UNODC cities are often district names ("Agri Merkez", "Gagarinskiy Rayon"): keep the town. */
+function cleanCity(c: string) {
+  return c.replace(/\s+(merkez|rayon|raion|district|municipality)$/i, '').replace(/^(ul\.|g\.)\s*/i, '').trim() || c;
+}
 
 /** The country's latest full year: the newest year that isn't the half-reported current one. */
 function yearOf(years: Record<string, { seizures: number; kg: number }>, last: string) {
@@ -58,7 +65,7 @@ export async function loadWorld(): Promise<WorldData> {
     const approx = x.geo === 'city' ? '' : ` (placed at the ${x.geo} centre)`;
     return {
       id: x.id,
-      location: { city: x.city, state: x.region || x.country, lat: x.lat, lon: x.lon },
+      location: { city: cleanCity(x.city), state: x.region || x.country, lat: x.lat, lon: x.lon },
       drugType: x.drugType,
       drugName: x.drugName,
       quantityKg: x.quantityKg,
@@ -78,5 +85,25 @@ export async function loadWorld(): Promise<WorldData> {
       const year = yearOf(c.years, f.lastSeizure);
       return { n3: c.n3, iso3, name: c.name, year, kg: c.years[year].kg, seizures: c.years[year].seizures };
     });
-  return { busts, countries, lastSeizure: f.lastSeizure };
+  return { busts, countries, headliners: headliners(f.seizures, busts), lastSeizure: f.lastSeizure };
+}
+
+/** Each country's top cities by kg seized (real city matches first), with all their busts. */
+function headliners(raw: WorldRecord[], busts: Seizure[], perCountry = 3): Seizure[] {
+  const byCountry = new Map<string, Map<string, { kg: number; exact: boolean; idx: number[] }>>();
+  raw.forEach((x, i) => {
+    let cities = byCountry.get(x.iso3);
+    if (!cities) byCountry.set(x.iso3, (cities = new Map()));
+    const key = `${x.city}|${x.lat.toFixed(2)},${x.lon.toFixed(2)}`;
+    let c = cities.get(key);
+    if (!c) cities.set(key, (c = { kg: 0, exact: x.geo === 'city', idx: [] }));
+    c.kg += x.quantityKg || 0;
+    c.idx.push(i);
+  });
+  const out: Seizure[] = [];
+  for (const cities of byCountry.values()) {
+    const top = [...cities.values()].sort((a, b) => Number(b.exact) - Number(a.exact) || b.kg - a.kg).slice(0, perCountry);
+    for (const c of top) for (const i of c.idx) out.push(busts[i]);
+  }
+  return out;
 }
