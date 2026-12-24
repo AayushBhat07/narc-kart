@@ -1,6 +1,40 @@
 {
   "seizures": [
     {
+      "city": "Delhi",
+      "state": "Delhi",
+      "lat": 28.704,
+      "lon": 77.102,
+      "drugType": "cannabis",
+      "quantityKg": 7.9,
+      "date": "2026-12-24",
+      "sourceName": "NDTV Profit",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxOVVZDQWhnNmxSZHdFZkNqRFVDeXIyRURqNlY4VGtqRUFfQ0E1U2VxUWZYVXphR1FIRE9KMm85eGJPTXltVjVxUWN4TEVzUTdsRmxYZlBxUmpHV0xEMWJ0cmNMSzZua1dac2llRm8xLWU0cnF2Wm80R3QtWk40aWg1NjhBRExmWVd4N0NlaUpaOC1ONU1VTHJDbjVrU0ZoQXotV1lFOVVqMjNfZmVCQVJnZWQ0RjJ2TUhWNG9EbkYyMjQ4V1h3NEc5Qm56R216b29jUGdGaE5R?oc=5",
+      "agency": "Not stated",
+      "description": "Delhi Airport Drug Bust: 7.9 Kg Of Suspected Hydroponic Weed Worth Rs 2.76 Crore Seized, 2 Arrested",
+      "images": [],
+      "id": "sz-e4c8756b",
+      "caseNo": "NK-2026-E4C875",
+      "addedAt": "2026-12-24"
+    },
+    {
+      "city": "Ganganagar",
+      "state": "Rajasthan",
+      "lat": 29.926,
+      "lon": 73.876,
+      "drugType": "meth",
+      "quantityKg": 4.287,
+      "date": "2026-12-24",
+      "sourceName": "The Times of India",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMigAJBVV95cUxPcWw5TkJSc2NkN1hQM3F5RTFhdnZWQW5aV25FeTRHQ0NjY21uZExKbnJ0U3VpVlo4dGliY3dMU1lRWThVTHdvTmhiYnVXRUN4RkxYalc4OWR1b1NBTTVYM19hdFB0TGNhaF93VG5hTUZRRkpZbHVleHpiaWJqSGVPR3NwVTNSMzlObWhIcVd5TUZvdzVodkc3ZE1mOC0yQ2QxR3R6SU51RjU3UHRZWVBGUkFPUUxTNWtNdVVaME1rYmJfeWJWTF9MLTFFaWw3TzJQVTFoMnlPd25ncXNYbzRFR2RXdmFjblVORFhkcTMtTGlBclF5RTVJNUtwMlFvMzRH0gGGAkFVX3lxTFBZY2pyeWVjRG5rTDBWWmNCemRGOGRWWDJMcVhaYVg5bjBqSDF5SkhoS0JIZVhVQkFqZW15T3hMN0dteWppWHFzSE5EOGhCaFU2YVMtTW43Y2pGU29PbGF3dXNCQy11Qlk2bUQzX0s4eHppbzVKZVlKVUJvLU9VYlF3ckhTTkNsYllSNktwZXBCVi05WHJrbVBPNG9BalUtQXd3ekVGRkk2MVo4YmpMaDBHSzN0Wl90NVhKNGxCMVNSd095R3pzQWNuY2Fvc0JObUlSRnRCaXFuQmswMjlRYmxJQUN3dmlzU3NVZ1pnV2lYbldSaWY2VW5qMGNNMk5BTmNETTVVLUE?oc=5",
+      "agency": "Rajasthan Police",
+      "description": "Sri Ganganagar police arrest 3 Punjab-based suspects, seize 4.287kg of ‘Ice’ drug worth Rs 30 crore",
+      "images": [],
+      "id": "sz-a5d8c63f",
+      "caseNo": "NK-2026-A5D8C6",
+      "addedAt": "2026-12-24"
+    },
+    {
       "city": "Mumbai",
       "state": "Maharashtra",
       "lat": 19.076,
@@ -53,6 +87,23 @@
       "id": "sz-b9006080",
       "caseNo": "NK-2026-B90060",
       "addedAt": "2026-12-23"
+    },
+    {
+      "city": "Amritsar",
+      "state": "Punjab",
+      "lat": 31.634,
+      "lon": 74.874,
+      "drugType": "heroin",
+      "quantityKg": 10.0,
+      "date": "2026-12-22",
+      "sourceName": "The Tribune",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNVHNLaWtJZHlyRzNGaXVYemFBbGx4WU9OOE5ldGVBSmx4UzdXM1dwdU4wWXVsVkpMUVNxei1OR01JMWszRThFUHc1SXNHWkhpalRaVGNsVWhfUHB4OFVCdUpiM1ZYd1BVWmJhN185d1MtNWpnMll5aW1LLU5NTTRjN205OEdsTGVyem81Yzl30gGSAUFVX3lxTFBkMHZZUWdtMjRNOWpGVmo3b1hTTHF5VVprNWdOM19reTRHNi1BcXZ5aHMxT0ladHFiRFh0a3AyOElfdkNGNEt4UGRfNFNDVXhDSXRtZkFTZmlhRjF5Q1hKcDlPNDRYOUxZOHV3RHJRb1BLWXFYYTJZNENNWWVQZXpLMGdheDhqM1dSV2p3d2RHb3Jn?oc=5",
+      "agency": "Not stated",
+      "description": "10 kg heroin seized in Amritsar, 10 arrested",
+      "images": [],
+      "id": "sz-4a9cb4cb",
+      "caseNo": "NK-2026-4A9CB4",
+      "addedAt": "2026-12-24"
     },
     {
       "city": "Mumbai",
@@ -4349,13 +4400,13 @@
     }
   ],
   "stats": {
-    "total_seizures": 254,
-    "total_quantity_kg": 19438.21,
-    "raids_this_week": 30,
+    "total_seizures": 257,
+    "total_quantity_kg": 19460.4,
+    "raids_this_week": 31,
     "by_state": {
-      "Punjab": 45,
+      "Punjab": 46,
       "Maharashtra": 32,
-      "Delhi": 28,
+      "Delhi": 29,
       "Jammu and Kashmir": 22,
       "Gujarat": 22,
       "Assam": 18,
@@ -4364,9 +4415,9 @@
       "Uttar Pradesh": 10,
       "Tamil Nadu": 9,
       "Madhya Pradesh": 8,
+      "Rajasthan": 6,
       "Haryana": 6,
       "Bihar": 6,
-      "Rajasthan": 5,
       "West Bengal": 4,
       "Kerala": 4,
       "Andhra Pradesh": 2,
@@ -4377,13 +4428,13 @@
       "Manipur": 1
     },
     "by_drug_type": {
-      "cannabis": 122,
-      "heroin": 68,
+      "cannabis": 123,
+      "heroin": 69,
       "other": 12,
       "opium": 11,
       "pharma": 10,
+      "meth": 9,
       "mephedrone": 9,
-      "meth": 8,
       "cocaine": 6,
       "mdma": 4,
       "ketamine": 3,
@@ -4393,22 +4444,22 @@
       "2026-09": 9,
       "2026-10": 84,
       "2026-11": 85,
-      "2026-12": 76
+      "2026-12": 79
     },
     "top_locations": [
       {
         "location": "Delhi, Delhi",
         "city": "Delhi",
         "state": "Delhi",
-        "count": 28,
-        "kg": 2706.65
+        "count": 29,
+        "kg": 2714.55
       },
       {
         "location": "Amritsar, Punjab",
         "city": "Amritsar",
         "state": "Punjab",
-        "count": 28,
-        "kg": 365.83
+        "count": 29,
+        "kg": 375.83
       },
       {
         "location": "Mumbai, Maharashtra",
@@ -4468,5 +4519,5 @@
       }
     ]
   },
-  "lastUpdated": "2026-12-23T19:15:01+00:00"
+  "lastUpdated": "2026-12-24T19:08:29+00:00"
 }
