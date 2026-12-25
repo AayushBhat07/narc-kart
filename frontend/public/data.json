@@ -1,6 +1,92 @@
 {
   "seizures": [
     {
+      "city": "Tonk",
+      "state": "Rajasthan",
+      "lat": 26.166,
+      "lon": 75.786,
+      "drugType": "opium",
+      "quantityKg": 90.0,
+      "date": "2026-12-25",
+      "sourceName": "The Times of India",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxQWEoxWTNtc2txRlphNXY5bmpLVlc5QUFwTllyQ0VidFFQN2ZseUNOVkhTc1hSa3ZZck53b2dKUHdfLXN3S2x0U2Rwb25aLTREblpFd0lxSm5kNjlmT0F0NmRrZ3c5MGRCWVpUWEIyMHJCeHZ0b0hKWFQ3bW1WSjhfY1NQdHVTaEM3eUZhYVhpODlLV2NmWFpTVEJaTTdOdmtScmkwMlZ2TkJyZ0F1d3lEcjFNNU1JbTBPaHljY1dmR3NydkZUSlQ2Q1Q2RGVHUG4zOUhhNTZYbTJfQ3NraVdXbjNPS0JGenfSAewBQVVfeXFMTm9YdHVzem1meW45UmxoYmtSQ0dNa2NtU3FHYnphbEs4X1NuX20tSWRYWm9BSkZsaWw1NllXcUp5TkFLcWxDR3R2TU1vRlFQZmZBRU51QVZha3dESzFIVHUtMk1GQjVIVWlBdFVoMTJsOWxaUzRpN1QzUUZCODRHYU9tRk9yb2w0QklGa2JKZnZ2VlM5MHNhU1RQdEU1NUlPMEN1WVZRTHBqemp1NGpDelVJeGxmcmxBS0REZzFWR0RxUm9PR1Z1VjRCZnNvUmZfS1NBamdhNzVwMFk2eXhOd3hXYUtGVS1LR2l4SGs?oc=5",
+      "agency": "Rajasthan Police",
+      "description": "2 drug smugglers held after encounter with Tonk police, 90 kg poppy husk seized",
+      "images": [],
+      "id": "sz-3d7eb6f8",
+      "caseNo": "NK-2026-3D7EB6",
+      "addedAt": "2026-12-25"
+    },
+    {
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "lat": 17.385,
+      "lon": 78.485,
+      "drugType": "cannabis",
+      "quantityKg": 9.6,
+      "date": "2026-12-25",
+      "sourceName": "Telangana Today",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9OSExicWtJdHdwM200T2JrOUlQWmJ3c2RWVXR5bm5jZW1KTXhEYXdTYlBmRlJ3OFJKZ3RqbE9nOGJqOUY4Xy1vbkl2SmpmRkdhZWVJ?oc=5",
+      "agency": "Not stated",
+      "description": "Task Force arrests interstate ganja transporter, seizes 9.6 kg contraband in Hyderabad",
+      "images": [],
+      "id": "sz-572dba18",
+      "caseNo": "NK-2026-572DBA",
+      "addedAt": "2026-12-25"
+    },
+    {
+      "city": "Agartala",
+      "state": "Tripura",
+      "lat": 23.841,
+      "lon": 91.286,
+      "drugType": "cannabis",
+      "quantityKg": 30.0,
+      "date": "2026-12-25",
+      "sourceName": "The Sentinel - of this Land, for its People",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxNeU1sSW9xc2swRkxMNG9sTGE4TGxMbk5iLVhmNk1RamZ0WTZIQ3NwZWxBWHUzSWpOaEVUS040T29IWFI5OGFDa3dfbjAyYWwtWHowT0hnc1MwQUg2ZzVBTTAwZFRPS3NkMGowU1Q5WnN1Y1ZnZnl3T0h6N0ZvT1ZRTm0wdnUyUE9rSTgtWDJicDBzZDNSM3JDUURDVnA1MV93NzNBZ3F1MU1wZW5Sb0V1bXZTalllYnNkN3lWNFVVMzR5d2lnZng0eW1rbElmcWtEY0ZCR3VhSXrSAeYBQVVfeXFMTmlhWGl4QW9DYndIWDI0dFQ0SjM0YWNUZGpiYUZhOTZRRXFidHBBYnZvSHhQSkxhRGpHNHhlazljc0Q0UjdqY0txa3pNS0tXSTdvSnNTeW9JQXM5WC1SUkZZM0NIMUZMSnF3emh2OXZsY1F4MThwMEhudVl6dWN1eXI2Vy1PcEt0c1JJOGIxdmFqUTByelljQ2JjOUdZaTU3c3ZXc0h6V0Z2b3JMcG1NQVhVV1RqSmJSZk1UdVY5UHJ1QWp0ZE5ScXZsYVhjUmdBdDA3ZFRkeHI0X0NYQmFzeFI4MEdBUHc?oc=5",
+      "agency": "Not stated",
+      "description": "Nearly 30 Kg Cannabis Seized on Agartala-Narangi Express in Assam, One Arrested - The Sentinel",
+      "images": [],
+      "id": "sz-3c06bf2b",
+      "caseNo": "NK-2026-3C06BF",
+      "addedAt": "2026-12-25"
+    },
+    {
+      "city": "Silchar",
+      "state": "Assam",
+      "lat": 24.827,
+      "lon": 92.797,
+      "drugType": "meth",
+      "quantityKg": 18.0,
+      "date": "2026-12-25",
+      "sourceName": "Hub News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQS290RzV2WGRRTnAxQVNjMlVIZFNyOWNTS1NxQ2EyM2pOczNta3ppZE1Sdlc1cFk0RmUyamc5b0x3QWdfMnd6S0dudVkyUnkyQ0sxUXBlMmQ5UU9HclU5QVMtbnA4OVhjejFnX0xMQ1RMYVA2ZzY3VG10MnZneE5kMnJVTDJMUUx0NEV3blZZanlidmhwUmFDQmRYY2pwSzduaW1EVndMXzVwZw?oc=5",
+      "agency": "Not stated",
+      "description": "Myanmar drug trail leads to 18 kg methamphetamine seizure in Silchar; three arrested",
+      "images": [],
+      "id": "sz-bedc630e",
+      "caseNo": "NK-2026-BEDC63",
+      "addedAt": "2026-12-25"
+    },
+    {
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "lat": 19.076,
+      "lon": 72.877,
+      "drugType": "precursor",
+      "quantityKg": 615.0,
+      "date": "2026-12-25",
+      "sourceName": "The Blunt Times",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOSVpsbW8teFQ4RFBNdmduVFFCZEhXbUJYNENYZ0hYZUhhejgwOFJIVUcxMDRnaTduWHo4cUtJME1TekM4c3N6R0x6dHdLSzlhazJabTJHVzJyd1VKOFp1NkM4aC1sRzhsdEJTd3l5azlTbjhDXzR0NWpyVkxsUTRQTkx6M25hRWJjZzgtTXJOWmxkRS1sdDFFMDV3?oc=5",
+      "agency": "DRI",
+      "description": "DRI Seizes 615 Kg of Pseudoephedrine in Morbi-Mumbai Drug Bust",
+      "images": [],
+      "drugName": "pseudoephedrine",
+      "id": "sz-88cd8d5a",
+      "caseNo": "NK-2026-88CD8D",
+      "addedAt": "2026-12-25"
+    },
+    {
       "city": "Delhi",
       "state": "Delhi",
       "lat": 28.704,
@@ -50,6 +136,43 @@
       "id": "sz-f3308eef",
       "caseNo": "NK-2026-F3308E",
       "addedAt": "2026-12-23"
+    },
+    {
+      "city": "Serchhip",
+      "state": "Mizoram",
+      "lat": 23.822,
+      "lon": 92.855,
+      "drugType": "meth",
+      "quantityKg": 154.0,
+      "date": "2026-12-23",
+      "sourceName": "NE NOW",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNalhjOFJyNTdnSlZNVkh3a0JJZkItUUQxdUg4U1VnSmVNS2xWYlJkQlh0WHpSUW9GdnlDVjFrN3Njc21Rdk01aDcxWTBBblg4b1kzMTdmM0czX0ZwNmVpOEpLMHBUZUlVUWpKbDc4OEU1UkdJT2N0TmJ3NFRLcUs2NjV6Y25uR3JhNzI5a1ZRb3JoeGE1dTBLVU5HUTZ1aVpENGthTW5ycHdKUUppSUxZME42dl90bWJCX3RqNk10X2VXNzVWdUZDTzF2b9IBywFBVV95cUxORm9kTmQtQXlkVFg2bVViaFdlbGYwcmVuLXZ6enEwZlRrUFlXRmRTT1d3cEhwQVVTa245cjc1X0Z2S3l1dG5nNHVIakNRdUp1RW1jb296cjBUTGxrZnY2UDRsRzBWT1h3ekhLRnZZd0VYTk92RWZwb3lEVVN6dWIzX1JKSDNTQ2wxYU42dHlid1d5MWF5c0FYbGQ4YnpzUjRJb2xCcEgwRHozMkNfZXpDSE02NGRQanFQRnlWVmJVNl82b2NXMUFGMDhWVQ?oc=5",
+      "agency": "Not stated",
+      "description": "Mizoram: 154 kg of methamphetamine worth Rs 124 crore seized in Serchhip, four arrested",
+      "images": [],
+      "id": "sz-24260516",
+      "caseNo": "NK-2026-242605",
+      "addedAt": "2026-12-25"
+    },
+    {
+      "city": "Bhopal",
+      "state": "Madhya Pradesh",
+      "lat": 23.259,
+      "lon": 77.412,
+      "drugType": "pharma",
+      "quantityKg": 0,
+      "date": "2026-12-23",
+      "sourceName": "The Times of India",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi5wJBVV95cUxQTnlTQ3dvUmdmV2UwQzJweUVYLXJvUzBqdjdyQWRuTXFRajNFWGhVRmQ1M28xdklYOVZqX0RRQ09SUU8xZnBvc19ELXV3RTNveVFsNU9PVXJBemF5eHhyNFdxdlhXZF9GYmstUDlzdW1uNVJBQmwtTWJJWG8wWlRsRENFakpLVGl3LVBYUF9YYjNoYncwNFY5Q0FHcXhlb05ZV3FfdHZQWnIwbllJNGNrS2dQNG1ZNTU0T0lKR1VNVmNJbnFzLWdGZTN6OFU4QUU1RkZESHI5MS1RQ1lZWUczUmJLM0xCRkxsVmdjSWJDM200Y0RqZGFpUzU2ckNUa2plMDN4bUJrUS02RUNBdHZGcG9tS29jRnZoaHhmaVpSVUx1Q1g2QlV6V0s4ZU1oTkdFUzhxYTZvRmhtZWxWcTNWcHdFZG16T2RCZDVPVDVueklEbUtFRFh0c2pHNU1SWnkzSDE4dkU5Y9IB7AJBVV95cUxQbWh0eFdkTGNrcUYwbUZyMHJmdVNvZGlFSGF1cWdISzVNUlpid2lNVUhzWnh0bVR1Y1RlNHUxYjJxQURXYTBSMXE4WnBMQXRFR2ViQlA5Vkg1czBaM3VUdnR6bXhtbjdtd0p0OE9OUVFWdXNuWVdUMVh2R2U2by1XWmxqdjNIRFpJNmhMazBkZnIwbVpZOERRWlBLSnN4aWQ2bFlNM2d0enFobWZfODgzc3ZYcmZFYW5kYW9TblFGbHh4NlFEeDQtdVR1enk4bVdpWlN0S1h3QktZOC1JNm96dG5CUkZ2NWhUYlVVSS1aUlFqeXJTM3ZndV9oTHFJZ1ZVVkJuNUx2UGNKblhRV291N2tNZUM0V3pPeG5WVk9VR3RCbGdyMkZRR00xdlhFRVpjSmZfenRYMG10ZzhxdmdCbUFSbmsxWm9ZajBqTnlueUp4LTNrdGtSaThsRmp2YjZDOGoxT0FtbTlRZ2xk?oc=5",
+      "agency": "Not stated",
+      "description": "Midnight raid in Bhopal exposes Rs 58 crore codeine syrup trail: 33.23 lakh bottles supplied across 4 sta",
+      "images": [],
+      "drugName": "codeine syrup",
+      "count": 3323000,
+      "unit": "bottles",
+      "id": "sz-2f238a39",
+      "caseNo": "NK-2026-2F238A",
+      "addedAt": "2026-12-25"
     },
     {
       "city": "Guwahati",
@@ -4400,51 +4523,51 @@
     }
   ],
   "stats": {
-    "total_seizures": 257,
-    "total_quantity_kg": 19460.4,
-    "raids_this_week": 31,
+    "total_seizures": 264,
+    "total_quantity_kg": 20376.99,
+    "raids_this_week": 34,
     "by_state": {
       "Punjab": 46,
-      "Maharashtra": 32,
+      "Maharashtra": 33,
       "Delhi": 29,
       "Jammu and Kashmir": 22,
       "Gujarat": 22,
-      "Assam": 18,
-      "Telangana": 14,
-      "Tripura": 13,
+      "Assam": 19,
+      "Telangana": 15,
+      "Tripura": 14,
       "Uttar Pradesh": 10,
+      "Madhya Pradesh": 9,
       "Tamil Nadu": 9,
-      "Madhya Pradesh": 8,
-      "Rajasthan": 6,
+      "Rajasthan": 7,
       "Haryana": 6,
       "Bihar": 6,
       "West Bengal": 4,
       "Kerala": 4,
+      "Mizoram": 2,
       "Andhra Pradesh": 2,
       "Karnataka": 2,
       "Odisha": 1,
       "Chhattisgarh": 1,
-      "Mizoram": 1,
       "Manipur": 1
     },
     "by_drug_type": {
-      "cannabis": 123,
+      "cannabis": 125,
       "heroin": 69,
+      "opium": 12,
       "other": 12,
-      "opium": 11,
-      "pharma": 10,
-      "meth": 9,
+      "meth": 11,
+      "pharma": 11,
       "mephedrone": 9,
       "cocaine": 6,
       "mdma": 4,
       "ketamine": 3,
-      "precursor": 1
+      "precursor": 2
     },
     "by_month": {
       "2026-09": 9,
       "2026-10": 84,
       "2026-11": 85,
-      "2026-12": 79
+      "2026-12": 86
     },
     "top_locations": [
       {
@@ -4465,15 +4588,22 @@
         "location": "Mumbai, Maharashtra",
         "city": "Mumbai",
         "state": "Maharashtra",
-        "count": 14,
-        "kg": 659.62
+        "count": 15,
+        "kg": 1274.62
       },
       {
         "location": "Hyderabad, Telangana",
         "city": "Hyderabad",
         "state": "Telangana",
-        "count": 14,
-        "kg": 201.17
+        "count": 15,
+        "kg": 210.77
+      },
+      {
+        "location": "Agartala, Tripura",
+        "city": "Agartala",
+        "state": "Tripura",
+        "count": 12,
+        "kg": 338.99
       },
       {
         "location": "Ahmedabad, Gujarat",
@@ -4481,13 +4611,6 @@
         "state": "Gujarat",
         "count": 11,
         "kg": 715.56
-      },
-      {
-        "location": "Agartala, Tripura",
-        "city": "Agartala",
-        "state": "Tripura",
-        "count": 11,
-        "kg": 308.99
       },
       {
         "location": "Guwahati, Assam",
@@ -4519,5 +4642,5 @@
       }
     ]
   },
-  "lastUpdated": "2026-12-24T19:08:29+00:00"
+  "lastUpdated": "2026-12-25T18:55:46+00:00"
 }
