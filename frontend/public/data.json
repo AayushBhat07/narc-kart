@@ -1,6 +1,75 @@
 {
   "seizures": [
     {
+      "city": "Pune",
+      "state": "Maharashtra",
+      "lat": 18.52,
+      "lon": 73.856,
+      "drugType": "mephedrone",
+      "quantityKg": 1837.0,
+      "date": "2026-12-26",
+      "sourceName": "ETV Bharat",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxQRVhUVWl4clZEN29XcmdHZ2N4a0QzZFdOS2M1amQ2b1g4ZHE4UjRIbVhJVUhuQnBsY2hGVTZDYW1IQ3NETDZPWVRQTWFEN0RJNW5IclJBNHFMa2VyYkZaNG9BLUYxTXAzeVd0Tkk3TVZ3dk1vZFN6RWVtS1lVOFlqQ2J0aFNLTGlaTjY1MXhQVm9wZEh1amhrUmpWRHFMVXptT1NqMmh0d3ByeGxxZDNROENsUGh3V2QyajhBcW1ZSENjdUIxd0cwR3UxUUZ2cE52SnpxRTQtSHU4aV9PdnliX2R30gHnAUFVX3lxTE5rbVJrMGotT2l1V2JuaGp4aFBqY3Jzb0lSSWt1Q2FsNE54cmpjR1JQcUY4NEVXSkU1Vmt0QUM2dGtzdDVDMU15Q3Z0V2I2dC1nelQxMHkwVUQxVmhna1FCTU0zQU5fYTdzeENOcVNvRkNEeWhhNTVqd0xjbV9pdTRNalU0Y0JkWW9UdHRjN2k4dlZINWpwa3ROVmxVN0x2bENjODVxS295SUFOLTBFNnpsZ3RVVXE4WTBrcXdZNnR6NXp5M1c0RkFlOWt5dnBzczV1c1RDMjd3cm5QZDVyTUVOdm93ZWx6WQ?oc=5",
+      "agency": "Not stated",
+      "description": "Interpol Issues Silver Notice Against Pakistan-Based 'Drug Kingpin' In 1,837-kg Pune Mephedrone Case",
+      "images": [],
+      "id": "sz-b0c8df2f",
+      "caseNo": "NK-2026-B0C8DF",
+      "addedAt": "2026-12-26"
+    },
+    {
+      "city": "Karbi Anglong",
+      "state": "Assam",
+      "lat": 26.068,
+      "lon": 93.028,
+      "drugType": "opium",
+      "quantityKg": 207.482,
+      "date": "2026-12-26",
+      "sourceName": "The Sentinel - of this Land, for its People",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMizwFBVV95cUxNeXE1Z3JLNnhQRjRGSEw5Rmx2TkFSNGVwN3ZRMVJaNF9DelRxY2JMcjVESy1wQzk4ZExvOFBxdEhLaFJraDFGdzJjZnpwbngtdVhVQ3ZsY01EOWgtcTZSblhNNDZBME55clRyQWp3MmFNTUdERHBDd3RNQ25lbWFBSWozVUhaXzNid0sxeWhjaGNUWmZ4MEpCVEc1TG1reTVjMkF5M25uRmtxTk9jdXdnQTV2NmxWZmNraFVUNlZMaWdrYkUzb2JTcnp6a3h5ZE3SAdwBQVVfeXFMUHJaSjNEV0h4alVHSkllLVRsWFRKUjI0RHg0eVpGRFJTc282aUFOSkdkSTRTSnNUaG5wOHlhdDRVZERob1ZJT1lzZ0I5U2xlWlFKUi1iRTFGT1Fwa2lCVnBhSGtDQ0R6TG9MS1E2LUx1R3lpUFhwaUl5eXBSazJiQkt4MF92SC1rci13d3NfRktxNURIcEZWZWJySU5sYTJ5U2NBeVExS1o5NmdHS2wzN0VvVEh2VnF6TU40STc4YmZPTkR4NXJ3MjBpdzlhN1ZVVk9EMlh6WXpkdlZHQg?oc=5",
+      "agency": "Assam Police",
+      "description": "Karbi Anglong Police Seize 207.482 Kg Opium, Morphine Worth Over ₹30 Crore - The Sentinel",
+      "images": [],
+      "id": "sz-0db1285a",
+      "caseNo": "NK-2026-0DB128",
+      "addedAt": "2026-12-26"
+    },
+    {
+      "city": "Morbi",
+      "state": "Gujarat",
+      "lat": 22.818,
+      "lon": 70.836,
+      "drugType": "precursor",
+      "quantityKg": 615.0,
+      "date": "2026-12-26",
+      "sourceName": "Dailyhunt",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiogJBVV95cUxPUlZQRUd3R09sYzFXVlk4OHlOY3pWR3dSY29RTFdrRkFYQnpYN2RjMDJUNmFPc0lJdk12bWJYZTRoMHQ5TlpIU3R6dlJNaFduaTB2MFR0Q2JSaFpGb3NicndSQjktVm1XaUFJaTMydl9iV1gyMDZJa1p2eEV6Z2Izc21qa29lYS03M3FZYll6OGFja2JMTmZNS0JHTDdkTFI1cTZMTHhnWUY3MlFWSDZNN0UwQ0c0aDF0SEhrZHZ4WlhzNTRCUmhHUV83QTZPSHNkQlBKNVRYT2J6cFR4QlBoVEFJWnpTYi1aeFJIXy1seENnYzVxcjBTNDNzdzlhaHYyZVpyNWgyekdiblJaYXFlY1RaUVpCZ3BqUlJiZ1FWRmg0UQ?oc=5",
+      "agency": "DRI",
+      "description": "DRI uncovers drug racket in Morbi 615 kg of precursor seized; drugs were concealed in tile adhesive drums",
+      "images": [],
+      "drugName": "precursor",
+      "id": "sz-b4a2006b",
+      "caseNo": "NK-2026-B4A200",
+      "addedAt": "2026-12-26"
+    },
+    {
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "lat": 17.385,
+      "lon": 78.485,
+      "drugType": "cannabis",
+      "quantityKg": 6.0,
+      "date": "2026-12-26",
+      "sourceName": "The Siasat Daily",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNMld5Ul9uRkhYallvY19TOFlIWllSQUU0SWk3dkVwdm11QnBPU2ZNY0J4TjdjSmdHQ0p5bkNFS3RNSXBoVVMwdHdqV29JTnpZOW1SbzhxcWxmMS1QNkgxVm9kaU1jN3E3THRrTXZYUXlwd19YSGQ4cndxOGVKbEdXcGlaajQ2dGRYeWtLVHhpUFVhV2vSAZgBQVVfeXFMTUdpdVRRY1RHZ1V2OVk2RzJvNDJ3T0NCUi11cjZ4UFlBaTU4SlU3UDBjWXdTRVNqU2NsWGZJNnNkUkVGcHFvQTVCc3hnY0Y5ZXBnTkpoMFRhak94bjJzRTRCUGFkc2VVcU1DWmV5WXh4dFZ3cm0yT1Rfc3E4N1Y5eVVoSGdqLWNJanJtbW1OdVo5QVZJcllwNXU?oc=5",
+      "agency": "Not stated",
+      "description": "One held for drug peddling in Hyderabad, 6 kg ganja seized",
+      "images": [],
+      "id": "sz-b840f519",
+      "caseNo": "NK-2026-B840F5",
+      "addedAt": "2026-12-26"
+    },
+    {
       "city": "Tonk",
       "state": "Rajasthan",
       "lat": 26.166,
@@ -85,6 +154,23 @@
       "id": "sz-88cd8d5a",
       "caseNo": "NK-2026-88CD8D",
       "addedAt": "2026-12-25"
+    },
+    {
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "lat": 19.076,
+      "lon": 72.877,
+      "drugType": "mephedrone",
+      "quantityKg": 3.6,
+      "date": "2026-12-25",
+      "sourceName": "Free Press Journal",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxQZnM4aGZiZ051ampxSEx1RnFZczNienZ0V1lEdUJSMXR4Wnl1NHFab2hUMVlkYkp1UjFKbmozLWNXeWpPRE1mbF9LczR6S2FveVVxcVhzVVAzT210QjhnallJbHBpY3BIeG9ZVnEydzQyd2FJanVxN1JtcE04bkhPYzhZa3c2RU01aWNaU2RRZ2NEQ1NXZWNXR0syaVQzRTBuRmEtSzFmZXB3b0lGRDRHeDZYREFmUk1ZM3RaQzJ5cDBPbFhzSHhaNVgzMUpoVFdiLU5YSDJiUUpNVHp5bGFCLVQzdXU3LU94U0FEaUJUdG1NMXFraHfSAfsBQVVfeXFMTkl0eU12TVFxZXhrZS0wQnlycDBWZkRqeWZXSlVJcmNTWmdpLVBaQVk1c0lFVEVGMUttVjNmWnRITVFjYm9SbHJlM1FnTmRySlFYZXpGT0R2UDRwY2M5bzkybjhMWFVIclRJTWVCOVJuZFpLa3JyMV85cUNGR05GeU1XQXhJdTM5elFvcG9NM1RhVzh4d1pvbkRaYlpyR1RqVXlHQnJvUHNyNV92by1LdXllaGpMTWZOR2FOSzJqeUV2S0NSYzM1MzZSRU9jMWh1Qkl3MDdZVVlLQ3kxVHU0NGRTbFNwNlJvTlJqblZIT0xZUXRFUERBbWY5TlE?oc=5",
+      "agency": "NCB",
+      "description": "Mumbai Crime: NCB Seizes 3.6 Kg Of Suspected Mephedrone Near Churchgate; 2 Arrested In Alleged Interstate Drug",
+      "images": [],
+      "id": "sz-2b1dd6ed",
+      "caseNo": "NK-2026-2B1DD6",
+      "addedAt": "2026-12-26"
     },
     {
       "city": "Delhi",
@@ -366,6 +452,23 @@
       "id": "sz-0d2c1859",
       "caseNo": "NK-2026-0D2C18",
       "addedAt": "2026-12-22"
+    },
+    {
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "lat": 19.076,
+      "lon": 72.877,
+      "drugType": "cocaine",
+      "quantityKg": 4.0,
+      "date": "2026-12-21",
+      "sourceName": "Revoi.in",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOdkljU0M0Y2cxWXcyel82RU1iZldWeUFzc29zMlJGek5HSUJMT3N3alRxeHhvY0QyZmpZMWhOS0lWLXdBdEhaenBFRGlZTzZQdnpWb05zMHgxRk9BX3RORTljRjNYVkNzRENVM19Tek96RVhTeGNhc3ZyU3V0elZTNGRtd2xWS1BNZDBQTXFLeE16ZDJtTHo2WHZWcw?oc=5",
+      "agency": "DRI",
+      "description": "DRI seizes over 4kg of cocaine, arrests two Kenyan nationals in Mumbai",
+      "images": [],
+      "id": "sz-f16ae2d1",
+      "caseNo": "NK-2026-F16AE2",
+      "addedAt": "2026-12-26"
     },
     {
       "city": "Visakhapatnam",
@@ -4523,17 +4626,17 @@
     }
   ],
   "stats": {
-    "total_seizures": 264,
-    "total_quantity_kg": 20376.99,
-    "raids_this_week": 34,
+    "total_seizures": 270,
+    "total_quantity_kg": 23050.08,
+    "raids_this_week": 35,
     "by_state": {
       "Punjab": 46,
-      "Maharashtra": 33,
+      "Maharashtra": 36,
       "Delhi": 29,
+      "Gujarat": 23,
       "Jammu and Kashmir": 22,
-      "Gujarat": 22,
-      "Assam": 19,
-      "Telangana": 15,
+      "Assam": 20,
+      "Telangana": 16,
       "Tripura": 14,
       "Uttar Pradesh": 10,
       "Madhya Pradesh": 9,
@@ -4551,23 +4654,23 @@
       "Manipur": 1
     },
     "by_drug_type": {
-      "cannabis": 125,
+      "cannabis": 126,
       "heroin": 69,
-      "opium": 12,
+      "opium": 13,
       "other": 12,
+      "mephedrone": 11,
       "meth": 11,
       "pharma": 11,
-      "mephedrone": 9,
-      "cocaine": 6,
+      "cocaine": 7,
       "mdma": 4,
-      "ketamine": 3,
-      "precursor": 2
+      "precursor": 3,
+      "ketamine": 3
     },
     "by_month": {
       "2026-09": 9,
       "2026-10": 84,
       "2026-11": 85,
-      "2026-12": 86
+      "2026-12": 92
     },
     "top_locations": [
       {
@@ -4588,15 +4691,15 @@
         "location": "Mumbai, Maharashtra",
         "city": "Mumbai",
         "state": "Maharashtra",
-        "count": 15,
-        "kg": 1274.62
+        "count": 17,
+        "kg": 1282.22
       },
       {
         "location": "Hyderabad, Telangana",
         "city": "Hyderabad",
         "state": "Telangana",
-        "count": 15,
-        "kg": 210.77
+        "count": 16,
+        "kg": 216.77
       },
       {
         "location": "Agartala, Tripura",
@@ -4642,5 +4745,5 @@
       }
     ]
   },
-  "lastUpdated": "2026-12-25T18:55:46+00:00"
+  "lastUpdated": "2026-12-26T17:48:23+00:00"
 }
