@@ -1,6 +1,40 @@
 {
   "seizures": [
     {
+      "city": "Chennai",
+      "state": "Tamil Nadu",
+      "lat": 13.082,
+      "lon": 80.27,
+      "drugType": "mdma",
+      "quantityKg": 2.873,
+      "date": "2026-12-27",
+      "sourceName": "Dailyhunt",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMilgJBVV95cUxOQlJsSUxzd2dCb3VnOHc0SXFsamF5dVhjMEg5TkNMalNSYlBGSVg3V28wdnEzVUdjWU5WOXZqLXNUS2tySjJNckN4WVNSbXhZUEdSLWRUUTkwYm1najJvSVZ2UWlKam9GX1FvVWhSMWhsRVlDMnFfTGpwTFRReGJUOXBndVJWR28wWHpxXzVfREJCbkxTRHl3bGhWQjlsRTNKWDdyRThnOFVNUW1nRXQxcDgwa1VNRWU1TlBSQlZXY0JFQ3lTOF9SZFVIdlgxeXBqN0o0Z29oSzF3dlg2cVF3RDVGZUNvNVRSNVk4M2FkRkpSMEVLdDZhT0k2SDh4YjZBZm9OSDhQTkp0RTVrcktaaXdIeWN0dw?oc=5",
+      "agency": "Tamil Nadu Police",
+      "description": "Operation Toofan: Kerala police arrest Chennai local, seize 2.873 kg MDMA worth Rs 5 crore in Malappuram",
+      "images": [],
+      "id": "sz-9b617d34",
+      "caseNo": "NK-2026-9B617D",
+      "addedAt": "2026-12-27"
+    },
+    {
+      "city": "Jammu",
+      "state": "Jammu and Kashmir",
+      "lat": 32.726,
+      "lon": 74.857,
+      "drugType": "cannabis",
+      "quantityKg": 7.0,
+      "date": "2026-12-27",
+      "sourceName": "Kashmir Dot Com",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOMkpJV2ZMbVdaRkltMWtnMXZyN192OTVvNUEwaVVzUkZpY3dJejY4YVVoTGN3OFU1MnJ6MUx5Q3dPMTU5WEwySVB4WXJXMXRuZE1LaTdhZnJLc1VkbDVpMlNtTjktRC1BZ3FzYW1Sa0hsT1h1TDNxR3ppZDZrWWpvWUpoOS14RTBNT2M0Z1ZvenNNRHdHRFBwRnNmNHVoQWhvNEo1c3BaeEpZekt6em03aGlLbnh2b3RBQ3VDNnJNdXI?oc=5",
+      "agency": "Railway Police",
+      "description": "GRP seizes 7 kg of suspected ganja at Jammu railway station, Bihar resident apprehended",
+      "images": [],
+      "id": "sz-6bf554c1",
+      "caseNo": "NK-2026-6BF554",
+      "addedAt": "2026-12-27"
+    },
+    {
       "city": "Pune",
       "state": "Maharashtra",
       "lat": 18.52,
@@ -4626,21 +4660,21 @@
     }
   ],
   "stats": {
-    "total_seizures": 270,
-    "total_quantity_kg": 23050.08,
-    "raids_this_week": 35,
+    "total_seizures": 272,
+    "total_quantity_kg": 23059.95,
+    "raids_this_week": 33,
     "by_state": {
       "Punjab": 46,
       "Maharashtra": 36,
       "Delhi": 29,
+      "Jammu and Kashmir": 23,
       "Gujarat": 23,
-      "Jammu and Kashmir": 22,
       "Assam": 20,
       "Telangana": 16,
       "Tripura": 14,
+      "Tamil Nadu": 10,
       "Uttar Pradesh": 10,
       "Madhya Pradesh": 9,
-      "Tamil Nadu": 9,
       "Rajasthan": 7,
       "Haryana": 6,
       "Bihar": 6,
@@ -4654,7 +4688,7 @@
       "Manipur": 1
     },
     "by_drug_type": {
-      "cannabis": 126,
+      "cannabis": 127,
       "heroin": 69,
       "opium": 13,
       "other": 12,
@@ -4662,7 +4696,7 @@
       "meth": 11,
       "pharma": 11,
       "cocaine": 7,
-      "mdma": 4,
+      "mdma": 5,
       "precursor": 3,
       "ketamine": 3
     },
@@ -4670,7 +4704,7 @@
       "2026-09": 9,
       "2026-10": 84,
       "2026-11": 85,
-      "2026-12": 92
+      "2026-12": 94
     },
     "top_locations": [
       {
@@ -4716,6 +4750,13 @@
         "kg": 715.56
       },
       {
+        "location": "Chennai, Tamil Nadu",
+        "city": "Chennai",
+        "state": "Tamil Nadu",
+        "count": 10,
+        "kg": 140.78
+      },
+      {
         "location": "Guwahati, Assam",
         "city": "Guwahati",
         "state": "Assam",
@@ -4723,11 +4764,11 @@
         "kg": 194.04
       },
       {
-        "location": "Chennai, Tamil Nadu",
-        "city": "Chennai",
-        "state": "Tamil Nadu",
-        "count": 9,
-        "kg": 137.91
+        "location": "Jammu, Jammu and Kashmir",
+        "city": "Jammu",
+        "state": "Jammu and Kashmir",
+        "count": 7,
+        "kg": 34.0
       },
       {
         "location": "Anantnag, Jammu and Kashmir",
@@ -4735,15 +4776,8 @@
         "state": "Jammu and Kashmir",
         "count": 6,
         "kg": 31.56
-      },
-      {
-        "location": "Jammu, Jammu and Kashmir",
-        "city": "Jammu",
-        "state": "Jammu and Kashmir",
-        "count": 6,
-        "kg": 27.0
       }
     ]
   },
-  "lastUpdated": "2026-12-26T17:48:23+00:00"
+  "lastUpdated": "2026-12-27T18:12:23+00:00"
 }
