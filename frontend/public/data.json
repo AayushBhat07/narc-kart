@@ -1,6 +1,77 @@
 {
   "seizures": [
     {
+      "city": "Jalandhar",
+      "state": "Punjab",
+      "lat": 31.326,
+      "lon": 75.576,
+      "drugType": "heroin",
+      "quantityKg": 12.9,
+      "date": "2026-12-28",
+      "sourceName": "The Tribune",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxOTW5pNlFZaGJmWC1vbk9ndDJQdUMyRDY4ZVM4Qkd0VFVSc0ItREFDRlNSUms3ZDNmb1pCZHdFaWUzbURLVHZzX2diRk5iMVZwbnZUMW9jeUpKTVpRYWFJSVl5RVhDaUx0V0gtZEhUNnRWMnBNNVI3el9fQjQyQU5CandQaTF3TmhIWVdIYkdrM2xucTlkOUNGaG5uNWNHeUZfUENXVXMwZExZOWNmNy1HVUNsOS1hdzlKbEtGNXU2LWZCQdIBwgFBVV95cUxOTW5pNlFZaGJmWC1vbk9ndDJQdUMyRDY4ZVM4Qkd0VFVSc0ItREFDRlNSUms3ZDNmb1pCZHdFaWUzbURLVHZzX2diRk5iMVZwbnZUMW9jeUpKTVpRYWFJSVl5RVhDaUx0V0gtZEhUNnRWMnBNNVI3el9fQjQyQU5CandQaTF3TmhIWVdIYkdrM2xucTlkOUNGaG5uNWNHeUZfUENXVXMwZExZOWNmNy1HVUNsOS1hdzlKbEtGNXU2LWZCQQ?oc=5",
+      "agency": "Not stated",
+      "description": "Jalandhar: 602 arrested, 12.9 kg heroin seized in a month",
+      "images": [],
+      "id": "sz-311be01e",
+      "caseNo": "NK-2026-311BE0",
+      "addedAt": "2026-12-28"
+    },
+    {
+      "city": "Tarn Taran",
+      "state": "Punjab",
+      "lat": 31.628,
+      "lon": 74.786,
+      "drugType": "heroin",
+      "quantityKg": 75.0,
+      "date": "2026-12-28",
+      "sourceName": "Punjab Newsline",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNeGNDaHBXbm1FNGpGcS10RF9XR2ZhejNic3h4bjhuRkZBdEx3Ynk5YkRNaHFhUEhFSWhZNlAwQ09GaHpVWnZ2S3YxTGRielp6eG91RTNVUzk2cWUxbTRZazhHd0hVZlFSajRtZHFHTXdmZi1BQlpBdkQwTXJFV2ppUC1jdmczLXpibkFRXzUxLUVQYmh3YS1teDBjSEIwTERpQ3RBRkpfTzg4YVVsZUM2WlJEbVNXalhTYU9v?oc=5",
+      "agency": "Not stated",
+      "description": "75 Kg heroin seized in Tarn Taran; two arrested, drug money worth Rs 9 lakh recovered",
+      "images": [],
+      "id": "sz-9ab482f0",
+      "caseNo": "NK-2026-9AB482",
+      "addedAt": "2026-12-28"
+    },
+    {
+      "city": "Bangalore",
+      "state": "Karnataka",
+      "lat": 12.972,
+      "lon": 77.594,
+      "drugType": "cannabis",
+      "quantityKg": 13.0,
+      "date": "2026-12-28",
+      "sourceName": "Udayavani",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNSXNOVHd0dVQ5T1IxM2NTLVBsNkE0MU5RR1Z3QmJ4ZXktd2RtNU5ReGV5MHNrODk3NVlTN0xFSmo2LVlJSHN4d0JRNUJKaGVyN2d1NDRVNnN5b082alo5b1BCUHQxbVZCaGMwUE0zYUVNbkl5RFc3Tk0zMW5XYl9uRWp2c1hqMDNzZ0UwT1pfX0N5SllHcjMzZFJuWkpqT2F3d2ljWmphajhmX3I5cWlWZ1RJTTVDcTVmcmptQVd1aHEwbjk2?oc=5",
+      "agency": "Not stated",
+      "description": "Passenger held with 13 kg hydroponic ganja worth Rs 4.55 cr at Bengaluru Airport",
+      "images": [],
+      "id": "sz-7682b40e",
+      "caseNo": "NK-2026-7682B4",
+      "addedAt": "2026-12-28"
+    },
+    {
+      "city": "Gonda",
+      "state": "Uttar Pradesh",
+      "lat": 27.134,
+      "lon": 81.952,
+      "drugType": "pharma",
+      "quantityKg": 0,
+      "date": "2026-12-28",
+      "sourceName": "The Times of India",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNbllMa2cyOFBsWkNSVV93UzVNTS1UVEdzeHFHdExraDROODVzaEJuOXRQYWdMZERGcnB3aE9WajFibXl3eklBQUF1cGRYQzFadHM0QUo0MUUyaFlNSjFkSll1dXBXTFlycHUwYzlpTUtoLUd4Tktfb1RtOEVtanZuRzRGWGxiYVBxbi1JVDlMUFBWbzJHX1RqeEpIRGNJY3g1WDdfQnRuc2xQVmt2SEtET3NfZzdZVXFkNU11NUtnZ2lDdndaODhaZy1VNmxRTWxT0gHWAUFVX3lxTE52ZUxoOXRXSVhua2xIazlTbnAzaFZUbE96TXJteXNEakhyN0k0X2pOc2dwcFk5ZGR3UjlGdnJmd25SMU5SWEw0RG5sSGpSaDVHVVZVdXBQTEVCQVh4R01IRjRWOTczZEw0SFFRc3Nja1ZSODVLWW5RX0s2VEV3ZDA5LThZeXQ3Y1VxQWtHcWZvZk9KLThkX1RZSWg5SGpZZkZicUMwZG9iRnd2U1VXYXJjdnV0dkhuNnRrM2UydXJPR1YtdjNYdkRmU2JUeTJCc2llWS1YX2c?oc=5",
+      "agency": "Not stated",
+      "description": "676 codeine cough syrup bottles seized in Gonda, one arrested",
+      "images": [],
+      "drugName": "codeine syrup",
+      "count": 676,
+      "unit": "bottles",
+      "id": "sz-c92c9adc",
+      "caseNo": "NK-2026-C92C9A",
+      "addedAt": "2026-12-28"
+    },
+    {
       "city": "Chennai",
       "state": "Tamil Nadu",
       "lat": 13.082,
@@ -347,6 +418,23 @@
       "id": "sz-4a9cb4cb",
       "caseNo": "NK-2026-4A9CB4",
       "addedAt": "2026-12-24"
+    },
+    {
+      "city": "Amritsar",
+      "state": "Punjab",
+      "lat": 31.634,
+      "lon": 74.874,
+      "drugType": "heroin",
+      "quantityKg": 13.0,
+      "date": "2026-12-22",
+      "sourceName": "The Tribune",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNemhLSVlnNE1VTGFLdDM2UEM2Mnk2enhKaUlaVC0tM1pIajI4QXdIdmlUQmoySGtURTV4RGtLcVIzNEtsWlZBV21LLWJENGNwWlI3a0gwWjhycVZxbEtQeFZObGc0YU1kY0lVQXdMVlZhcEpHTHlRNE40TXFoSEFOU1pIRFRzVzEwMXdLaURCY3JzVy1Edktmb2E3QmR3MUh1UHVXTNIBqAFBVV95cUxPRUFoaV9YTlhMb0pNa2NsQ3hWUWdVQ0c0R080NjRhenFRTG5VWDlzcVphNFZYc05JVDlKQXN2dXo5YlNDdkM0LUtpVXAtNEFlS2duVDJ1RHFwZzRma0NWTkY1TUhXcVdjWVlWcHV6QkFGX1d1QjdJS0o5WDhJb3NFaUNBTURCMDdxVWxHWV9vYzZxOERweVFfa20zeEkya3l5MkpKWVB6dXQ?oc=5",
+      "agency": "Not stated",
+      "description": "Amritsar: Over 13 kg heroin, four drones, 2 kg opium seized, eight held",
+      "images": [],
+      "id": "sz-00f0f2fc",
+      "caseNo": "NK-2026-00F0F2",
+      "addedAt": "2026-12-28"
     },
     {
       "city": "Mumbai",
@@ -4660,11 +4748,11 @@
     }
   ],
   "stats": {
-    "total_seizures": 272,
-    "total_quantity_kg": 23059.95,
-    "raids_this_week": 33,
+    "total_seizures": 277,
+    "total_quantity_kg": 23173.85,
+    "raids_this_week": 34,
     "by_state": {
-      "Punjab": 46,
+      "Punjab": 49,
       "Maharashtra": 36,
       "Delhi": 29,
       "Jammu and Kashmir": 23,
@@ -4672,29 +4760,29 @@
       "Assam": 20,
       "Telangana": 16,
       "Tripura": 14,
+      "Uttar Pradesh": 11,
       "Tamil Nadu": 10,
-      "Uttar Pradesh": 10,
       "Madhya Pradesh": 9,
       "Rajasthan": 7,
       "Haryana": 6,
       "Bihar": 6,
       "West Bengal": 4,
       "Kerala": 4,
+      "Karnataka": 3,
       "Mizoram": 2,
       "Andhra Pradesh": 2,
-      "Karnataka": 2,
       "Odisha": 1,
       "Chhattisgarh": 1,
       "Manipur": 1
     },
     "by_drug_type": {
-      "cannabis": 127,
-      "heroin": 69,
+      "cannabis": 128,
+      "heroin": 72,
       "opium": 13,
+      "pharma": 12,
       "other": 12,
       "mephedrone": 11,
       "meth": 11,
-      "pharma": 11,
       "cocaine": 7,
       "mdma": 5,
       "precursor": 3,
@@ -4704,22 +4792,22 @@
       "2026-09": 9,
       "2026-10": 84,
       "2026-11": 85,
-      "2026-12": 94
+      "2026-12": 99
     },
     "top_locations": [
+      {
+        "location": "Amritsar, Punjab",
+        "city": "Amritsar",
+        "state": "Punjab",
+        "count": 30,
+        "kg": 388.83
+      },
       {
         "location": "Delhi, Delhi",
         "city": "Delhi",
         "state": "Delhi",
         "count": 29,
         "kg": 2714.55
-      },
-      {
-        "location": "Amritsar, Punjab",
-        "city": "Amritsar",
-        "state": "Punjab",
-        "count": 29,
-        "kg": 375.83
       },
       {
         "location": "Mumbai, Maharashtra",
@@ -4779,5 +4867,5 @@
       }
     ]
   },
-  "lastUpdated": "2026-12-27T18:12:23+00:00"
+  "lastUpdated": "2026-12-28T22:53:12+00:00"
 }
