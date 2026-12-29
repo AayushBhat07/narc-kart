@@ -1,6 +1,57 @@
 {
   "seizures": [
     {
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "lat": 17.385,
+      "lon": 78.485,
+      "drugType": "cannabis",
+      "quantityKg": 6.5,
+      "date": "2026-12-29",
+      "sourceName": "The Siasat Daily",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQVXN2VHNaUEROQ1Z6SFVUVTZCMnFyd3ZZczFoZXRhOEMwbjBsaXl2ejRZNGRhT25mU2ZPQmpXRDVyb0lBYzBDU00xaVJYTXl5OVNZeE45dzF2RUtxSTVIeG0wQ29fUTQ0Q2R0X01VczREZjlXZjBWMThLV1U3NUZ5eUpJTUUzNUdDWVByUlJ30gGTAUFVX3lxTE1jLUxlaGJEUlJWY1dxREc4MUNCZFdlcW5HRFc5dkhZRi05ZnE5Uk9IUDBicWswTDlZWWNPOGd2ckpPeUdxem9FREozbldsa2lMU0wxamhwZzhRZjFabkdTcy1XdVNSa3AySV9lRXdxa1hTOWZ6SHFBcl9PS0p0Y3pzajFyd0pYY2lhSi1QVjgtQ1JVQQ?oc=5",
+      "agency": "Not stated",
+      "description": "Three held in Hyderabad drug bust, 6.5 kg ganja seized",
+      "images": [],
+      "id": "sz-7dbfe21f",
+      "caseNo": "NK-2026-7DBFE2",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "city": "Bangalore",
+      "state": "Karnataka",
+      "lat": 12.972,
+      "lon": 77.594,
+      "drugType": "cannabis",
+      "quantityKg": 10.15,
+      "date": "2026-12-29",
+      "sourceName": "The New Indian Express",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOSnFyRW1WMlJKWnEzM3RvY0FHaVRQX25IaFlPRTVDUndHWThld0V2MWlXdjNGT0J2cEdSdzVUWmhoNlVkaVo2dHlqbXRXZ2psT01tdFpVekdndEJkalJRakJYTXlCRmgxMV9jN1IwUUkyYlBhaHZsc29ialN1Q2NUbmJwNlhvWGg2a1MzRUNRT29VV2NCZTZJSGlxeVZCVDNEOGJyMGtPeUhFOE9CQXhPZ0lqekJ2TS03RkFZQTNB0gHLAUFVX3lxTE8wa3lmSkZQUHFvOUNsd1RhdlRscHhkNE5nSElZNWZHVnlwUzI2TU13T21TLU5OdldGTXVKaWJTZ2V0cHNFbEgtNDNUMXNhQ3Z1cVpKMnRJLV9neGpzM2FqMFdKZ3pfN0Uzd2JNX0ZmRHNDODFsWEk1ZVJmaWJCT25WZlFCNGhBVXgxX09mUUI4YkVoQTN3aUxyM1ZxdXAyUFBCOUhOVzRpZEtJY1BrMjRjLUozMnJfZ1pkRXIyLWlBdEJ3c0dPTGVLbm5N?oc=5",
+      "agency": "Not stated",
+      "description": "10.15 kg ganja seized, beautician among two held in Bengaluru",
+      "images": [],
+      "id": "sz-d746a87f",
+      "caseNo": "NK-2026-D746A8",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "lat": 17.385,
+      "lon": 78.485,
+      "drugType": "cannabis",
+      "quantityKg": 2.1,
+      "date": "2026-12-29",
+      "sourceName": "Dailyhunt",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxObk1sdW01NndxMHc3TmtoNGVUT1hlSGZZelJBaWtTa1d2UFhfb1Rpa2N2djlPMXdCcWxKZzEwRmdkWU4xZWc2NzFHMVFfMFRScFhOdUxQYWdNRTVGeVNmaldzYmFadkZ0Vi1uUjRRUF9JOXhEeS01U2J2c01kaTFTVVVPeWVlVzNYNTFPRmVKVHk2UkhyS05XV2pzbWhKRi1wR19Gb1o5dTd2V016X2h6T1ljVERmQTBqVjNYM0p3bF9SRjVDSEhzQjEwdlI2amZzdnVnNmNSTGhyZHdYVDVzeGEzZEtHSFdu?oc=5",
+      "agency": "Telangana Police",
+      "description": "Hyderabad police arrest six in ganja supply racket, seize 2.1kg",
+      "images": [],
+      "id": "sz-14760da5",
+      "caseNo": "NK-2026-14760D",
+      "addedAt": "2026-12-29"
+    },
+    {
       "city": "Jalandhar",
       "state": "Punjab",
       "lat": 31.326,
@@ -72,6 +123,23 @@
       "addedAt": "2026-12-28"
     },
     {
+      "city": "Delhi",
+      "state": "Delhi",
+      "lat": 28.704,
+      "lon": 77.102,
+      "drugType": "cannabis",
+      "quantityKg": 4.295,
+      "date": "2026-12-28",
+      "sourceName": "Nicobar Times",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxNSkNZNm9QRmUtQ3R4YXdqX01kWXJ4OE1pTE9VRFZMaTFyY1FtaGlVVHdWc2dWdEhScV9Ucnh5ZHZra0d4TWs0U2JNdTRNYVVDNFp4SWhsT0Q5VnkyQ3hUT05pdnFUQmJqVDdpaE1nZFBaY1g2Wm01WWg3ZmUzRHB0S3pCZzUwb192SHNNYjdkSnFBUUtxR0tmYXFxSl90d2E1MXlZMXFEZmhTTWQ4TlBkWmZUODU5QWpGTThFMHI0YjV6MUtIdndRX2s3Z2J5UjVkOVVWdHF2bXNodzltSHJUSW5qeVZMV3J6SndqWG5R0gHuAUFVX3lxTE1KQ1k2b1BGZS1DdHhhd2pfTWRZcng4TWlMT1VEVkxpMXJjUW1oaVVUd1ZzZ1Z0SFJxX1RyeHlkdmtrR3hNazRTYk11NE1hVUM0WnhJaGxPRDlWeTJDeFRPTml2cVRCYmpUN2loTWdkUFpjWDZabTVZaDdmZTNEcHRLekJnNTBvX3ZIc01iN2RKcUFRS3FHS2ZhcXFKX3R3YTUxeVkxcURmaFNNZDhOUGRaZlQ4NTlBakZNOEUwcjRiNXoxS0h2d1FfazdnYnlSNWQ5VVZ0cXZtc2h3OW1IclRJbmp5VkxXcnpKd2pYblE?oc=5",
+      "agency": "Not stated",
+      "description": "4.295 Kg Ganja Recovered from Both Rear Lavatories of Air India Aircraft Arriving from Delhi at Sri Vijaya",
+      "images": [],
+      "id": "sz-e3a31a4c",
+      "caseNo": "NK-2026-E3A31A",
+      "addedAt": "2026-12-29"
+    },
+    {
       "city": "Chennai",
       "state": "Tamil Nadu",
       "lat": 13.082,
@@ -104,6 +172,23 @@
       "id": "sz-6bf554c1",
       "caseNo": "NK-2026-6BF554",
       "addedAt": "2026-12-27"
+    },
+    {
+      "city": "Indore",
+      "state": "Madhya Pradesh",
+      "lat": 22.72,
+      "lon": 75.868,
+      "drugType": "other",
+      "quantityKg": 2.37,
+      "date": "2026-12-27",
+      "sourceName": "Free Press Journal",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPWGVLZFRWQ2kwMEpvcnhRdElGNkxvQ1FlU2R5MldrWWFjUFpKLVFXNjFxZFVBNHA3TVNQYmdha05oU0pheDRMVVZhWnlzWEZkNjlCdmcyWDJCX2ZJVWgyM05XTWE2Ti1YbDR3VmwwWnM0dHNtZllHdW9ja2RMVXJqMzNybW1uVUtIbVRoMmRJeTlKeW5DX2tLeV9rYlRMeFRacWdsV05SNWsyLVBxd0hXWEdocF9WZzhMYkNDbzVjUHMwX1JUVUYtajNTeW9aaW5RRFRDetIB2gFBVV95cUxOYjlyRXVOOFNpa2lBU3pWWE5JX2pYWGp0NE1wdlZBM0c3NEtOakZmMUFxV3ZXcWlpSEV2Mm9kZDRJU3BYTXA0Q2NGMW4zdWtmeVZHQllybXc0UTR2X1Jia1IyRng5dDdNS0Y5MXZIc0k0UzBGMl9IbXNWb1BZVi1zNl9td1NKQkJKeE9QajB1Q1JBV1JMRnp5Q0xxWWt1LXdIX1FLdUFNOXBGQWxiU0EzRTJCU0NPWVR5dDlac2FiT1NtSUVTQmdfZk1HUTNKY0Rqd0JYWTRHMVFEdw?oc=5",
+      "agency": "DRI",
+      "description": "DRI Seizes 2.37 Kg Amphetamine Worth ₹1.89 Crore In Indore Ahead Of New Year Celebrations; One Arrested",
+      "images": [],
+      "id": "sz-719fb3e3",
+      "caseNo": "NK-2026-719FB3",
+      "addedAt": "2026-12-29"
     },
     {
       "city": "Pune",
@@ -4748,27 +4833,27 @@
     }
   ],
   "stats": {
-    "total_seizures": 277,
-    "total_quantity_kg": 23173.85,
-    "raids_this_week": 34,
+    "total_seizures": 282,
+    "total_quantity_kg": 23199.26,
+    "raids_this_week": 30,
     "by_state": {
       "Punjab": 49,
       "Maharashtra": 36,
-      "Delhi": 29,
+      "Delhi": 30,
       "Jammu and Kashmir": 23,
       "Gujarat": 23,
       "Assam": 20,
-      "Telangana": 16,
+      "Telangana": 18,
       "Tripura": 14,
       "Uttar Pradesh": 11,
       "Tamil Nadu": 10,
-      "Madhya Pradesh": 9,
+      "Madhya Pradesh": 10,
       "Rajasthan": 7,
       "Haryana": 6,
       "Bihar": 6,
+      "Karnataka": 4,
       "West Bengal": 4,
       "Kerala": 4,
-      "Karnataka": 3,
       "Mizoram": 2,
       "Andhra Pradesh": 2,
       "Odisha": 1,
@@ -4776,11 +4861,11 @@
       "Manipur": 1
     },
     "by_drug_type": {
-      "cannabis": 128,
+      "cannabis": 132,
       "heroin": 72,
+      "other": 13,
       "opium": 13,
       "pharma": 12,
-      "other": 12,
       "mephedrone": 11,
       "meth": 11,
       "cocaine": 7,
@@ -4792,9 +4877,16 @@
       "2026-09": 9,
       "2026-10": 84,
       "2026-11": 85,
-      "2026-12": 99
+      "2026-12": 104
     },
     "top_locations": [
+      {
+        "location": "Delhi, Delhi",
+        "city": "Delhi",
+        "state": "Delhi",
+        "count": 30,
+        "kg": 2718.84
+      },
       {
         "location": "Amritsar, Punjab",
         "city": "Amritsar",
@@ -4803,11 +4895,11 @@
         "kg": 388.83
       },
       {
-        "location": "Delhi, Delhi",
-        "city": "Delhi",
-        "state": "Delhi",
-        "count": 29,
-        "kg": 2714.55
+        "location": "Hyderabad, Telangana",
+        "city": "Hyderabad",
+        "state": "Telangana",
+        "count": 18,
+        "kg": 225.37
       },
       {
         "location": "Mumbai, Maharashtra",
@@ -4815,13 +4907,6 @@
         "state": "Maharashtra",
         "count": 17,
         "kg": 1282.22
-      },
-      {
-        "location": "Hyderabad, Telangana",
-        "city": "Hyderabad",
-        "state": "Telangana",
-        "count": 16,
-        "kg": 216.77
       },
       {
         "location": "Agartala, Tripura",
@@ -4867,5 +4952,5 @@
       }
     ]
   },
-  "lastUpdated": "2026-12-28T22:53:12+00:00"
+  "lastUpdated": "2026-12-29T20:20:07+00:00"
 }
