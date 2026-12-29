@@ -252,8 +252,8 @@ type Pick =
 /** How high an open state's floor stands, under its towers. */
 const FLOOR = 0.14;
 const heightOf = (kg: number) => (kg > 0 ? 0.25 + 0.62 * Math.log10(1 + kg) : 0.12);
-/** Countries are big and report whole years, so their blocks rise more gently than a state's. */
-const countryHeight = (kg: number) => (kg > 0 ? 0.15 + 0.38 * Math.log10(1 + kg) : 0.12);
+/** Only India rises: other countries lie flat, their busts carry the story. */
+const COUNTRY_H = 0.06;
 const ORDER: Record<ClusterKind, number> = { lab: 0, sea: 1, air: 2, stage: 3, club: 4, villa: 5, beach: 6, cruise: 7, ring: 8 };
 
 export class FlatMap {
@@ -881,7 +881,7 @@ export class FlatMap {
   }
 
   private buildProducer(p: Producer, f: GeoJSON.Feature) {
-    const h = 0.6 + 5 * Math.sqrt(p.ha / 261000);
+    const h = COUNTRY_H; // flat like every country but India; the red marks where the crop grows
     const polys = polygonsOf(f.geometry).filter((q) => ringArea(q[0]) > 0.05);
     const geo = new THREE.ExtrudeGeometry(shapesOf(polys), { depth: h, bevelEnabled: false, curveSegments: 1 });
     const top = new THREE.MeshBasicMaterial({ color: 0x0a0303, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
@@ -1177,7 +1177,7 @@ export class FlatMap {
       const st = s.atSea ? null : this.stateAt(s.location.lat, s.location.lon);
       if (st) { st.kg += s.quantityKg || 0; st.count += 1; }
     }
-    for (const st of this.states) st.hTo = st.country ? countryHeight(Math.max(st.kg, st.country.kg)) : heightOf(st.kg);
+    for (const st of this.states) st.hTo = st.country ? COUNTRY_H : heightOf(st.kg);
 
     // One hub per city (or per bust at sea).
     const byKey = new Map<string, Hub>();

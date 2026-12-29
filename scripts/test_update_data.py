@@ -77,5 +77,23 @@ class Records(unittest.TestCase):
         self.assertFalse(u.is_duplicate(c, [a]))
 
 
+
+class SameCase(unittest.TestCase):
+    def test_indian_grouping(self):
+        self.assertEqual(u.parse_quantity("Delhi Police seize 5,17,000 gm of MDMA"), 517.0)
+        self.assertEqual(u.parse_quantity("1,100 kg of heroin"), 1100.0)
+
+    def rec(self, kg, date="2026-12-08", drug="mdma"):
+        return {"id": f"t{kg}{date}", "city": "Delhi", "drugType": drug, "quantityKg": kg, "date": date, "sourceUrl": f"https://x.com/{kg}"}
+
+    def test_big_case_told_three_ways(self):
+        seen = [self.rec(517.0)]
+        self.assertTrue(u.is_duplicate(self.rec(499.0), seen))
+        self.assertTrue(u.is_duplicate(self.rec(99.0, "2026-12-09"), seen))
+
+    def test_small_bust_beside_big_one_stays(self):
+        self.assertFalse(u.is_duplicate(self.rec(1.23, "2026-12-09"), [self.rec(60.0)]))
+        self.assertFalse(u.is_duplicate(self.rec(499.0, "2026-12-20"), [self.rec(517.0)]))
+
 if __name__ == "__main__":
     unittest.main()

@@ -24,7 +24,7 @@ import { useAttractMode } from './hooks/useAttractMode';
 import { Seizure } from './types';
 import { loadSeaBusts } from './utils/supply';
 import { buildWatch, isPartyBust, loadNewYearBusts, watchForced, watchWindow } from './utils/newYearWatch';
-import { loadWorld, type WorldData } from './utils/world';
+import { loadWorld, statsOf, type WorldData } from './utils/world';
 import { formatHaul, haulWeight, drugLabel } from './utils/haul';
 
 import { sweepOf, shortDay } from './utils/freshness';
@@ -98,6 +98,10 @@ export function App() {
     () => [...seizures, ...applyFilterState(seaBusts, filters), ...countryBusts],
     [seizures, seaBusts, filters, countryBusts]
   );
+  // An opened country takes over the header stats and the side panels.
+  const openCountry = !!world && !!focusName && world.countries.some((c) => c.name === focusName);
+  const scopeSeizures = openCountry ? countryBusts : seizures;
+  const scopeStats = useMemo(() => (openCountry ? statsOf(countryBusts) : stats), [openCountry, countryBusts, stats]);
   // The map also shows every country's top 2-3 cities; panels stay on the busts above.
   const mainMapWithWorld = useMemo(() => {
     if (!world) return mainMapSeizures;
@@ -317,8 +321,8 @@ export function App() {
   });
 
   const panelProps = useMemo(
-    () => ({ seizures, stats, onClose: closePanel }),
-    [seizures, stats, closePanel]
+    () => ({ seizures: scopeSeizures, stats: scopeStats, onClose: closePanel }),
+    [scopeSeizures, scopeStats, closePanel]
   );
 
   // Latest seizures, doubled for the seamless marquee loop.
@@ -343,11 +347,11 @@ export function App() {
   }, [activeTab, panelProps, seizures, mainMapSeizures, closePanel, selectFromPanel, showProducer]);
 
   // During playback the header counts what's on the map so far.
-  const counted = showTimeline ? timeline.visible : seizures;
+  const counted = showTimeline ? timeline.visible : scopeSeizures;
   const totalSeizures = counted.length;
   const totalKg = counted.reduce((s, sz) => s + (sz.quantityKg || 0), 0);
-  const topState = stats?.byState
-    ? Object.entries(stats.byState).sort((a, b) => b[1] - a[1])[0]?.[0]
+  const topState = scopeStats?.byState
+    ? Object.entries(scopeStats.byState).sort((a, b) => b[1] - a[1])[0]?.[0]
     : '—';
 
   return (
@@ -433,7 +437,7 @@ export function App() {
           </div>
           <div className={`${styles.hudStat} ${styles['hudStat--accent']}`}>
             <span className={styles.hudStatValue}>{topState}</span>
-            <span className={styles.hudStatLabel}>TOP STATE</span>
+            <span className={styles.hudStatLabel}>{openCountry ? 'TOP REGION' : 'TOP STATE'}</span>
           </div>
           {sweep.last && (
             <div

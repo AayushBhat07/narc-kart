@@ -1,4 +1,4 @@
-import type { Seizure, DrugType } from '../types';
+import type { Seizure, DrugType, ApiStats } from '../types';
 import type { CountryTotal } from '../components/map/FlatMap';
 
 /* The world layer: seizures governments reported to UNODC (Individual Drug
@@ -106,4 +106,38 @@ function headliners(raw: WorldRecord[], busts: Seizure[], perCountry = 3): Seizu
     for (const c of top) for (const i of c.idx) out.push(busts[i]);
   }
   return out;
+}
+
+/** The header and side-panel stats for an opened country, worked out from its busts. */
+export function statsOf(busts: Seizure[]): ApiStats {
+  const byState: Record<string, number> = {};
+  const byDrugType: Record<string, number> = {};
+  const byMonth: Record<string, number> = {};
+  const loc = new Map<string, { state: string; city: string; seizureCount: number; totalKg: number }>();
+  let kg = 0;
+  let last = '';
+  for (const s of busts) {
+    const st = s.location.state;
+    byState[st] = (byState[st] ?? 0) + 1;
+    byDrugType[s.drugType] = (byDrugType[s.drugType] ?? 0) + 1;
+    byMonth[s.date.slice(0, 7)] = (byMonth[s.date.slice(0, 7)] ?? 0) + 1;
+    const k = `${s.location.city}|${st}`;
+    const l = loc.get(k) ?? { state: st, city: s.location.city, seizureCount: 0, totalKg: 0 };
+    l.seizureCount += 1;
+    l.totalKg += s.quantityKg || 0;
+    loc.set(k, l);
+    kg += s.quantityKg || 0;
+    if (s.date > last) last = s.date;
+  }
+  // UNODC lags months behind: "this week" is the last week on file.
+  const weekAgo = last ? new Date(Date.parse(last) - 7 * 864e5).toISOString().slice(0, 10) : '';
+  return {
+    totalSeizures: busts.length,
+    totalQuantityKg: Math.round(kg * 100) / 100,
+    raidsThisWeek: busts.filter((s) => s.date > weekAgo).length,
+    byState,
+    byDrugType,
+    byMonth,
+    topLocations: [...loc.values()].sort((a, b) => b.seizureCount - a.seizureCount || b.totalKg - a.totalKg).slice(0, 10),
+  };
 }

@@ -127,8 +127,9 @@ EXCLUDE = re.compile(
     re.I,
 )
 
+# Indian grouping too: "5,17,000 gm" is 517 kg, not 17.
 QTY = re.compile(
-    r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(?:-\s*)?"
+    r"(?<![\d,.])(\d{1,3}(?:,\d{2,3})+|\d+(?:\.\d+)?)\s*(?:-\s*)?"
     r"(kgs?|kilograms?|kilos?|tonnes?|tons?|quintals?|grams?|gms?|g)\b",
     re.I,
 )
@@ -375,9 +376,24 @@ def same_drug(a: str, b: str) -> bool:
     return a == b or "other" in (a, b) or {a, b} == {"meth", "mephedrone"}
 
 
+# A big haul in one city is one case however each outlet rounds it
+# ("517 kg", "499 kg", "99 kg of MDMA and chemicals").
+BIG_KG = 50
+
+
+def same_big_case(a, b) -> bool:
+    return (
+        a["drugType"] == b["drugType"] != "other"
+        and max(a.get("quantityKg") or 0, b.get("quantityKg") or 0) >= BIG_KG
+        # a 1 kg bust next to yesterday's 60 kg one is its own case
+        and min(a.get("quantityKg") or 0, b.get("quantityKg") or 0) >= 0.15 * max(a.get("quantityKg") or 0, b.get("quantityKg") or 0)
+        and abs((datetime.fromisoformat(a["date"]) - datetime.fromisoformat(b["date"])).days) <= 2
+    )
+
+
 def is_duplicate(r, existing) -> bool:
     """The same seizure reported twice: same story URL, or same city, a matching
-    drug and quantity within 4 days."""
+    drug and quantity within 4 days, or the same big case (same_big_case)."""
     d = datetime.fromisoformat(r["date"])
     for e in existing:
         if e["id"] == r["id"] or (same_story(e.get("sourceUrl"), r.get("sourceUrl"))):
@@ -387,7 +403,7 @@ def is_duplicate(r, existing) -> bool:
             and same_drug(e["drugType"], r["drugType"])
             and same_haul(e, r)
             and abs((datetime.fromisoformat(e["date"]) - d).days) <= 4
-        ):
+        ) or (e["city"] == r["city"] and same_big_case(e, r)):
             return True
     return False
 
@@ -405,12 +421,17 @@ def reclean(records):
     """
     kept, dropped = [], 0
     specific = lambda x: 0 if x["drugType"] == "other" else 1
-    for x in sorted(records, key=lambda x: (-specific(x), x["date"], x["id"])):
+    # Biggest first within a day, so a case keeps its fullest report.
+    for x in sorted(records, key=lambda x: (-specific(x), x["date"], -(x.get("quantityKg") or 0), x["id"])):
         text = x.get("description") or ""
         if not is_traceable(x.get("sourceUrl")):
             print(f"- no source       {x['id']}  {x.get('sourceUrl')}")
             dropped += 1
             continue
+        q = parse_quantity(text)
+        if q and not x.get("count") and q != x.get("quantityKg") and q > (x.get("quantityKg") or 0):
+            print(f"~ {x.get('quantityKg')} kg -> {q} kg  {x['id']}  {text[:70]}")
+            x["quantityKg"] = q
         if NOT_A_SEIZURE.search(text):
             print(f"- not a seizure   {x['id']}  {text[:90]}")
             dropped += 1
@@ -432,7 +453,8 @@ def reclean(records):
             continue
         kept.append(x)
     print(f"reclean: {dropped} dropped, {len(kept)} kept")
-    return kept
+    order = {id(x): i for i, x in enumerate(records)}
+    return sorted(kept, key=lambda x: order[id(x)])  # file order unchanged: small diffs
 
 
 def compute_stats(seizures):
