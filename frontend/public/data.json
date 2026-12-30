@@ -52,6 +52,23 @@
       "addedAt": "2026-12-29"
     },
     {
+      "city": "Tarn Taran",
+      "state": "Punjab",
+      "lat": 31.628,
+      "lon": 74.786,
+      "drugType": "heroin",
+      "quantityKg": 1.9,
+      "date": "2026-12-29",
+      "sourceName": "The Tribune",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPZDV6d21DbWkyeTlESVRNSkZpdnF4NXUtUWJQRFVIcFB2cmxTemFMaFp3WjhpMWJOb2JyXzliQnV5MlBOS3RXNzdhMzJtNDlpbDZjV3ZIOHJ2WkRMQ0dyUmFPdmJWR3MxQVVSYkYtcXZBTFBMcExnM180WHpYeTl4ZUtDQmxHZVdWY0JJUVFrOFp5Z9IBlgFBVV95cUxPV3lEZjkyNXRqLWFMUkd4RW1WcjE0bTlRQ3BrRmNPZmU3VUJnOTh3a25lRm1LSEExd0Nqd1lEX2hLSnlUYjlsWUNOMG9rTzFjSndWN09ZN08wV2tuYkhqcFBiWDJVZDFxa19ObjlqRnZBNmNERkpUV1NJR0t3TXhIeDhTOUxDdGJ4SlhUQUREa2RHMEZoWnc?oc=5",
+      "agency": "Not stated",
+      "description": "Two held with 1.9 kg of heroin in Tarn Taran",
+      "images": [],
+      "id": "sz-203cfd9d",
+      "caseNo": "NK-2026-203CFD",
+      "addedAt": "2026-12-30"
+    },
+    {
       "city": "Jalandhar",
       "state": "Punjab",
       "lat": 31.326,
@@ -4833,11 +4850,11 @@
     }
   ],
   "stats": {
-    "total_seizures": 282,
-    "total_quantity_kg": 23199.26,
-    "raids_this_week": 30,
+    "total_seizures": 283,
+    "total_quantity_kg": 23201.17,
+    "raids_this_week": 27,
     "by_state": {
-      "Punjab": 49,
+      "Punjab": 50,
       "Maharashtra": 36,
       "Delhi": 30,
       "Jammu and Kashmir": 23,
@@ -4862,7 +4879,7 @@
     },
     "by_drug_type": {
       "cannabis": 132,
-      "heroin": 72,
+      "heroin": 73,
       "other": 13,
       "opium": 13,
       "pharma": 12,
@@ -4877,7 +4894,7 @@
       "2026-09": 9,
       "2026-10": 84,
       "2026-11": 85,
-      "2026-12": 104
+      "2026-12": 105
     },
     "top_locations": [
       {
@@ -4952,5 +4969,5 @@
       }
     ]
   },
-  "lastUpdated": "2026-12-29T20:20:07+00:00"
+  "lastUpdated": "2026-12-30T19:50:35+00:00"
 }
