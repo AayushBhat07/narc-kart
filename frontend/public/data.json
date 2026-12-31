@@ -1,6 +1,91 @@
 {
   "seizures": [
     {
+      "city": "Pune",
+      "state": "Maharashtra",
+      "lat": 18.52,
+      "lon": 73.856,
+      "drugType": "cannabis",
+      "quantityKg": 4.225,
+      "date": "2026-12-31",
+      "sourceName": "Free Press Journal",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxNeE5PaUFvSXctaldRbTY1ZjVCRldtM2w3VGhxckxXbGVndHRhNlpHRUdvLWxHZV93Yy1uckg3UWhCQjNmX3ZuTFVROTZzOW5adFNFb3U1VkZCSmpTSzB1cGRRNk5uWFZ2YXFpdUE0cUVfRGw0RWZJTU9wSVpMTUlBU0g4VFBFS0xGZk1YZWs0Q0l4RzFialZGX1ZQUXk5ZUhPNUJ0a2FtUjZwWFBFdDJnUktiR3lXWmVNZ3BhWTliTjYwQ2gtbXlvbGtzaWJMaVpOdGlJRlgyN0N4eEdoRUJyOHBCSW5kaEJqVnZEWFpBREg4cnBKOXVaeWUyZWLSAYICQVVfeXFMTjZTME9DdHk0QllvMGs5cTVuNk9EYl9LUmROYWR2bTlCN29ObklHSzBLN2NDbVdIWFRnZlY3ZWgxeDYtcFd1eDhLdW9WV2Q2WDJsc195Zl84NVBnRG9tLUNncVh2RFF0MTA3a3V4Q1R5RnVjMUY2OFdPTmZVYnRaSGNISGNncHNjQUEwZnRGT1JNaXg5Ni04ZTgzVkpUdkRrVkN5WmQyS3h1VW5iNkZnMXVWYmIxWTI2UHFPQ0RaT1FaM0JFeFJ1emNvUGZUWmZXV3U2cDFJTktyeS1LTlNMNWtuaDZVeXhWV19yOUJfc2FDVHFYTXk0SHp2WGQtTGROTjh3?oc=5",
+      "agency": "Customs",
+      "description": "Pune Airport Drug Bust: Customs Seizes 4.225 Kg Of Suspected Hydroponic Weed Worth ₹1.48 Crore; Passenger",
+      "images": [],
+      "id": "sz-c0e4be43",
+      "caseNo": "NK-2026-C0E4BE",
+      "addedAt": "2026-12-31"
+    },
+    {
+      "city": "Amritsar",
+      "state": "Punjab",
+      "lat": 31.634,
+      "lon": 74.874,
+      "drugType": "heroin",
+      "quantityKg": 9.475,
+      "date": "2026-12-31",
+      "sourceName": "Hindusthan Samachar English",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQZkMwUkRmUm10dURkcThzbm9vek1NYTdwc2tVcndwZXNaTWZIZnVQQmptdDMzd05TdXZfMXJOQVJlVzBsR1pZamowZWRlRmRvXzdQSXJoRjI3UjhUYXRCVXlfUlJVandjVHZJTHFDSElqTEN6cXNRc0tFLVprMXY3MTdjNEZxdlNqNVJjcGpfbTVNQQ?oc=5",
+      "agency": "Not stated",
+      "description": "9.475 Kg Heroin Seized Along India-Pakistan Border in Amritsar",
+      "images": [],
+      "id": "sz-a23f9edc",
+      "caseNo": "NK-2026-A23F9E",
+      "addedAt": "2026-12-31"
+    },
+    {
+      "city": "Bangalore",
+      "state": "Karnataka",
+      "lat": 12.972,
+      "lon": 77.594,
+      "drugType": "cannabis",
+      "quantityKg": 27.5,
+      "date": "2026-12-31",
+      "sourceName": "Country and Politics",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxNQmpYc0tPVUkzdTZxdXRrS2p3R01Qd3NqeFFvYlZqR1hhdDRra1oycGNETjNWQ24yRFdQaEQ3TWhCTmVaNVV4dm1SMnk2MUJUNGF2U2YwRVNMRTdocHRUVGc5VWJuN04wZ0FuQ3NaYlZIV1U0OEszTWZ2ZUl1SlpicjZWNDNNdjg1MjBaQ01vdXM5VkdyXzZLY04tOGEyVUNDYkVib05KNjU1X1ZUcnBkbHNodjJlZGRzY1dXU1VwcWhWR1I0WG54QlNVRy1XQk9jN0s0X0lMTWh3dw?oc=5",
+      "agency": "Karnataka Police",
+      "description": "East Bengaluru Police Seize 27.5 kg of Ganja in Two Operations,Bust Odisha-Andhra Supply Networks",
+      "images": [],
+      "id": "sz-ce244c41",
+      "caseNo": "NK-2026-CE244C",
+      "addedAt": "2026-12-31"
+    },
+    {
+      "city": "Kashmir",
+      "state": "Jammu and Kashmir",
+      "lat": 34.083,
+      "lon": 74.797,
+      "drugType": "other",
+      "quantityKg": 12.8,
+      "date": "2026-12-31",
+      "sourceName": "Kashmir Life",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQMXRhaEI3QlZlT3BYZTJmUHZ6Sm1uVkMzQV9rWS1heUpfUmp5N0RJMTZ5c1pMWGZ1YXhJU0RWOEJ0T2E4cTlrdVZKNkh4VTB0ejEwcjRiX3hEVXQtVHRKaUZsbmRMRHVyNEZieWV6X1BrY2FnNzRsS0l1RkpEMEltYUpYdEFDWUN1ZXBVR1hZd3JUYUhNUklwckFPU2Z2Z2g1WjhyV25WTjJneHBEbXg2eGJlc1c?oc=5",
+      "agency": "Not stated",
+      "description": "Drone-Linked Drug Seizures Rise Sharply in Jammu Kashmir, 12.8 Kg Recovered in 2026",
+      "images": [],
+      "id": "sz-3c029b0c",
+      "caseNo": "NK-2026-3C029B",
+      "addedAt": "2026-12-31"
+    },
+    {
+      "city": "Bangalore",
+      "state": "Karnataka",
+      "lat": 12.972,
+      "lon": 77.594,
+      "drugType": "other",
+      "quantityKg": 450.0,
+      "date": "2026-12-30",
+      "sourceName": "The Times of India",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxOaW95a3hsVTA1WG04TnFXTEpqX3lHYV9zaEdpakktLUNRak5GNFdpRGl1S0lHODF1V3RBUTJfa1lBTUp3VVZyakRxU01Xd2ZQZnpQTGtUaFhnR2lkRUM3VlFjTjhTR0dhaGFtbWJHaWpkNlRDUUx5Y2xaZm5YYThBTFNnUzhxS3hVQnZxX2MySEhWQjZPUkM5N1BPSEhBS2piV0NvMVVfc2ZsRWJrZ2lYOTJSREFkQmVvVVhfZlZYaXlYd2VoM2x1MlI5VlBXV0FZZngzNzNOVklEOS1oNmfSAeMBQVVfeXFMTjBKR3dDQTByNlBUdnloRWIxZlFPeS1WVkpCNGFhNTNfREFDU3Y0LXI2ZkpxNVdMelFKa2FfMUFxa3FRWjVlRWItUmhfdDhXMXhCNVE4UUJ2akUzTDJxS0FQSjhUWjZOLVI4ZW9MeWhMeXJ6dDd1eHA3alU3emFsdVVHNVpxcVktQUVWalNxdUIwTmplcFVWWE14YmhBMndlUVNnczhheHAyLXVqQllDV1dYZFNMVUl6bGQzVy1zX0IyRldnY0FaRFFaVXhNdFUzYlRtVDE0T1NWTDJDQVVuM0xTdVk?oc=5",
+      "agency": "Not stated",
+      "description": "450kg, Rs 100cr. Big haul of drugs seized in Bengaluru before New Year",
+      "images": [],
+      "id": "sz-23d6ff5a",
+      "caseNo": "NK-2026-23D6FF",
+      "addedAt": "2026-12-31"
+    },
+    {
       "city": "Hyderabad",
       "state": "Telangana",
       "lat": 17.385,
@@ -4850,14 +4935,14 @@
     }
   ],
   "stats": {
-    "total_seizures": 283,
-    "total_quantity_kg": 23201.17,
-    "raids_this_week": 27,
+    "total_seizures": 288,
+    "total_quantity_kg": 23705.17,
+    "raids_this_week": 29,
     "by_state": {
-      "Punjab": 50,
-      "Maharashtra": 36,
+      "Punjab": 51,
+      "Maharashtra": 37,
       "Delhi": 30,
-      "Jammu and Kashmir": 23,
+      "Jammu and Kashmir": 24,
       "Gujarat": 23,
       "Assam": 20,
       "Telangana": 18,
@@ -4866,9 +4951,9 @@
       "Tamil Nadu": 10,
       "Madhya Pradesh": 10,
       "Rajasthan": 7,
+      "Karnataka": 6,
       "Haryana": 6,
       "Bihar": 6,
-      "Karnataka": 4,
       "West Bengal": 4,
       "Kerala": 4,
       "Mizoram": 2,
@@ -4878,9 +4963,9 @@
       "Manipur": 1
     },
     "by_drug_type": {
-      "cannabis": 132,
-      "heroin": 73,
-      "other": 13,
+      "cannabis": 134,
+      "heroin": 74,
+      "other": 15,
       "opium": 13,
       "pharma": 12,
       "mephedrone": 11,
@@ -4894,22 +4979,22 @@
       "2026-09": 9,
       "2026-10": 84,
       "2026-11": 85,
-      "2026-12": 105
+      "2026-12": 110
     },
     "top_locations": [
+      {
+        "location": "Amritsar, Punjab",
+        "city": "Amritsar",
+        "state": "Punjab",
+        "count": 31,
+        "kg": 398.3
+      },
       {
         "location": "Delhi, Delhi",
         "city": "Delhi",
         "state": "Delhi",
         "count": 30,
         "kg": 2718.84
-      },
-      {
-        "location": "Amritsar, Punjab",
-        "city": "Amritsar",
-        "state": "Punjab",
-        "count": 30,
-        "kg": 388.83
       },
       {
         "location": "Hyderabad, Telangana",
@@ -4961,13 +5046,13 @@
         "kg": 34.0
       },
       {
-        "location": "Anantnag, Jammu and Kashmir",
-        "city": "Anantnag",
-        "state": "Jammu and Kashmir",
+        "location": "Pune, Maharashtra",
+        "city": "Pune",
+        "state": "Maharashtra",
         "count": 6,
-        "kg": 31.56
+        "kg": 2254.86
       }
     ]
   },
-  "lastUpdated": "2026-12-30T19:50:35+00:00"
+  "lastUpdated": "2026-12-31T20:05:59+00:00"
 }
