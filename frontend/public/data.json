@@ -1,6 +1,57 @@
 {
   "seizures": [
     {
+      "city": "Delhi",
+      "state": "Delhi",
+      "lat": 28.704,
+      "lon": 77.102,
+      "drugType": "heroin",
+      "quantityKg": 3.0,
+      "date": "2027-01-01",
+      "sourceName": "Rediff.com",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOYkNDd2JMb2hJMVlkWjBSNmctbjhUeHQxakR0eWdUckp1bVNpQ0VnaVZESjh6dno2cHdySW1rS0VlZnd3eXoyZXc5OEJMbDJQUklLQjBIM1dIMTNlZGtHTXFFZjNXUlk3TTd3UzEzUVVCUWo2cTR2aURjTi13czBuakFGR1BtbmdfbTRvM2liMHM1V3dGZC1DbzJJTDZCc2tyWHN4OTlXMXUtUFRBdmfSAbABQVVfeXFMTWdRVWJ5cmdVc2xZMW5BNEVHcTl0QnRhWWdlb3ZVbjVsMmxzeXkxd3BEWXlLdWNQbm9BZS1RcEtTWXlIVmhQbkVqMHd2dl9TZkJNSzhuNEtDR2NMTjZTNnZoMFZVdldfMnFPVnFObmpkcm1kbExvczlTQ21GZmFxLTlZTFpFMXZlaUJ6bk1mU2xtSDY2Rl9wN013LXdJdEpYaVNUdFlTeUxfS0gya3Y5ZUw?oc=5",
+      "agency": "Not stated",
+      "description": "Low Purity No Defence: Delhi Court Convicts Man In 3 Kg Heroin Case",
+      "images": [],
+      "id": "sz-96ede5dc",
+      "caseNo": "NK-2027-96EDE5",
+      "addedAt": "2027-01-01"
+    },
+    {
+      "city": "Bangalore",
+      "state": "Karnataka",
+      "lat": 12.972,
+      "lon": 77.594,
+      "drugType": "cannabis",
+      "quantityKg": 7.5,
+      "date": "2027-01-01",
+      "sourceName": "NYOOOZ",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOU09QWnlGTnpqX1JyRkhudVFyUXZiXzd2NFUyN1R6NUJYemJkUnYwc2h3eFhSOHE3WEUydWRrUnpHTTFSRUxBYUNqMEw1eWhkYWd6SXBrUWpPVjFBRVo1VjF0UXgtTHFCaFpRN3pVaG1GWTc2bzJ1NkphWkxMcU9KTHRaVkpRT1pvaU5RYnhNV1BsN3ByR0czeW9lUWY?oc=5",
+      "agency": "Karnataka Police",
+      "description": "East Bengaluru police seize 7.5 kg of ganja in arrest",
+      "images": [],
+      "id": "sz-588a8236",
+      "caseNo": "NK-2027-588A82",
+      "addedAt": "2027-01-01"
+    },
+    {
+      "city": "Delhi",
+      "state": "Delhi",
+      "lat": 28.704,
+      "lon": 77.102,
+      "drugType": "cocaine",
+      "quantityKg": 1550.0,
+      "date": "2027-01-01",
+      "sourceName": "Galaxy Television",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxNcTUzR1d0TWl1Y3ZLZ1RmZHlTd1lnYzJIb0ptOEY3bTR6Vk9GcHF3M0ZpWG1GTEp0WEhNNi1HOTE3aHdpYTRGamsxT0w0cThKNTc1T0xkSF9JUEFrcTNoOVc3SWlzTS1LOWJiSGVOVmd1VlBvRmlpd2ltMzNYcmRWTlRUZGdGRU5Gcm9pR2VMWHVIdThzVkhadkltaU5jdHRCeXJ5TVJibTh4cE1PQTNpakc4ZTlvRDduQ1hwX1pKVGR3Z3FjWG9OdHM2SUdaR0M3cnJyR20tT0lpYTVyR2FqbA?oc=5",
+      "agency": "Not stated",
+      "description": "NDLEA Arrest Man, 48, With 1,550Kg Cocaine On Boarding New Delhi-Bound Qatar Airways Flight At MM1, Lagos",
+      "images": [],
+      "id": "sz-311ae28a",
+      "caseNo": "NK-2027-311AE2",
+      "addedAt": "2027-01-01"
+    },
+    {
       "city": "Pune",
       "state": "Maharashtra",
       "lat": 18.52,
@@ -4935,13 +4986,13 @@
     }
   ],
   "stats": {
-    "total_seizures": 288,
-    "total_quantity_kg": 23705.17,
-    "raids_this_week": 29,
+    "total_seizures": 291,
+    "total_quantity_kg": 25265.67,
+    "raids_this_week": 30,
     "by_state": {
       "Punjab": 51,
       "Maharashtra": 37,
-      "Delhi": 30,
+      "Delhi": 32,
       "Jammu and Kashmir": 24,
       "Gujarat": 23,
       "Assam": 20,
@@ -4950,8 +5001,8 @@
       "Uttar Pradesh": 11,
       "Tamil Nadu": 10,
       "Madhya Pradesh": 10,
+      "Karnataka": 7,
       "Rajasthan": 7,
-      "Karnataka": 6,
       "Haryana": 6,
       "Bihar": 6,
       "West Bengal": 4,
@@ -4963,14 +5014,14 @@
       "Manipur": 1
     },
     "by_drug_type": {
-      "cannabis": 134,
-      "heroin": 74,
+      "cannabis": 135,
+      "heroin": 75,
       "other": 15,
       "opium": 13,
       "pharma": 12,
       "mephedrone": 11,
       "meth": 11,
-      "cocaine": 7,
+      "cocaine": 8,
       "mdma": 5,
       "precursor": 3,
       "ketamine": 3
@@ -4979,22 +5030,23 @@
       "2026-09": 9,
       "2026-10": 84,
       "2026-11": 85,
-      "2026-12": 110
+      "2026-12": 110,
+      "2027-01": 3
     },
     "top_locations": [
+      {
+        "location": "Delhi, Delhi",
+        "city": "Delhi",
+        "state": "Delhi",
+        "count": 32,
+        "kg": 4271.84
+      },
       {
         "location": "Amritsar, Punjab",
         "city": "Amritsar",
         "state": "Punjab",
         "count": 31,
         "kg": 398.3
-      },
-      {
-        "location": "Delhi, Delhi",
-        "city": "Delhi",
-        "state": "Delhi",
-        "count": 30,
-        "kg": 2718.84
       },
       {
         "location": "Hyderabad, Telangana",
@@ -5054,5 +5106,5 @@
       }
     ]
   },
-  "lastUpdated": "2026-12-31T20:05:59+00:00"
+  "lastUpdated": "2027-01-01T20:19:16+00:00"
 }
